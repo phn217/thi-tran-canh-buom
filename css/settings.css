@@ -1,0 +1,50 @@
+/* Cài đặt. Mã ở src/ui/settings.js */
+
+/* ---------- Cài đặt ---------- */
+.chinh-san {
+  display: grid;
+  gap: 8px;
+}
+.gat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.ba-nut {
+  display: flex;
+  gap: 4px;
+  background: var(--mist);
+  padding: 4px;
+  border-radius: 4px;
+}
+.ba-nut button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 3px;
+  font-weight: 600;
+  text-align: center;
+}
+.ba-nut button[aria-pressed='true'] {
+  background: var(--teal);
+  color: #fff;
+}
+.phim {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+  align-items: center;
+}
+.phim dt {
+  display: flex;
+  gap: 4px;
+}
+.phim dt span {
+  min-width: 30px;
+  padding: 3px 9px;
+  background: var(--mist);
+  border-radius: 4px;
+  font-weight: 800;
+  font-size: 13.5px;
+  text-align: center;
+}

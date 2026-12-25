@@ -1,0 +1,15 @@
+{
+  "name": "thi-tran-canh-buom",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test test/sim.test.mjs test/text.test.mjs test/story.test.mjs test/tour.test.mjs test/talk.test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/bungee": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

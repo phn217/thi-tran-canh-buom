@@ -1,0 +1,179 @@
+/* Nhãn nổi trong cảnh: dấu chỉ đường, bong bóng lời nói, tên người. Mã ở src/ui/labels.js */
+
+/* ---------- Nhãn nổi trong cảnh ---------- */
+#noi {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+#noi > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -100%;
+}
+.dau {
+  pointer-events: auto;
+  display: grid;
+  justify-items: center;
+}
+.dau b {
+  grid-row: 1;
+  background: var(--lime);
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.dau small {
+  grid-row: 2;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 0 7px;
+  border-radius: 0 0 4px 4px;
+  font-variant-numeric: tabular-nums;
+}
+.dau small:empty {
+  display: none;
+}
+.dau i {
+  grid-row: 3;
+  width: 16px;
+  height: 10px;
+  margin-top: 3px;
+  background: var(--lime);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.dau.chinh b,
+.dau.chinh i {
+  background: #c22a6a;
+  color: #fff;
+}
+.dau:hover b {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.dau.mep {
+  translate: -50% -50%;
+  grid-template-columns: auto auto;
+  align-items: center;
+}
+.dau.mep b {
+  grid-area: 1 / 2;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+.dau.mep small {
+  grid-area: 2 / 2;
+}
+.dau.mep i {
+  grid-area: 1 / 1;
+  margin: 0 5px 0 0;
+  width: 20px;
+  height: 15px;
+}
+.bong {
+  width: max-content;
+  max-width: 232px;
+  padding: 7px 13px;
+  background: #fff;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+.bong b {
+  font-weight: 800;
+}
+.bong::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 14px;
+  height: 8px;
+  margin-left: -7px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.ten-nguoi {
+  padding: 1px 8px 2px;
+  background: #123532d0;
+  color: #fff;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+.ten-nguoi b {
+  font-weight: 600;
+}
+.ten-nguoi small {
+  display: block;
+  font-size: 12px;
+}
+.ten-nguoi small:empty {
+  display: none;
+}
+.ten-nguoi.gan {
+  background: var(--lime);
+  color: var(--ink);
+  padding: 3px 12px 4px;
+  font-size: 14.5px;
+}
+.ten-nguoi.gan b {
+  font-weight: 800;
+}
+
+/* ---------- Màn hình nhỏ ---------- */
+@media (max-width: 760px), (max-height: 480px) {
+  .bong {
+    max-width: 180px;
+    font-size: 13px;
+    padding: 5px 10px;
+  }
+  .dau b {
+    font-size: 13px;
+    padding: 4px 10px;
+  }
+}
+@media (max-width: 759px), (max-height: 480px) {
+  /* dấu ở mép màn hình: chỉ còn mũi tên và số mét */
+  .dau.mep {
+    gap: 6px;
+    padding: 6px 9px;
+    background: var(--lime);
+    border-radius: 4px;
+  }
+  .dau.mep.chinh {
+    background: #c22a6a;
+    color: #fff;
+  }
+  .dau.mep b {
+    display: none;
+  }
+  .dau.mep small {
+    grid-area: 1 / 2;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .dau.mep i {
+    margin: 0;
+    width: 13px;
+    height: 11px;
+    background: currentColor;
+  }
+}

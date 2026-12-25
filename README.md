@@ -1,0 +1,214 @@
+# Thị trấn Cánh Bướm
+
+![Thị trấn nhìn từ trên cao: chợ, ao sen, dãy phố và bến xe](anh/bia.jpg)
+
+Chơi ngay: **https://phn217.github.io/thi-tran-canh-buom/**
+
+Một trăm người đang sống ở đây. Bốn ngày nữa có một đám cưới còn thiếu tiền. Bạn vừa xuống xe.
+
+Bạn đi dạo dưới phố, bắt chuyện với bất kỳ ai, đứng vào làm cùng mọi người, và chọn cách xử lý khi gặp chuyện. Mỗi lựa chọn làm cuộc đời ai đó rẽ sang hướng khác. Lúc bạn lên xe về, trò chơi đặt hai thị trấn cạnh nhau: một bên có bạn, một bên không có bạn.
+
+Trò chơi chạy hoàn toàn trong trình duyệt. Không cần tài khoản, không tốn tiền, không gọi dịch vụ nào bên ngoài.
+
+## Cách chơi
+
+| Trên máy tính | Việc |
+|---|---|
+| `W` `A` `S` `D` hoặc phím mũi tên | Đi, giữ `Shift` để chạy |
+| Kéo chuột, hoặc `Q` `R` | Nhìn quanh |
+| `E` | Nói chuyện, ngồi xuống, đọc bảng tin |
+| `V` | Lên cao, xoay nhìn cả thị trấn |
+| `F` | Nhìn bằng mắt mình |
+| `1` đến `4` | Chọn nhanh câu trả lời |
+| `N`, `M` | Sổ tay, bản đồ |
+| `Esc` | Đóng, hoặc mở cài đặt |
+
+| Trên điện thoại | Việc |
+|---|---|
+| Kéo ở nửa trái màn hình | Đi, kéo xa để chạy |
+| Kéo ở nửa phải màn hình | Nhìn quanh, chụm hai ngón để lại gần |
+| Chạm một người | Tới bắt chuyện |
+| Chạm mặt đường, hoặc chạm dấu chỉ đường | Tự đi tới đó |
+
+Ván chơi tự lưu trong trình duyệt của máy đang dùng. Xóa dữ liệu trình duyệt thì mất ván đang chơi.
+
+Cần trình duyệt còn mới: Chrome hoặc Edge từ bản 105, Firefox từ bản 121, Safari từ bản 16.4.
+
+## Chạy trên máy mình
+
+Cần [Node.js](https://nodejs.org). Không phải cài thêm gì.
+
+```
+git clone https://github.com/phn217/thi-tran-canh-buom.git
+cd thi-tran-canh-buom
+node serve.mjs
+```
+
+Rồi mở http://localhost:5199. Sửa tệp nào thì lưu lại và tải lại trang là thấy.
+
+Bấm đúp vào `index.html` thì không chạy được, vì trình duyệt không cho tệp mở thẳng từ máy nạp các tệp mã khác.
+
+## Muốn sửa gì thì mở tệp nào
+
+### Câu chuyện và lời thoại
+
+Gần như toàn chữ, nằm hết trong thư mục `data/`. Đổi câu nào thì sửa đúng câu đó, không cần đụng tới chỗ khác.
+
+| Muốn sửa | Mở |
+|---|---|
+| Tình huống và các lựa chọn | `data/situations/`, xem bảng ngay dưới |
+| Câu trả lời khi bạn bắt chuyện ngoài đường | `data/chat.js` |
+| Lời người ta nói với nhau, hiện trong bong bóng | `data/talk.js` |
+| Bản tin, tin đồn, rao vặt, thơ, lý do | `data/words.js` |
+| Một trăm người dân: tên, tuổi, việc, tính cách | `data/residents.js` |
+| Áo, tóc, nón của từng người, và của bạn | `data/looks.js` |
+| Thói quen của từng người lúc rảnh | `data/habits.js` |
+| Loại quán, giá bán, giờ mở cửa | `data/shops.js` |
+| Việc bạn đứng vào làm cùng: câu cá, dưỡng sinh, quét lá | `data/join.js` |
+| Đồ trong túi | `data/items.js` |
+| Bài hát và các món khách gọi trong trò nhỏ | `data/games.js` |
+| Thư bà Sáu và tên gọi ở màn kết | `data/ending.js` |
+
+| Mạch chuyện | Tệp trong `data/situations/` |
+|---|---|
+| Ngày đầu: xuống xe, nhận phòng, cái ví rơi | `den.js` |
+| Lan và Minh giành chỗ để xe | `ho-xe.js` |
+| Trước đám cưới của Hạnh và Tuấn | `cuoi.js` |
+| Ngày cưới | `ngay-cuoi.js` |
+| Những người thương thầm | `thuong.js` |
+| Tài, sổ nợ cô Ba, vé số bà Chín | `tien.js` |
+| Thắng, Trang, Vinh, Ngân và chuyện làm ăn | `viec-lam.js` |
+| Bé Na và con mèo Mít | `meo-mit.js` |
+| Tụi nhỏ | `tre-con.js` |
+| Người lớn tuổi | `nguoi-gia.js` |
+| Ngoài chợ | `cho.js` |
+| Buổi tối | `dem.js` |
+| Chuyến xe về | `ve.js` |
+| Chuyện xảy ra thật ngay cạnh bạn | `song.js` |
+
+### Màn hình
+
+Mỗi màn hình có một tệp chữ và nút trong `src/ui/`, và một tệp màu sắc, kích thước **cùng tên** trong `css/`.
+
+| Màn hình | Tên tệp |
+|---|---|
+| Mở đầu, phiếu khai báo | `title`, `form` |
+| Lịch, tiền, thiệp cưới, mẩu tin | `hud` |
+| Năm nút góc phải | `nav` |
+| Dấu chỉ đường, tên người, bong bóng | `labels` |
+| Khung nói chuyện, trò nhỏ | `dialog`, `games` |
+| Sổ tay, bản đồ, hồ sơ người, cài đặt | `notebook`, `map`, `person`, `settings` |
+| Vì sao chuyện này xảy ra | `why` |
+| Bảng tin, cuối ngày, màn kết | `board`, `day`, `ending` |
+
+Màu và kiểu chữ dùng chung cho cả trang nằm ở đầu `css/base.css`.
+
+### Đi lại, giờ giấc, cảnh vật
+
+| Muốn sửa | Mở |
+|---|---|
+| Phím bấm và cách dùng ngón tay | `src/player/input.js` |
+| Đi nhanh hay chậm | `SPEED` trong `src/player/walk.js` |
+| Máy quay | `src/player/camera.js` |
+| Giờ ở thị trấn trôi nhanh hay chậm | `PACE` trong `src/play/clock.js` |
+| Tiền mang theo, tiền cưới cần có | `START_MONEY`, `WEDDING` trong `src/sim/acts.js` |
+| Vị trí nhà, đường, ao, chợ | `src/world/map.js` |
+| Dáng của từng nơi | `src/world/places/`, mỗi nơi một tệp |
+| Nhà phố, đường sá, trời mây | `houses.js`, `street.js`, `sky.js` trong `src/world/` |
+| Hình người và dáng điệu | `bodies.js`, `people.js`, `poses.js` trong `src/world/` |
+| Xe cộ, chó, gà vịt, khói bếp | `src/world/life/` |
+
+### Luật của thị trấn
+
+| Muốn sửa | Mở trong `src/sim/` |
+|---|---|
+| Giờ nào ai đi đâu | `going.js` |
+| Nói chuyện, tin đồn, cãi nhau | `chatting.js`, `rumor.js`, `quarrel.js` |
+| Yêu đương, đám cưới | `love.js` |
+| Tiền bạc, việc làm, quán xá | `money.js`, `work.js` |
+| Lựa chọn của bạn đổi được những gì | `acts.js` |
+
+Đổi luật hoặc đổi người dân thì cùng một thị trấn sẽ ra câu chuyện khác trước. Đó là bình thường.
+
+## Thêm một tình huống
+
+Mở một tệp trong `data/situations/`, thêm một mục vào danh sách:
+
+```js
+{
+  id: 'cai_kinh',
+  ten: 'Ông Thiện tìm cái kính',
+  ngay: [1, 5],
+  gio: [9, 11],
+  noi: 'ao',
+  ai: ['Ông Thiện'],
+  uu: 9,
+  dang: { 'Ông Thiện': 'nghi' },
+  canh: [
+    'Ông Thiện (lo): Con có thấy cái kính của ông đâu không?',
+    'Ông vỗ túi áo, vỗ túi quần. Cái kính nằm ngay trên trán ông.',
+  ],
+  chon: [
+    {
+      cau: 'Ông sờ thử lên trán đi ông.',
+      nhan: 'hoa',
+      thoai: ['Ông Thiện (cười): Trời, ông tìm nó từ hôm qua!'],
+      lam: [['quy', 'Ông Thiện', 'bạn', 8]],
+      ke: 'Bạn tìm ra cái kính cho ông Thiện.',
+    },
+    {
+      cau: 'Dạ con không thấy.',
+      nhan: 'im',
+      thoai: ['Ông Thiện (buồn): Thôi để ông tìm tiếp.'],
+      lam: [['vui', 'Ông Thiện', -5]],
+      ke: 'Bạn không nói gì về cái kính trên trán ông Thiện.',
+    },
+  ],
+},
+```
+
+- `id` là mã riêng, không được trùng.
+- `uu` từ 8 trở lên thì được xếp chỗ trước, bỏ trống thì có hôm gặp có hôm không. Mỗi lúc chỉ có vài tình huống, và một người không thể ở hai chỗ.
+- Ý nghĩa các mục còn lại ghi ở đầu `data/situations/index.js`.
+- Tên các chỗ diễn (`ao`, `cho`, `ben`...) nằm ở đầu `src/story/stage.js`.
+- Tâm trạng trong ngoặc (`lo`, `cười`, `buồn`...) nằm ở đầu `src/story/script.js`.
+- Các lệnh trong `lam` nằm ở `src/sim/acts.js`.
+
+Muốn xem ngay thì thêm `?xem=` và mã vào cuối địa chỉ, ví dụ http://localhost:5199/?xem=cai_kinh. Bạn đứng sẵn trước mặt người đó, đúng ngày giờ đã ghi. Tình huống nào cũng xem được bằng cách này, và ván đang chơi không bị đụng tới.
+
+Viết xong chạy `npm test`. Gõ sai tên người, chỗ hay lệnh thì máy chỉ ra sai ở đâu.
+
+## Kiểm tra
+
+```
+npm test
+```
+
+Máy kiểm tra câu chữ, tình huống, rồi tự chơi thử vài thị trấn từ đầu tới cuối. Mất chưa tới nửa phút.
+
+```
+node tools/thu-thi-tran.mjs 58 77
+```
+
+Máy chơi thử từng thị trấn theo hai kiểu người và kể lại chuyện gì khác đi. Muốn thêm thị trấn mới vào `data/towns.js` thì thử bằng lệnh này trước.
+
+## Đưa bản sửa lên mạng
+
+Sửa vài chữ thì làm ngay trên GitHub: mở tệp, bấm hình cây bút, sửa, rồi bấm Commit changes.
+
+Sửa trên máy thì gõ:
+
+```
+git add .
+git commit -m "Sửa lời thoại ở chợ"
+git push
+```
+
+Khoảng một phút sau thì trang trên mạng đổi theo. Ai đang mở sẵn thì tải lại trang.
+
+## Đồ dùng chung
+
+- [three.js](https://threejs.org) vẽ cảnh ba chiều, giấy phép MIT.
+- Phông chữ Bungee và Be Vietnam Pro, giấy phép SIL Open Font License.
+
+Cả hai đã nằm sẵn trong `vendor/`. Muốn nâng phiên bản thì chạy `npm install` rồi `node tools/vendor.mjs`.

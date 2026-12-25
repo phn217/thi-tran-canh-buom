@@ -1,0 +1,108 @@
+/* Năm nút ở góc phải và thanh nút khi nhìn từ trên. Mã ở src/ui/nav.js và src/play/view.js */
+
+/* ---------- Công cụ góc phải ---------- */
+#nut {
+  position: fixed;
+  right: var(--phai);
+  top: max(var(--mep), env(safe-area-inset-top));
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+}
+#nut button {
+  position: relative;
+  width: 78px;
+  height: 62px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  background: var(--paper);
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+#nut button:hover {
+  background: var(--mist);
+}
+#nut button[aria-pressed='true'] {
+  background: var(--teal);
+  color: #fff;
+}
+#nut kbd {
+  position: absolute;
+  right: 5px;
+  top: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--soft);
+}
+#nut button[aria-pressed='true'] kbd {
+  color: #cfe6e2;
+}
+/* ---------- Thanh nút khi nhìn từ trên ---------- */
+#tren {
+  position: fixed;
+  left: 50%;
+  bottom: var(--day);
+  translate: -50% 0;
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  background: var(--paper);
+  border-radius: 4px;
+}
+#tren button {
+  min-width: 48px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: var(--mist);
+  font-weight: 600;
+  white-space: nowrap;
+}
+#tren button:hover {
+  background: var(--line);
+}
+#tren button[aria-pressed='true'] {
+  background: var(--teal);
+  color: #fff;
+}
+#tren .chinh {
+  background: var(--lime);
+  padding: 0 20px;
+}
+#tren .chinh:hover {
+  background: #ffd36b;
+}
+
+/* ---------- Màn hình nhỏ ---------- */
+@media (max-width: 760px), (max-height: 480px) {
+  #nut {
+    gap: 4px;
+  }
+  #nut button {
+    width: 46px;
+    height: 46px;
+  }
+  #nut button span,
+  #nut kbd {
+    display: none;
+  }
+  #tren {
+    left: var(--trai);
+    right: var(--phai);
+    translate: none;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #tren button {
+    flex: 1 1 auto;
+  }
+}

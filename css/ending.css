@@ -1,0 +1,383 @@
+/* Màn kết: lịch ba mươi ngày, vạch chia hai thị trấn, thư bà Sáu và tấm hình mang về */
+#ket {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+#ket :is(button, a, .to-ket, .vach) {
+  pointer-events: auto;
+}
+
+/* ---------- Lúc xe chạy và lúc lịch lật ---------- */
+.roi {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px var(--phai) var(--day) var(--trai);
+  background: linear-gradient(#0b2b2900, #0b2b29d9);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 600;
+}
+.roi .nut,
+.troi .nut {
+  color: var(--ink);
+  flex: none;
+}
+.troi {
+  position: absolute;
+  left: var(--trai);
+  right: var(--phai);
+  bottom: var(--day);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: end;
+}
+.lich-troi {
+  width: 148px;
+  background: var(--paper);
+  border-radius: 4px;
+  overflow: hidden;
+  text-align: center;
+  padding-bottom: 10px;
+}
+.lich-troi b {
+  display: block;
+  background: var(--roof);
+  color: #fff;
+  font-size: 14.5px;
+  line-height: 32px;
+}
+.lich-troi strong {
+  display: block;
+  margin-top: 4px;
+  font:
+    400 66px/1.1 Bungee,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.lich-troi span {
+  color: var(--soft);
+}
+.tin-troi {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.tin-troi li {
+  display: grid;
+  grid-template-columns: 62px auto;
+  gap: 10px;
+  align-items: baseline;
+  max-width: 620px;
+  padding: 8px 14px;
+  background: var(--paper);
+  border-radius: 4px;
+}
+.tin-troi small {
+  color: var(--soft);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+/* ---------- Hai nửa ---------- */
+.hai-ben {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--hinh-w);
+  height: var(--hinh-h);
+  overflow: hidden;
+  visibility: hidden;
+}
+.hai-ben.mo {
+  visibility: visible;
+}
+.ben {
+  position: absolute;
+  top: max(var(--mep), env(safe-area-inset-top));
+  padding: 6px 15px;
+  background: var(--paper);
+  border-radius: 4px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ben.b {
+  background: #c22a6a;
+  color: #fff;
+}
+.ben.chat {
+  visibility: hidden;
+}
+.vach {
+  position: absolute;
+  left: -22px;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.vach::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: #fff;
+}
+.vach i {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--lime);
+  color: var(--ink);
+  border-radius: 50%;
+  border: 4px solid #fff;
+}
+.vach:hover i {
+  background: #ffd36b;
+}
+.vach:focus-visible {
+  outline: none;
+}
+.vach:focus-visible i {
+  outline: 3px solid var(--ink);
+}
+
+/* Nút xoay nằm trong khung hình, bỏ hai nút không dùng ở đây */
+body[data-mode='ket'] #tren {
+  left: calc(var(--hinh-w, 100vw) / 2);
+  right: auto;
+  bottom: auto;
+  top: calc(var(--hinh-h, 100vh) - 76px);
+  translate: -50% 0;
+  flex-wrap: nowrap;
+}
+body[data-mode='ket'] #tren :is([data-lam='gio'], [data-lam='xuong']) {
+  display: none;
+}
+body[data-mode='ket']:not(:has(.to-ket)) #tren {
+  display: none;
+}
+
+/* ---------- Tờ giấy ---------- */
+.to-ket {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: var(--giay-w);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  animation: vao 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.doc .to-ket {
+  top: auto;
+  bottom: 0;
+  height: var(--giay-h);
+}
+.to-ket .the {
+  flex: none;
+  padding-top: max(10px, env(safe-area-inset-top));
+}
+.doc .to-ket .the {
+  padding-top: 8px;
+}
+.to-ket .than {
+  flex: 1;
+  outline: none;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.to-ket h2 {
+  font:
+    400 31px/1.2 Bungee,
+    sans-serif;
+  color: var(--teal);
+  margin: 2px 0 8px;
+}
+@keyframes vao {
+  from {
+    translate: 40px 0;
+    opacity: 0;
+  }
+}
+
+/* Thư viết trên giấy tập học trò: dòng kẻ cách nhau 32px, lề đỏ bên trái */
+.thu {
+  --dong: 32px;
+  padding: 24px 24px 20px 58px;
+  font-size: 16.5px;
+  line-height: var(--dong);
+  background:
+    linear-gradient(90deg, #0000 43px, #e9a5a0 43px 45px, #0000 45px),
+    repeating-linear-gradient(#0000 0 calc(var(--dong) - 1px), #cfe0ee calc(var(--dong) - 1px) var(--dong)) 0 24px,
+    #fff;
+}
+.thu > p {
+  margin-bottom: var(--dong);
+}
+.thu header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: calc(var(--dong) * 2);
+  margin: 0 0 var(--dong);
+  color: var(--soft);
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.thu header .mat {
+  background: var(--wall);
+  border-radius: 4px;
+}
+.thu .ky {
+  font-weight: 800;
+  text-align: right;
+  margin-bottom: 0;
+}
+.cuoi {
+  padding: 18px 20px 24px;
+}
+
+/* Danh sách chỗ khác nhau */
+.khac {
+  display: grid;
+  gap: 14px;
+}
+.khac li {
+  padding: 14px 16px 12px;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+}
+.khac li.dang {
+  border-color: var(--pink);
+}
+.khac h3 {
+  font-size: 17px;
+  margin-bottom: 9px;
+}
+.khac dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.khac dl > div {
+  padding: 8px 12px 10px;
+  background: var(--mist);
+  border-radius: 4px;
+}
+.khac dl > .co {
+  background: var(--hong-nhat);
+}
+.khac dt {
+  font-size: 13px;
+  color: var(--soft);
+}
+.khac dd {
+  font-weight: 600;
+  line-height: 1.35;
+}
+.khac .nho {
+  margin-top: 9px;
+}
+.hang {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 11px;
+}
+.lui {
+  justify-self: start;
+}
+
+.mang-ve {
+  gap: 18px;
+}
+.mang-ve .lon + .nho {
+  margin-top: 8px;
+}
+.da-chup img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  user-select: auto;
+  -webkit-user-select: auto;
+  -webkit-touch-callout: default;
+}
+.da-chup .nho {
+  margin-top: 6px;
+}
+.loi-ra {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 760px) {
+  .troi {
+    grid-template-columns: auto 1fr;
+  }
+  .troi .tin-troi {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .troi .nut {
+    justify-self: end;
+  }
+  .lich-troi {
+    width: 112px;
+  }
+  .lich-troi strong {
+    font-size: 46px;
+  }
+  .thu {
+    padding: 20px 16px 16px 44px;
+    font-size: 16px;
+  }
+  .thu {
+    background:
+      linear-gradient(90deg, #0000 31px, #e9a5a0 31px 33px, #0000 33px),
+      repeating-linear-gradient(#0000 0 calc(var(--dong) - 1px), #cfe0ee calc(var(--dong) - 1px) var(--dong)) 0 20px,
+      #fff;
+  }
+  .to-ket h2 {
+    font-size: 26px;
+  }
+  body[data-mode='ket'] #tren :is([data-lam='cong'], [data-lam='tru']) {
+    display: none;
+  }
+  body[data-mode='ket'] #tren {
+    padding: 5px;
+    gap: 4px;
+    top: calc(var(--hinh-h, 100vh) - 62px);
+  }
+  body[data-mode='ket'] #tren button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 9px;
+  }
+  .ben {
+    font-size: 13.5px;
+    padding: 4px 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .to-ket {
+    animation: none;
+  }
+}

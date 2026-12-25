@@ -1,0 +1,406 @@
+/* Những gì luôn hiện khi đi dạo: tờ lịch, thiệp cưới, bản đồ nhỏ, nút hành động, câu chỉ dẫn, mẩu tin, cần đi. Mã ở src/ui/hud.js */
+
+/* ---------- Tờ lịch và thiệp cưới ---------- */
+#hud {
+  position: fixed;
+  left: var(--trai);
+  top: max(var(--mep), env(safe-area-inset-top));
+  z-index: 3;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 8px;
+  align-items: start;
+  pointer-events: none;
+}
+.lich {
+  width: 92px;
+  background: var(--paper);
+  border-radius: 4px;
+  text-align: center;
+  overflow: hidden;
+  padding-bottom: 7px;
+}
+.lich b {
+  display: block;
+  background: var(--roof);
+  color: #fff;
+  font-size: 13px;
+  line-height: 25px;
+  margin-bottom: 4px;
+}
+.lich strong {
+  display: block;
+  font:
+    400 26px/1.15 Bungee,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.lich span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.vi {
+  justify-self: start;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 25px;
+  padding: 0 12px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.thiep {
+  grid-column: 2;
+  grid-row: 1;
+  margin-top: 33px;
+  background: var(--paper);
+  border-radius: 4px;
+  padding: 7px 12px 9px;
+  border-top: 4px solid var(--pink);
+  font-size: 13.5px;
+  line-height: 1.35;
+  max-width: 220px;
+}
+.vi,
+.thiep {
+  grid-column: 2;
+}
+.vi {
+  grid-row: 1;
+}
+.thiep b {
+  display: block;
+}
+.thiep div {
+  height: 6px;
+  background: var(--mist);
+  margin-top: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.thiep i {
+  display: block;
+  height: 100%;
+  background: var(--pink);
+  transition: width 0.8s;
+}
+.thiep.du div {
+  background: #fbdde9;
+}
+/* ---------- Bản đồ nhỏ ---------- */
+.ban-nho {
+  position: fixed;
+  left: var(--trai);
+  bottom: var(--day);
+  width: 168px;
+  height: 168px;
+  border-radius: 4px;
+  border: 4px solid var(--paper);
+  overflow: hidden;
+  pointer-events: auto;
+}
+.ban-nho canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ban-nho:hover {
+  border-color: var(--lime);
+}
+/* ---------- Nút hành động ---------- */
+.lam {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--day) + 22px);
+  translate: -50% 0;
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  max-width: calc(100vw - 32px);
+  padding: 0 24px 0 12px;
+  background: var(--lime);
+  border-radius: 4px;
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.25;
+  pointer-events: auto;
+}
+.lam:hover {
+  background: #ffd36b;
+}
+.lam kbd {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--lime);
+  border-radius: 4px;
+  font:
+    400 18px/1 Bungee,
+    sans-serif;
+}
+/* ---------- Câu chỉ dẫn, loa phường, mẩu tin ---------- */
+#meo {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--day) + 96px);
+  translate: -50% 0;
+  z-index: 3;
+  width: max-content;
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 9px 18px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 4px;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+#loa {
+  position: fixed;
+  left: 50%;
+  top: calc(max(var(--mep), env(safe-area-inset-top)) + 76px);
+  translate: -50% 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: min(620px, calc(100vw - 32px));
+  padding: 12px 22px 12px 16px;
+  background: var(--teal);
+  color: #fff;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 3px var(--teal),
+    inset 0 0 0 5px var(--lime);
+  font-weight: 600;
+  pointer-events: none;
+}
+#loa .ic {
+  color: var(--lime);
+}
+#tin {
+  position: fixed;
+  right: var(--phai);
+  top: calc(max(var(--mep), env(safe-area-inset-top)) + 74px);
+  z-index: 6;
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+  pointer-events: none;
+}
+.mau {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  max-width: 320px;
+  padding: 7px 16px 7px 8px;
+  background: var(--paper);
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.35;
+  animation: hien 0.25s ease-out;
+  transition:
+    opacity 0.35s,
+    translate 0.35s;
+}
+.mau.di {
+  opacity: 0;
+  translate: 20px 0;
+}
+.mau .hinh {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--mist);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.mau.len .hinh {
+  background: #fbdde9;
+}
+.mau.xuong .hinh {
+  background: #f6cfc6;
+}
+.mau.tien .hinh {
+  background: var(--lime);
+}
+.mau.vi {
+  background: var(--pink2);
+  color: #fff;
+}
+.mau.vi .hinh {
+  background: #ffffff2b;
+}
+button.mau {
+  pointer-events: auto;
+}
+button.mau:hover {
+  box-shadow: 0 0 0 3px var(--lime);
+}
+@keyframes hien {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+/* ---------- Cần đi trên màn hình cảm ứng ---------- */
+#can {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+#can::before {
+  content: '';
+  position: absolute;
+  left: -62px;
+  top: -62px;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  background: #12353255;
+  border: 2px solid #ffffffb0;
+}
+#can i {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+/* ---------- Ẩn bớt theo lúc ---------- */
+body[data-mode='mo-dau'] :is(#nut, #tren, #meo),
+body[data-mode='ket'] :is(#nut, #meo, #hud, #tin, #loa) {
+  display: none;
+}
+body[data-mode='ngam'] :is(.vi, .thiep, .ban-nho, .lam) {
+  display: none;
+}
+body.noi-chuyen :is(#nut, .ban-nho, .lam, #meo) {
+  display: none;
+}
+body.tren-cao :is(.ban-nho, .lam) {
+  display: none;
+}
+body.tren-cao #meo {
+  bottom: calc(var(--day) + 84px);
+}
+
+/* ---------- Màn hình nhỏ ---------- */
+@media (max-width: 1020px) {
+  .ban-nho {
+    width: 128px;
+    height: 128px;
+  }
+}
+@media (max-width: 760px), (max-height: 480px) {
+  .lich {
+    width: 76px;
+    padding-bottom: 5px;
+  }
+  .lich b {
+    font-size: 12px;
+    line-height: 21px;
+  }
+  .lich strong {
+    font-size: 21px;
+  }
+  .lich span {
+    font-size: 12px;
+  }
+  .vi {
+    font-size: 13px;
+    line-height: 21px;
+    padding: 0 9px;
+  }
+  .thiep {
+    margin-top: 27px;
+    font-size: 12.5px;
+    padding: 5px 9px 7px;
+    max-width: 168px;
+  }
+  #tin {
+    top: calc(max(var(--mep), env(safe-area-inset-top)) + 104px);
+  }
+  .mau {
+    max-width: 250px;
+    font-size: 13.5px;
+    padding: 5px 12px 5px 6px;
+  }
+  .ban-nho {
+    left: auto;
+    right: var(--phai);
+    bottom: auto;
+    top: calc(max(var(--mep), env(safe-area-inset-top)) + 54px);
+    width: 92px;
+    height: 92px;
+    border-width: 3px;
+  }
+  #tin {
+    top: calc(max(var(--mep), env(safe-area-inset-top)) + 154px);
+  }
+  .lam {
+    bottom: calc(var(--day) + 26px);
+    min-height: 56px;
+    padding: 0 22px;
+  }
+  .lam kbd {
+    display: none;
+  }
+  #meo {
+    bottom: calc(var(--day) + 98px);
+    font-size: 14px;
+  }
+  #loa {
+    top: calc(max(var(--mep), env(safe-area-inset-top)) + 154px);
+    font-size: 14px;
+  }
+}
+@media (max-width: 560px) {
+  /* điện thoại dựng đứng: tiền nằm dưới tờ lịch, thiệp nằm dưới dãy nút */
+  .vi {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: stretch;
+    padding: 0 4px;
+    text-align: center;
+  }
+  .thiep {
+    grid-row: 1 / 3;
+    margin-top: 54px;
+    max-width: calc(100vw - 206px);
+  }
+}
+@media (max-height: 480px) {
+  .lam {
+    left: auto;
+    right: var(--phai);
+    translate: none;
+  }
+  #meo {
+    bottom: var(--day);
+  }
+}
+.cham kbd {
+  display: none;
+}

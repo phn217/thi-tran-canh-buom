@@ -1,0 +1,137 @@
+/* Khung chung của những tờ giấy mở ra khi cần, và thanh số dùng chung. Mã ở src/ui/panel.js */
+
+/* ---------- Khung chung ---------- */
+#bang {
+  position: fixed;
+  right: var(--phai);
+  top: max(var(--mep), env(safe-area-inset-top));
+  bottom: var(--day);
+  z-index: 10;
+  width: min(440px, calc(100vw - 20px));
+  display: flex;
+  flex-direction: column;
+  height: max-content;
+  max-height: calc(100% - var(--mep) - var(--day));
+  background: var(--paper);
+  border-radius: 4px;
+  overflow: hidden;
+}
+#bang.rong {
+  width: min(860px, calc(100vw - 20px));
+  right: 50%;
+  translate: 50% 0;
+}
+#bang > header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 12px 14px 18px;
+  background: var(--teal);
+  color: #fff;
+}
+#bang > header > div {
+  flex: 1;
+  min-width: 0;
+}
+#bang h2 {
+  font-size: 21px;
+  outline: none;
+}
+#bang > header p {
+  color: #d9ebe8;
+  font-size: 14px;
+}
+#bang > header .mat {
+  background: var(--wall);
+  border-radius: 4px;
+}
+.than {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.giay {
+  padding: 18px 20px 24px;
+  display: grid;
+  gap: 20px;
+}
+.giay h3 {
+  font-size: 15.5px;
+  margin-bottom: 8px;
+}
+.giay .lon {
+  font-size: 16.5px;
+}
+.giay .mo {
+  color: var(--soft);
+}
+.giay .trong {
+  padding: 10px 0;
+  color: var(--soft);
+  font-size: 16px;
+}
+[data-person]:not(button) {
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline 1px var(--wall);
+  text-underline-offset: 3px;
+}
+/* ---------- Thanh số: quan hệ, lý do ---------- */
+.thanh-so {
+  display: grid;
+  grid-template-columns: 1fr 104px;
+  gap: 12px;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.thanh-so i {
+  height: 11px;
+  position: relative;
+  background: linear-gradient(90deg, #0000 calc(25% - 1px), var(--soft) 0 calc(25% + 1px), #0000 0);
+}
+.thanh-so i.giua {
+  background: linear-gradient(90deg, #0000 calc(50% - 1px), var(--soft) 0 calc(50% + 1px), #0000 0);
+}
+.thanh-so i::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--tu);
+  width: var(--dai);
+  background: var(--mau);
+}
+.vi-sao {
+  background: var(--mist);
+  border-radius: 4px;
+  padding: 15px 16px 14px;
+}
+.vi-sao .nho,
+.giay section > .nho {
+  margin-top: 7px;
+}
+
+/* ---------- Màn hình nhỏ ---------- */
+@media (max-width: 760px) {
+  #bang,
+  #bang.rong {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    translate: none;
+    top: auto;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    max-height: 82%;
+  }
+  .giay {
+    padding: 16px 16px 22px;
+  }
+}
+@media (max-height: 480px) {
+  #bang {
+    max-height: calc(100% - 16px);
+  }
+}

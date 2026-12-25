@@ -1,0 +1,30 @@
+/* Chuỗi vì sao. Mã ở src/ui/why.js */
+
+/* ---------- Chuỗi vì sao ---------- */
+.chuoi li {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding-bottom: 16px;
+  position: relative;
+}
+.chuoi li:last-child {
+  padding-bottom: 0;
+}
+.chuoi li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 17px;
+  top: 38px;
+  bottom: 0;
+  width: 4px;
+  background: var(--wall);
+}
+.chuoi .ban .gach {
+  --c: var(--pink);
+  background-color: #fbdde9;
+}
+.chuoi .ban p {
+  font-weight: 600;
+}

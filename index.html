@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thị trấn Cánh Bướm</title>
+<meta name="description" content="Một thị trấn có một trăm người đang sống. Bạn xuống xe, đi dạo, bắt chuyện, và mỗi lựa chọn của bạn làm cuộc đời ai đó rẽ sang hướng khác.">
+<meta name="theme-color" content="#0f5a55">
+<!-- Hình và chữ hiện ra khi gửi liên kết cho bạn bè -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Thị trấn Cánh Bướm">
+<meta property="og:description" content="Một trăm người đang sống ở đây. Bốn ngày nữa có một đám cưới còn thiếu tiền. Bạn vừa xuống xe.">
+<meta property="og:url" content="https://phn217.github.io/thi-tran-canh-buom/">
+<meta property="og:image" content="https://phn217.github.io/thi-tran-canh-buom/anh/bia.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%230f5a55'/><path d='M16 17C10 5 3 8 5 14c1 4 6 5 11 3zm0 0c6-12 13-9 11-3-1 4-6 5-11 3zm0 0c-6 2-9 6-6 9 3 2 6-3 6-9zm0 0c6 2 9 6 6 9-3 2-6-3-6-9z' fill='%23f2c14e'/></svg>">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<!-- Mỗi tệp css đi với tệp cùng tên trong src/ui -->
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/labels.css">
+<link rel="stylesheet" href="css/dialog.css">
+<link rel="stylesheet" href="css/games.css">
+<link rel="stylesheet" href="css/title.css">
+<link rel="stylesheet" href="css/form.css">
+<link rel="stylesheet" href="css/day.css">
+<link rel="stylesheet" href="css/panel.css">
+<link rel="stylesheet" href="css/person.css">
+<link rel="stylesheet" href="css/why.css">
+<link rel="stylesheet" href="css/notebook.css">
+<link rel="stylesheet" href="css/map.css">
+<link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/board.css">
+<link rel="stylesheet" href="css/ending.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.js"}}</script>
+<link rel="modulepreload" href="vendor/three.js">
+</head>
+<body data-mode="mo-dau">
+<canvas id="c" aria-label="Thị trấn nhìn trong không gian ba chiều"></canvas>
+<div id="noi"></div>
+
+<!-- Hiện trong lúc tải, tự mất khi thị trấn dựng xong -->
+<div id="cho"><div class="bien"><span>Thị trấn</span><span>Cánh Bướm</span></div><p>Đang mở cửa thị trấn</p><i></i></div>
+
+<!-- Luôn hiện khi đi trong thị trấn -->
+<div id="hud" hidden>
+  <section class="lich" aria-label="Ngày giờ"><b></b><strong></strong><span></span></section>
+  <p class="vi" title="Tiền trong túi bạn"></p>
+  <section class="thiep" hidden><b>Đám cưới Hạnh và Tuấn</b><p></p><div><i></i></div></section>
+  <button type="button" class="ban-nho" aria-label="Mở bản đồ"><canvas></canvas></button>
+  <button type="button" class="lam" hidden></button>
+</div>
+<nav id="nut" aria-label="Công cụ"></nav>
+<div id="tren" hidden>
+  <button type="button" data-lam="trai" aria-label="Xoay qua trái"></button>
+  <button type="button" data-lam="phai" aria-label="Xoay qua phải"></button>
+  <button type="button" data-lam="cong" aria-label="Lại gần"></button>
+  <button type="button" data-lam="tru" aria-label="Ra xa"></button>
+  <button type="button" data-lam="xoay" aria-pressed="false"><span>Tự xoay</span></button>
+  <button type="button" data-lam="gio"><span></span></button>
+  <button type="button" data-lam="xuong" class="chinh"><span>Xuống phố</span></button>
+</div>
+<p id="meo" hidden></p>
+<div id="can" hidden><i></i></div>
+<div id="loa" role="status" hidden><p></p></div>
+<div id="tin" aria-live="polite"></div>
+
+<!-- Nói chuyện, chọn câu trả lời, trò nhỏ -->
+<section id="thoai" aria-label="Nói chuyện" hidden>
+  <div class="ai"></div>
+  <div class="khung">
+    <b class="ten"></b>
+    <p class="loi" aria-live="polite"></p>
+    <div class="chon" hidden></div>
+  </div>
+  <button type="button" class="tiep">Tiếp</button>
+  <button type="button" class="luot">Bỏ qua</button>
+</section>
+<section id="tro" aria-label="Thử tay" hidden>
+  <h2></h2>
+  <p class="cach"></p>
+  <div class="san"></div>
+  <button type="button" class="nut chinh to bam"></button>
+</section>
+
+<!-- Các tờ giấy mở ra khi cần -->
+<aside id="bang" role="dialog" aria-modal="false" hidden></aside>
+<section id="bang-tin" role="dialog" aria-label="Bảng tin" hidden></section>
+<section id="dem" role="dialog" aria-label="Cuối ngày" hidden></section>
+<section id="phieu" hidden></section>
+<section id="mo-dau" hidden></section>
+<section id="ket" hidden></section>
+<div id="man" hidden><p></p></div>
+<noscript><p class="bao-loi">Trang này cần bật JavaScript để chạy.</p></noscript>
+<script>
+/* Không dựng được thì nói rõ lý do, đừng để người ta chờ mãi */
+for (const loai of ['error', 'unhandledrejection']) addEventListener(loai, () => {
+  const cho = document.querySelector('#cho');
+  if (!cho) return;
+  cho.classList.add('hong');
+  cho.querySelector('p').textContent = location.protocol === 'file:'
+    ? 'Trang này phải mở qua địa chỉ web, không mở thẳng từ tệp được. Cách chạy có ghi trong README.md.'
+    : 'Không dựng được thị trấn. Hãy thử tải lại, hoặc mở bằng bản mới của Chrome, Edge, Firefox hay Safari.';
+}, true);
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

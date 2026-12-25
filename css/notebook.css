@@ -1,0 +1,145 @@
+/* Sổ tay. Mã ở src/ui/notebook.js */
+
+/* ---------- Sổ tay ---------- */
+.the {
+  display: flex;
+  background: var(--teal);
+  padding: 0 12px;
+  gap: 2px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.the button {
+  flex: 1 0 auto;
+  min-height: 42px;
+  padding: 0 11px;
+  border-radius: 4px 4px 0 0;
+  color: #fff;
+  font-weight: 600;
+  font-size: 14.5px;
+  text-align: center;
+  white-space: nowrap;
+}
+.the button:hover {
+  background: #ffffff1c;
+}
+.the button[aria-selected='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.muc-tieu {
+  background: var(--hong-nhat);
+  border-radius: 4px;
+  padding: 14px 16px 16px;
+}
+.thanh-tien {
+  height: 10px;
+  margin-top: 11px;
+  background: #fff;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.thanh-tien i {
+  display: block;
+  height: 100%;
+  background: var(--pink);
+}
+.ds li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.ds li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.ds li > div {
+  flex: 1;
+  min-width: 0;
+}
+.ds b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.ds small {
+  color: var(--soft);
+  font-size: 13.5px;
+}
+.ds .nut {
+  flex: none;
+  min-height: 38px;
+  padding: 0 14px;
+}
+.tui {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.tui li {
+  padding: 6px 13px;
+  background: var(--lime);
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 14.5px;
+}
+.da-chon > li {
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.da-chon > li:first-child {
+  border: 0;
+  padding-top: 0;
+}
+.da-chon small,
+.vi-ban small,
+.tin-don small {
+  display: block;
+  color: var(--soft);
+  font-size: 13.5px;
+}
+.da-chon b {
+  display: block;
+}
+.da-chon .link {
+  margin-top: 5px;
+  font-size: 14.5px;
+}
+.hoi {
+  margin-top: 10px;
+  padding: 13px 14px;
+  background: var(--hong-nhat);
+  border-radius: 4px;
+}
+.hoi p {
+  margin-bottom: 10px;
+}
+.hoi .nut {
+  margin: 0 7px 4px 0;
+}
+.tin-don li,
+.vi-ban li {
+  padding: 10px 14px;
+  background: var(--mist);
+  border-radius: 4px;
+  margin-bottom: 7px;
+}
+.vi-ban li.b {
+  background: var(--hong-nhat);
+}
+
+/* ---------- Màn hình nhỏ ---------- */
+@media (max-width: 760px) {
+  .the {
+    padding: 0 8px;
+  }
+  .the button {
+    padding: 0 9px;
+    font-size: 14px;
+  }
+}

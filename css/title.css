@@ -1,0 +1,98 @@
+/* Màn mở đầu. Mã ở src/ui/title.js */
+
+/* ---------- Màn mở đầu ---------- */
+#mo-dau {
+  position: fixed;
+  left: max(5vw, env(safe-area-inset-left));
+  bottom: max(7vh, env(safe-area-inset-bottom));
+  z-index: 6;
+  width: min(520px, calc(100vw - 32px));
+}
+.bien {
+  width: max-content;
+  max-width: 100%;
+  background: var(--teal);
+  padding: 24px 34px 22px 30px;
+  border-radius: 4px 4px 0 0;
+  box-shadow:
+    inset 0 0 0 5px var(--teal),
+    inset 0 0 0 8px var(--lime);
+}
+.bien h1 {
+  font:
+    400 clamp(30px, 5.2vw, 58px) / 1.12 Bungee,
+    sans-serif;
+  color: var(--lime);
+}
+.bien h1 span {
+  display: block;
+  white-space: nowrap;
+}
+.bien h1 span:first-child {
+  font-size: 0.5em;
+  color: #fff;
+}
+.giay-moi {
+  display: grid;
+  gap: 18px;
+  padding: 22px 30px 18px;
+  background: var(--paper);
+  border-radius: 0 4px 4px 4px;
+}
+#mo-dau .dan {
+  font-size: 17px;
+  text-wrap: pretty;
+}
+.loi-vao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.loi-vao .hong {
+  flex: 1 1 100%;
+  min-height: 58px;
+  font-size: 19px;
+}
+.loi-vao .nut:not(.hong) {
+  flex: 1 1 auto;
+  font-size: 16px;
+}
+
+/* ---------- Màn hình nhỏ ---------- */
+@media (max-width: 760px) {
+  #mo-dau {
+    left: 10px;
+    right: 10px;
+    bottom: var(--day);
+    width: auto;
+  }
+  .giay-moi {
+    gap: 14px;
+    padding: 16px 18px 14px;
+  }
+  #mo-dau .dan {
+    font-size: 15.5px;
+  }
+  .loi-vao .nut {
+    padding: 0 14px;
+  }
+}
+@media (max-height: 480px) {
+  .bien {
+    padding: 12px 24px 10px 20px;
+  }
+  .bien h1 {
+    font-size: 26px;
+  }
+  .giay-moi {
+    gap: 8px;
+    padding: 10px 18px;
+  }
+  #mo-dau .dan {
+    font-size: 14px;
+  }
+  .loi-vao .hong {
+    flex: 1 1 auto;
+    min-height: 46px;
+  }
+}
