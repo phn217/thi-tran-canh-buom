@@ -117,6 +117,9 @@ Màu và kiểu chữ dùng chung cho cả trang nằm ở đầu `css/base.css`
 | Nhà phố, đường sá, trời mây | `houses.js`, `street.js`, `sky.js` trong `src/world/` |
 | Hình người và dáng điệu | `bodies.js`, `people.js`, `poses.js` trong `src/world/` |
 | Xe cộ, chó, gà vịt, khói bếp | `src/world/life/` |
+| Chỗ nào chặn đường, chỗ nào che máy quay | `src/world/solid.js` |
+
+Thêm vật mới vào thị trấn thì khai báo luôn trong cùng tệp đó, như các tệp trong `places/` đang làm: `rect` hoặc `disc` để người đi không xuyên qua, `roof` cho mái che và `crown` cho tán cây để máy quay biết mà né.
 
 ### Luật của thị trấn
 
