@@ -4,6 +4,7 @@ import { route } from '../world/route.js';
 import { collide } from '../world/solid.js';
 import { BENCHES } from '../world/spots.js';
 import { ME, turn, wrap, clamp } from '../world/util.js';
+import { feel } from './feel.js';
 
 export const SPEED = { walk: 1.9, run: 3.7, ride: 5.2 };
 const SEAT = 0.19; // chiều cao băng ghế
@@ -128,6 +129,7 @@ export function createWalker(people) {
         L = Math.hypot(x, z) || 1;
       go = { x: x / L, z: z / L, v: (run ? (W.bike ? SPEED.ride : SPEED.run) : SPEED.walk) * Math.min(1, push * 1.15) };
     } else if (W.path && !W.locked) go = follow(dt);
+    if (go) go.v *= feel.pace;
     const k = 1 - Math.exp(-dt * (go ? (W.bike && run ? 4 : 11) : 15));
     W.vx += ((go ? go.x * go.v : 0) - W.vx) * k;
     W.vz += ((go ? go.z * go.v : 0) - W.vz) * k;
@@ -160,7 +162,7 @@ export function createWalker(people) {
     p.ride = W.bike && p.v > 2.6;
     W.moved += speed * dt;
     p.y += (groundY(p.x, p.z) - p.y) * Math.min(1, dt * 14);
-    if (go && go.v > 0.1) p.a = turn(p.a, Math.atan2(go.x, go.z), Math.min(1, dt * 11));
+    if (go && go.v > 0.1) p.a = turn(p.a, Math.atan2(go.x, go.z), Math.min(1, dt * feel.body));
   };
   return W;
 }

@@ -29,6 +29,22 @@
   background: var(--teal);
   color: #fff;
 }
+.truot b {
+  width: 98px;
+}
+.truot input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+.truot output {
+  width: 74px;
+  text-align: right;
+  font-size: 13.5px;
+  color: var(--soft);
+}
 .phim {
   display: grid;
   grid-template-columns: auto 1fr;

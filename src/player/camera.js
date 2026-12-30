@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from '../../vendor/OrbitControls.js';
 import { clear, fenced, leafy, lid } from '../world/solid.js';
 import { clamp, wrap, smooth } from '../world/util.js';
+import { feel } from './feel.js';
 
 const V = () => new THREE.Vector3(),
   UP = new THREE.Vector3(0, 1, 0),
@@ -25,7 +26,7 @@ export function createCamera(el) {
     maxPolarAngle: 1.53,
     zoomToCursor: true,
     panSpeed: 0.9,
-    rotateSpeed: 0.75,
+    rotateSpeed: feel.orbit,
     autoRotateSpeed: 0.55,
     screenSpacePanning: false,
   });
@@ -161,9 +162,9 @@ export function createCamera(el) {
   /* ---------- Đi theo dưới phố ---------- */
   function look(I, dt) {
     // kéo chuột hoặc ngón tay để nhìn quanh
-    const s = 0.0052 * (C.first ? 0.85 : 1);
+    const s = feel.drag * (C.first ? 0.85 : 1);
     if (I.dx || I.dy || I.spin) C.idle = 0;
-    C.yaw -= I.dx * s + (I.spin || 0) * dt * 1.9;
+    C.yaw -= I.dx * s + (I.spin || 0) * dt * feel.keys;
     C.pitch = clamp(C.pitch + I.dy * s * 0.8, C.first ? -1.1 : -0.32, 1.25);
     if (I.zoom) {
       C.dist = clamp(C.dist * (1 + I.zoom * 0.5), NEAR, FAR);
@@ -175,9 +176,10 @@ export function createCamera(el) {
     if (I) look(I, dt);
     C.idle += dt;
     if (moving && C.idle > 1.1 && !C.first) {
-      // lâu không kéo thì máy tự xoay về sau lưng
-      const d = wrap(p.a - C.yaw);
-      if (Math.abs(d) < 2.5) C.yaw += d * Math.min(1, dt * 1.5);
+      // lâu không kéo thì máy tự vòng về sau lưng, vòng từ từ cho khỏi chóng mặt
+      const d = wrap(p.a - C.yaw),
+        most = feel.swing * dt;
+      if (Math.abs(d) < 2.5) C.yaw += clamp(d * dt * 1.2, -most, most);
       C.pitch += (0.2 - C.pitch) * Math.min(1, dt * 0.8);
     }
     const flat = Math.cos(C.pitch),
@@ -222,6 +224,7 @@ export function createCamera(el) {
     // đã ở trên cao: để người chơi tự xoay
     const t = orbit.target;
     orbit.enabled = true;
+    orbit.rotateSpeed = feel.orbit;
     orbit.update(dt);
     t.set(clamp(t.x, -20, 20), clamp(t.y, 0, 3), clamp(t.z, -20, 20));
     now.t.copy(t);

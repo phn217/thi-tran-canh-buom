@@ -1,6 +1,7 @@
 // Hai cách nhìn: từ trên cao xoay tròn 360 độ, và đi dưới phố (sau lưng hoặc bằng mắt mình).
 import { $, $$, show, icon } from '../ui/dom.js';
 import { clamp } from '../world/util.js';
+import { feel } from '../player/feel.js';
 
 const SPEEDS = [
   [1, 'Giờ trôi thường'],
@@ -113,7 +114,7 @@ export function createView(app) {
       cam = C.cam,
       off = cam.position.clone().sub(O.target);
     const turn = (spin[hold] || 0) + I.spin,
-      rate = 1.25;
+      rate = feel.step;
     let a = turn * rate * dt;
     if (!turn && left) {
       const s = Math.sign(left) * Math.min(Math.abs(left), rate * 1.4 * dt);

@@ -109,6 +109,7 @@ Màu và kiểu chữ dùng chung cho cả trang nằm ở đầu `css/base.css`
 |---|---|
 | Phím bấm và cách dùng ngón tay | `src/player/input.js` |
 | Đi nhanh hay chậm | `SPEED` trong `src/player/walk.js` |
+| Xoay nhanh hay chậm, trên máy tính và điện thoại | `src/player/feel.js` |
 | Máy quay | `src/player/camera.js` |
 | Giờ ở thị trấn trôi nhanh hay chậm | `PACE` trong `src/play/clock.js` |
 | Tiền mang theo, tiền cưới cần có | `START_MONEY`, `WEDDING` trong `src/sim/acts.js` |

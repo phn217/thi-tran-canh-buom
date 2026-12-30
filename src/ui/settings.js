@@ -2,6 +2,7 @@
 import { h, icon } from './dom.js';
 import { bigMap } from './map.js';
 import { collide } from '../world/solid.js';
+import { feel, LIMIT } from '../player/feel.js';
 
 const KEYS = [
   [['W', 'A', 'S', 'D'], 'Đi. Phím mũi tên cũng được'],
@@ -22,7 +23,22 @@ const TOUCH = [
   ['Nhìn từ trên', 'Một ngón để xoay, hai ngón để kéo và phóng'],
 ];
 
+const PACE_NAME = v => (v < 0.65 ? 'Rất chậm' : v < 0.95 ? 'Chậm' : v < 1.05 ? 'Vừa' : v < 1.45 ? 'Nhanh' : 'Rất nhanh');
+
 export function createSettings(app) {
+  /* Thanh trượt nhanh chậm */
+  function slide(label, k) {
+    const now = h('output', {}, PACE_NAME(feel[k])),
+      bar = h('input', { type: 'range', min: LIMIT[k][0], max: LIMIT[k][1], step: 0.1, 'aria-label': label });
+    bar.value = feel[k];
+    bar.setAttribute('aria-valuetext', PACE_NAME(feel[k]));
+    bar.oninput = () => {
+      feel.set(k, +bar.value);
+      now.textContent = PACE_NAME(feel[k]);
+      bar.setAttribute('aria-valuetext', now.textContent);
+    };
+    return h('div', { class: 'gat truot' }, h('b', {}, label), bar, now);
+  }
   const three = (label, now, items, pick) =>
     h(
       'div',
@@ -98,6 +114,8 @@ export function createSettings(app) {
             ],
             loop.set,
           ),
+          slide('Tốc độ xoay', 'turn'),
+          slide('Tốc độ đi', 'walk'),
         ),
         h(
           'section',
