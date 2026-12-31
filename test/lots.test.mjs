@@ -10,11 +10,8 @@ import { households, useOf } from '../src/sim/growth.js';
 import { isOut, slotOf } from '../src/sim/outing.js';
 import { leave, settle } from '../src/sim/settle.js';
 import { doing, line, news, placeName } from '../src/sim/text.js';
+import { UP } from '../src/world/poses.js';
 
-const POSES =
-  'dung tay khoanh noi nghe cai vay ban an go quet cay vui buon khoc cau duc mang gio dt doc om dua xin nghi chi dan bua xe so'.split(
-    ' ',
-  );
 const start = (money = 90000) => {
   const G = new Game(58);
   G.arrive({ ten: 'Mai', g: 'f' });
@@ -76,7 +73,7 @@ test('dữ liệu khách ghé: đủ mọi công trình, đúng tên người, �
       assert.ok(V.cho.length > 1 && V.cho.length <= 12, `${where}: ${V.cho.length} chỗ`);
       V.cho.forEach(([u, v, a, act, more = {}], n) => {
         assert.ok(Math.abs(u) < 21.5 && Math.abs(v) < 21.5 && Math.abs(a) < 7, `${where} ${n}: chỗ đứng`);
-        assert.ok(!act || POSES.includes(Array.isArray(act) ? act[0] : act), `${where} ${n}: dáng ${act}`);
+        assert.ok(!act || UP[Array.isArray(act) ? act[0] : act], `${where} ${n}: dáng ${act}`);
         for (const name of more.ai || []) assert.ok(name in byName, `${where} ${n}: không có ai tên ${name}`);
         assert.match(slotOf(`d|${k}|${c}|${n}`).lam, /^Đang .+[^.]$/, `${where} ${n}: câu tả`);
       });

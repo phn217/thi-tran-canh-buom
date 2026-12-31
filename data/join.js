@@ -2,6 +2,7 @@
 //   cau    câu trên nút                    gio    khung giờ làm được
 //   trong  đứng ở đâu thì làm được         cho    chỗ đứng, hướng nhìn và dáng (sit: 0 là đứng)
 //   xong   sau ít nhất nửa tiếng thì được gì. gan là những người ở gần, r là số ngẫu nhiên từ 0 tới 1, gio là số giờ đã làm
+import { inOldTown } from '../src/world/area.js';
 import { POND, PIER, DINH } from '../src/world/map.js';
 
 const far = (p, o) => Math.hypot(p.x - o.x, p.z - o.z);
@@ -43,7 +44,7 @@ export const JOIN = [
     id: 'cay',
     cau: 'Xuống ruộng làm phụ',
     gio: [5, 17],
-    trong: p => p.z > 13.7,
+    trong: p => p.z > 13.7 && inOldTown(p.x, p.z),
     cho: p => ({ x: p.x, z: p.z, a: p.a, sit: 0, act: 'cay' }),
     xong: ({ gan, gio }) => ({
       txt: 'Bạn lội ruộng làm phụ, lưng đau mà được trả công đàng hoàng.',

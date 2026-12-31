@@ -9,14 +9,11 @@ import { CAST, byName } from '../data/residents.js';
 import { KINDS } from '../data/shops.js';
 import { FX } from '../src/sim/acts.js';
 import { Timeline } from '../src/sim/timeline.js';
+import { UP } from '../src/world/poses.js';
 import { blocked } from '../src/world/solid.js';
 import { parse, known } from '../src/story/script.js';
 import { SPOTS, anchor, arrange } from '../src/story/stage.js';
 
-const ACTS =
-  'dung tay khoanh noi nghe cai vay ban an go quet cay vui buon khoc cau duc mang gio dt doc om dua xin nghi chi dan bua xe so'.split(
-    ' ',
-  );
 const ITEMS = 'choi khay dt sach gio can du dan hoa thu meo xe bua'.split(' ');
 const TAGS = ['hoa', 'tin', 'tien', 'tinh', 'lam', 'im', 'lieu', 'tre'];
 const list = v => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
@@ -95,7 +92,7 @@ test('mỗi tình huống viết đúng khuôn', () => {
       assert.ok(byName[n] !== undefined, `${W}: không có ai tên ${n}`);
     for (const n of [...Object.keys(s.dang || {}), ...Object.keys(s.cam || {})])
       assert.ok(list(s.ai).includes(n), `${W}: ${n} có dáng mà không có mặt`);
-    for (const a of Object.values(s.dang || {})) assert.ok(ACTS.includes(a), `${W}: không có dáng ${a}`);
+    for (const a of Object.values(s.dang || {})) assert.ok(UP[a], `${W}: không có dáng ${a}`);
     for (const a of Object.values(s.cam || {})) assert.ok(ITEMS.includes(a), `${W}: không có đồ ${a}`);
     for (const id of list(s.tu)) assert.ok(ids.includes(id), `${W}: tu trỏ tới ${id} không có`);
     assert.ok(!s.vung || (REGION[s.vung] && s.noi[0] === s.vung && s.ta), `${W}: chuyện ở vùng cần vung, noi và ta`);
@@ -144,7 +141,7 @@ test('những chuyện xảy ra thật cũng viết đúng khuôn', () => {
         const W = table + '.' + t,
           e = { t, h, d: 0, who: [6, 7], x: { topic: 'xe', ok: 1 } },
           say = v => (typeof v === 'function' ? v(e, S0) : v || []);
-        assert.ok(L.ten && L.n && L.dang.every(a => ACTS.includes(a)), W);
+        assert.ok(L.ten && L.n && L.dang.every(a => UP[a]), W);
         for (const raw of [...say(L.canh), ...L.chon.flatMap(o => [o.cau, o.ke, ...say(o.thoai)])]) {
           for (const [, k] of raw.matchAll(/\{([A-Za-z]+)\}/g))
             assert.ok(ok.has(k), `${W}: không có chỗ trống {${k}} trong "${raw}"`);

@@ -154,6 +154,22 @@ export function createSide(app, on) {
       ),
     );
   }
+  function work(k) {
+    const { jobs: J } = app,
+      L = app.mode === 'choi' ? J.list(k) : [];
+    if (!L.length) return null;
+    return block(
+      'Việc làm',
+      ...L.map(w =>
+        h(
+          'button',
+          { type: 'button', class: 'viec cong' + (w.state === 'mo' ? '' : ' nghi'), onclick: () => on.go(w.at.x, w.at.z) },
+          h('b', {}, w.ten),
+          h('span', {}, `${J.pay(w)}. ${J.when(w)}`),
+        ),
+      ),
+    );
+  }
   function one(k, marks, here) {
     const V = REGION[k],
       left = 16 - X.count(k),
@@ -190,6 +206,7 @@ export function createSide(app, on) {
               return b;
             }),
           ),
+        work(k),
         land(k),
         k === 'pho' && shops(),
         people(k),

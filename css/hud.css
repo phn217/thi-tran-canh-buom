@@ -64,6 +64,20 @@
 .vi.dan {
   background: var(--teal);
 }
+button.vi {
+  position: relative;
+  pointer-events: auto;
+}
+button.vi:hover {
+  background: var(--teal2);
+  box-shadow: 0 0 0 2px var(--lime);
+}
+/* chỗ bấm rộng hơn chữ cho dễ chạm */
+button.vi::after {
+  content: '';
+  position: absolute;
+  inset: -9px -3px;
+}
 .thiep {
   grid-column: 2;
   grid-row: 1;

@@ -180,6 +180,11 @@ export function pron(i, me) {
   if (c.age >= 20) return { self: 'tui', you: 'bạn', me: 'tui', they: 'bạn' };
   return { self: 'em', you: ac, me: ac, they: 'em' };
 }
+/* Câu người i nói với bạn: {as} là họ tự xưng, {ay} là họ gọi bạn, viết hoa chữ đầu thì ra chữ hoa */
+export function said(i, me, text) {
+  const { self, you } = pron(i, me);
+  return fill(text, { as: self, ay: you, As: cap(self), Ay: cap(you) });
+}
 /* Đề tài của một chuyện, để ghép vào lời thoại */
 export const topicOf = (tl, e) => {
   const v = vars(tl, e);

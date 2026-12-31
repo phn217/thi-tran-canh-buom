@@ -259,6 +259,9 @@
   background: #c22a6a;
   color: #fff;
 }
+.ban-do-lon .ghim.cho :is(b, i) {
+  background: var(--paper);
+}
 .ban-do-lon .ghim:is(:hover, .chon) {
   z-index: 5;
 }
@@ -491,6 +494,12 @@
 }
 .ban-do-lon .cot .viec.chinh {
   border-left-color: #c22a6a;
+}
+.ban-do-lon .cot .viec.cong {
+  border-left-color: var(--teal);
+}
+.ban-do-lon .cot .viec.nghi b {
+  color: var(--soft);
 }
 .ban-do-lon .cot .the-dat {
   border-left: 4px solid var(--ink);

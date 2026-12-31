@@ -240,6 +240,18 @@ export function createFlow(app) {
         giay: 14,
       },
       { cau: 'Gặp ai cũng bắt chuyện được. Mọi lựa chọn đều được ghi trong sổ tay', giay: 9 },
+      {
+        cau: T
+          ? 'Cần tiền thì chạm vào số tiền ở góc trái, coi ai cần người làm, ai nhờ chở đồ'
+          : 'Cần tiền thì bấm B, coi ai cần người làm, ai nhờ chở đồ',
+        xong: () => app.panel.id === 'vi-tien',
+        giay: 16,
+      },
+      {
+        cau: 'Cứ đi hết một con đường là ra khỏi Phố Cũ. Quanh đây còn tám vùng nữa',
+        xong: () => app.explore.known.size > 1,
+        giay: 16,
+      },
     ];
   }
   F.step = dt => {

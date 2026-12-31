@@ -90,11 +90,12 @@ export function createClock(app) {
     goHome();
     await app.fade(false);
   };
-  /* Một việc tốn bấy nhiêu phút. Từ một tiếng trở lên thì tối màn rồi sáng lại */
-  T.pass = async min => {
+  /* Một việc tốn bấy nhiêu phút. Từ một tiếng trở lên thì tối màn rồi sáng lại, dark là việc làm trong lúc màn đang tối */
+  T.pass = async (min, dark) => {
     const G = app.game,
       long = min >= 60;
     if (long) await app.fade(true, min >= 120 ? 'Hai tiếng sau' : 'Một tiếng sau');
+    dark?.();
     for (let left = min / 60; left > 0 && G.hour < 23.9; ) {
       const room = Math.floor(G.hour) + 1 - G.hour;
       if (left < room) {
@@ -133,6 +134,7 @@ export function createClock(app) {
     await app.fade(false);
     app.day.morning();
     app.lots.morning();
+    app.errands.morning();
   };
   return T;
 }

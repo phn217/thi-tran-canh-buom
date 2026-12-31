@@ -95,6 +95,7 @@ export function createLoop(app, canvas) {
     if (free && I.near) I.zoom -= I.near * dt * 1.5;
     walker.step(dt, free ? I.x : 0, free ? I.y : 0, I.run, cam.yaw, crowd);
     app.join.step();
+    app.jobs.step(dt);
     crowd.step(dt * (app.busy() ? 1 : Math.max(1, clock.speed)), playing ? me : null, clock.speed > 1);
     view.step(dt, I);
     cam.step(dt, me, free ? I : null, me.v > 0.2);

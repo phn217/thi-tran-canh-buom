@@ -4,7 +4,8 @@ import { peopleList } from './person.js';
 import { promises } from '../story/talk.js';
 import { ITEMS } from '../../data/items.js';
 import { rumorKey, missing, daysLeft, WEDDING } from '../sim/acts.js';
-import { cap, tien, plain, rumorText } from '../sim/text.js';
+import { cap, low, tien, plain, rumorText } from '../sim/text.js';
+import { ERRANDS } from '../../data/errands.js';
 import { byName } from '../../data/residents.js';
 
 const TABS = [
@@ -96,6 +97,17 @@ export function createNotebook(app) {
           ),
         ),
       );
+    const { errands: E } = app,
+      load = E.now();
+    L.push(
+      h(
+        'section',
+        {},
+        h('h3', {}, 'Kiếm tiền'),
+        load && h('p', {}, `Bạn đang nhận chở ${low(ERRANDS[load.id].vat)} cho ${E.whom(load.id, 'toi')}.`),
+        h('button', { type: 'button', class: 'link', onclick: () => app.purse() }, 'Coi chỗ cần người làm, đồ cần chở'),
+      ),
+    );
     const bag = Object.entries(S.me?.it || {}).filter(([k, n]) => n > 0 && ITEMS[k]);
     if (bag.length)
       L.push(

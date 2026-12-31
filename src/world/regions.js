@@ -140,15 +140,16 @@ export function createRegions(scene, garden) {
     if (use !== real && thin) ghost(o, true);
   };
 
-  /* Món đồ chỉ có mặt trong lúc diễn một tình huống */
+  /* Món đồ chỉ có mặt trong lúc diễn một tình huống. Trả về nhóm hình của món đó */
   R.prop = (name, on) => {
     const [key, fn] = PROPS[name],
       had = list[key]?.props[name];
-    if (!on && !had) return;
+    if (!on && !had) return null;
     R.build(key);
     const { g, props } = list[key];
     props[name] ??= withTag('vat.' + name, () => inside(key, 900, g, fn));
     props[name].visible = TAGS['vat.' + name] = on;
+    return props[name];
   };
 
   /* Màn kết vẽ hai thị trấn cạnh nhau: bên không có bạn thì lô đất nào cũng còn trống, Xóm Mới chưa có nhà */

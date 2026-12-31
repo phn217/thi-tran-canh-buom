@@ -16,6 +16,25 @@ export const SONGS = {
       [7, 9, 'Bước xuống.'],
     ],
   },
+  /* Chèo đò */
+  cheo: {
+    nhip: 0.84,
+    loi: 'Đẩy mái ra…',
+    not: [
+      [0, 0, 'Đẩy mái ra…'],
+      [1, 5, 'Kéo mái vô…'],
+      [2, 0],
+      [3, 5],
+      [4, 2, 'Né đám lục bình…'],
+      [5, 7],
+      [6, 2],
+      [7, 7],
+      [8, 4, 'Gần tới bờ rồi…'],
+      [9, 9],
+      [10, 7],
+      [11, 12, 'Cặp bến.'],
+    ],
+  },
   /* Dưỡng sinh buổi sáng */
   sang: {
     nhip: 0.95,
@@ -79,7 +98,14 @@ export const SONGS = {
     ],
   },
 };
-/* Nhớ món: mỗi nhóm có khách và món, máy chọn ngẫu nhiên bốn cặp. goi: một phần gọi là gì */
+/* Nhặt đúng thứ: nhat là thứ cần nhặt, chua là thứ phải chừa ra. Hình vẽ ở src/ui/games/drawings.js */
+export const PICKS = {
+  che: { cach: 'Nhặt đọt non, chừa lá già với con sâu ra.', nhat: ['dot'], chua: ['gia', 'sau'] },
+  sen: { cach: 'Hái búp hồng, chừa gương khô với con ếch.', nhat: ['sen'], chua: ['guong', 'ech'] },
+  luoi: { cach: 'Gỡ cá trước, rong với chai nhựa để đó.', nhat: ['ca'], chua: ['rong', 'chai'] },
+};
+/* Nhớ món: mỗi nhóm có khách và món, máy chọn ngẫu nhiên bốn cặp. goi: một phần gọi là gì.
+   Không phải khách gọi món thì viết thêm nhin (câu dặn trước) và hoi (câu hỏi, {k} là tên) */
 export const ORDERS = {
   pho: {
     goi: 'Tô',
@@ -137,5 +163,12 @@ export const ORDERS = {
     goi: 'Bịch',
     khach: ['Ông Cả', 'Bà Chín', 'Hậu', 'Bà Lành', 'Thu', 'Chú Bảy'],
     mon: ['Thuốc ho', 'Dầu gió xanh', 'Bông băng', 'Vitamin C', 'Miếng dán hạ sốt', 'Thuốc đau lưng'],
+  },
+  giat: {
+    goi: 'Món',
+    nhin: 'Nhìn kỹ đồ nào của nhà nào. Bảng úp lại sau vài giây.',
+    hoi: 'Đồ của {k} là món nào?',
+    khach: ['Ông Rạng', 'Cô Duyên', 'Chú Tám', 'Bà Sáu', 'Thầy Trí', 'Chị Thúy', 'Ông Khôi'],
+    mon: ['Áo bà ba tím', 'Quần tây ủi ly', 'Khăn rằn', 'Áo dài trắng', 'Áo mưa vá vai', 'Ba cái yếm con nít', 'Áo thun số mười'],
   },
 };

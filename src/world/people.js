@@ -28,6 +28,10 @@ const eu = new THREE.Euler();
 const sc = new THREE.Vector3();
 const col = new THREE.Color();
 const T = new Float32Array(NK);
+/* Những món ôm trước ngực bằng hai tay. Để dưới đất thì đáy món đồ nằm thấp hơn gốc bấy nhiêu */
+const CHEST = ['khay', 'sach', 'meo', 'thung', 'lu', 'gach', 'sen'];
+const BIG = 1.35; // đồ để dưới đất vẽ lớn hơn một chút cho dễ thấy
+const FOOT = { thung: 0.01, lu: 0.03, gach: -0.005, sen: -0.01, gio: 0.135 };
 
 const J = (out, par, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => {
   out.makeRotationFromEuler(eu.set(rx, ry, rz, 'YXZ'));
@@ -48,6 +52,7 @@ export class People {
     this.looks = [...looks, { ...mine }];
     this.time = 0;
     this.rain = false;
+    this.ground = []; // món đồ nằm chờ dưới đất: { k, x, y, z, a }
     const n = N + 1,
       two = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const inst = (fn, k, mat = MAT.solid, sh = true) => {
@@ -171,6 +176,7 @@ export class People {
   step(dt) {
     this.time += dt;
     for (const k in this.prop) this.prop[k].count = 0;
+    for (const o of this.ground) this.hold(o.k, J(mP, mI, o.x, o.y + (FOOT[o.k] || 0) * BIG, o.z, 0, o.a, 0, BIG), 0);
     const k = 1 - Math.exp(-dt * 11);
     for (const p of this.p) {
       if (p.hide || p.veil) {
@@ -350,8 +356,8 @@ export class People {
     const h = p.item || (act === p.act ? HOLD[act] : null);
     if (h && !p.ride) {
       if (h === 'choi') J(mP, mR, -0.02, 0.0, 0.24, -0.35 - P[K.lean], 0, 0.1);
-      else if (h === 'khay' || h === 'sach' || h === 'meo')
-        J(mP, mR, 0, h === 'sach' ? 0.13 : 0.1, 0.19, -P[K.lean] + (h === 'sach' ? -0.5 : 0));
+      else if (h === 'cheo') J(mP, mR, -0.05, -0.02, 0.25, -0.55 - P[K.lean] + P[K.rx] * 0.35, 0, 0.12);
+      else if (CHEST.includes(h)) J(mP, mR, 0, h === 'sach' ? 0.13 : 0.1, 0.19, -P[K.lean] + (h === 'sach' ? -0.5 : 0));
       else if (h === 'can') J(mP, mR, -0.03, 0.08, 0.16);
       else if (h === 'dan') J(mP, mR, -0.03, 0.06, 0.11, 0, 0, 1.15);
       else J(mP, mF, 0, -0.13, 0, h === 'gio' ? -P[K.rx] - P[K.re] : 1.4);

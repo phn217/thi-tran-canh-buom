@@ -58,7 +58,7 @@ Bà Tám|Mạch Thị Tám|f|68|huu|d|h+r+x+|Ngồi bờ sông từ sáng, thu�
       phongve: [-1.7, -8, 1.57],
       ghe: [5.37, -9.91, 0.6, '', 0.19],
       ghe2: [9.84, -4.88, -2.5, 'doc', 0.19],
-      phoi: [6.2, 7.4, 0, 'mang'],
+      phoi: [6, 9.38, 0, 'mang'],
       giat: [9.8, 9.6, 3.14, 'cay'],
       chan: [-4, 1.6, -1.57, 'khoanh'],
       ray: [-5.6, -1.6, 3.14, 'nghi'],

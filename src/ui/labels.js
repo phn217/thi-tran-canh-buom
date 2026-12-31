@@ -93,7 +93,7 @@ export function createLabels(app) {
     e.style.display = '';
     e.classList.toggle('mep', off);
     e.classList.toggle('chinh', !!main);
-    e.classList.toggle('dat', kind === 'dat');
+    if (e.dataset.loai !== kind) e.dataset.loai = kind;
     if (e.dataset.t !== title) {
       e.dataset.t = title;
       e.children[1].textContent = title;

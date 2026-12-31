@@ -130,13 +130,18 @@ export function createSheet(app, on) {
           ),
         );
     }
-    for (const m of marks) {
+    const load = app.mode === 'choi' && app.around.load();
+    for (const m of load ? [...marks, load] : marks) {
       if (regionAt(m.x, m.z) !== k) continue;
       const b = h(
         'button',
         {
           type: 'button',
-          class: 'ghim gan' + (m.main ? ' chinh' : '') + (m.c === picked ? ' chon' : '') + tuck(m.x - centre(k).x),
+          class:
+            'ghim gan' +
+            (m.main ? ' chinh' : m.edge ? ' cho' : '') +
+            (m.c && m.c === picked ? ' chon' : '') +
+            tuck(m.x - centre(k).x),
           style: at(m.x, m.z),
           onclick: () => on.go(m.x, m.z, m.c),
         },

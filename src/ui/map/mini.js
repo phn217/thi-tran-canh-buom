@@ -74,5 +74,16 @@ export function drawMini(canvas, app) {
       y = Math.max(9, Math.min(H - 9, Y(m.z)));
     dot(c, x, y, m.main ? 6 : 5, m.main ? '#d8377a' : '#f2c14e', '#123532');
   }
+  /* chỗ phải lấy hoặc giao món đang chở */
+  const load = app.around.load();
+  if (load) {
+    const x = Math.max(9, Math.min(w - 9, X(load.x))),
+      y = Math.max(9, Math.min(H - 9, Y(load.z)));
+    c.fillStyle = '#fbfdfc';
+    c.strokeStyle = '#123532';
+    c.lineWidth = 2;
+    c.fillRect(x - 5, y - 5, 10, 10);
+    c.strokeRect(x - 5, y - 5, 10, 10);
+  }
   arrow(c, w / 2, H / 2, me.a, 7.5);
 }

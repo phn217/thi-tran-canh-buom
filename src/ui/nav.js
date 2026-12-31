@@ -17,6 +17,7 @@ export function createNav(app) {
     view: () => app.view.toggle(),
     eye: () => app.view.eye(),
     esc: () => app.settings(),
+    purse: () => app.purse(),
   };
   const btn = {};
   for (const [k, ic, text, key] of LIST) {

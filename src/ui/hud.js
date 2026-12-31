@@ -5,6 +5,7 @@ import { drawMini } from './map/mini.js';
 import { REGION } from '../../data/regions.js';
 import { regionAt } from '../world/area.js';
 import { missing, daysLeft, WEDDING } from '../sim/acts.js';
+import { moneyOf } from '../sim/ledger.js';
 import { tien, bizName } from '../sim/text.js';
 import { CAST, byName } from '../../data/residents.js';
 
@@ -111,6 +112,7 @@ export function createHud(app) {
     if (a) act.replaceChildren(h('kbd', {}, 'E'), h('span', {}, a.cau));
   };
   act.onclick = () => H.now?.run();
+  purse.onclick = () => app.purse();
 
   /* Cần đi trên màn hình cảm ứng */
   H.stick = {
@@ -150,16 +152,13 @@ export function createHud(app) {
   };
   /* Sau một lựa chọn: ai quý bạn hơn, ai phật ý, tiền ra tiền vào */
   H.result = o => {
-    const sum = {};
-    let money = 0;
-    for (const f of o.fx || []) {
+    const sum = {},
+      money = moneyOf(o.fx);
+    for (const f of o.fx || [])
       if (f[0] === 'quy' && f[2] === 'bạn') {
         const i = byName[f[1]] ?? f[1];
         sum[i] = (sum[i] || 0) + f[3];
       }
-      if (f[0] === 'tien' && f[1] === 'bạn') money += f[2];
-      if (f[0] === 'tra') money += f[1] === 'bạn' ? -f[3] : f[2] === 'bạn' ? f[3] : 0;
-    }
     const L = Object.entries(sum)
       .filter(([, d]) => Math.abs(d) > 2)
       .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
@@ -170,7 +169,8 @@ export function createHud(app) {
         kind: d > 0 ? 'len' : 'xuong',
         text: `${CAST[i].short} ${d > 14 ? 'rất quý bạn' : d > 0 ? 'quý bạn hơn' : d < -14 ? 'giận bạn lắm' : 'phật ý bạn'}`,
       });
-    if (money) H.toast({ icon: 'so', text: money > 0 ? `Bạn có thêm ${tien(money)}` : `Bạn tốn ${tien(-money)}`, kind: 'tien' });
+    if (Number.isFinite(money) && money)
+      H.toast({ icon: 'tien', text: money > 0 ? `Bạn có thêm ${tien(money)}` : `Bạn tốn ${tien(-money)}`, kind: 'tien' });
     last = '';
   };
   H.shopOf = i => {

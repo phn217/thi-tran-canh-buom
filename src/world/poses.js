@@ -280,6 +280,22 @@ export const UP = {
     T[K.roll] += s(t * 1.8) * 0.035;
     T[K.smile] = 0.4;
   },
+  /* đứng chèo: cả người ngả tới ngả lui theo mái chèo */
+  cheo(T, t) {
+    const g = s(t * 2.1);
+    T[K.lean] += 0.12 + g * 0.17;
+    T[K.rx] = -1.0 + g * 0.34;
+    T[K.lx] = -0.86 + g * 0.3;
+    T[K.re] = T[K.le] = -0.55 - g * 0.3;
+    T[K.rz] = 0.12;
+    T[K.lz] = -0.05;
+    T[K.hl] = -0.26;
+    T[K.hr2] = 0.26;
+    T[K.kl] = 0.24 + g * 0.1;
+    T[K.kr] = 0.16;
+    T[K.y] = -0.012;
+    T[K.hp] = -0.06;
+  },
   bua(T, t) {
     const g = ab(s(t * 4));
     T[K.lean] += 0.2;
@@ -306,4 +322,14 @@ export const UP = {
   },
 };
 
-export const HOLD = { quet: 'choi', dt: 'dt', doc: 'sach', cau: 'can', dan: 'dan', bua: 'bua', mang: 'khay', gio: 'gio' };
+export const HOLD = {
+  quet: 'choi',
+  dt: 'dt',
+  doc: 'sach',
+  cau: 'can',
+  dan: 'dan',
+  bua: 'bua',
+  cheo: 'cheo',
+  mang: 'khay',
+  gio: 'gio',
+};

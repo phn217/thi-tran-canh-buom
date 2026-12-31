@@ -14,6 +14,7 @@ export function buildGa(K) {
   waterTower(K);
   square(K);
   flats(K);
+  laundry(K);
   sugarCane(K);
   for (const v of [-18, -5.2, 5, 12, 18.6]) K.lamp(1.4, v, -1, 0);
 }
@@ -194,6 +195,34 @@ function square(K) {
 }
 
 /* Khu tập thể: hai dãy nhà thấp, luống rau ở giữa */
+/* Dây phơi đồ của cả khu, ngay chỗ giặt */
+function laundry(K) {
+  const { S } = K,
+    long = 4,
+    sag = x => 1.02 - 0.07 * (1 - (2 * x) ** 2);
+  K.at(7.1, 9.78);
+  for (const q of [-1, 1]) {
+    S.cyl(0.03, 0.035, 1.1, '#8a5f3c', (q * long) / 2, 0.5, 0, 6);
+    S.box(0.04, 0.04, 0.4, '#8a5f3c', (q * long) / 2, 1.0, 0);
+    K.post(7.1 + (q * long) / 2, 9.78, 0.05);
+  }
+  for (let k = 0; k < 8; k++) {
+    const x = ((k + 0.5) / 8 - 0.5) * long;
+    S.box(long / 8 + 0.01, 0.012, 0.012, '#e3efec', x, sag(x / long) - 0.006, 0, 0, 0, 0);
+  }
+  const wash = ['#d8377a', '#fbfdfc', '#2f6f68', '#f2c14e', '#fbfdfc', '#b4452e', '#7fc4bc'];
+  wash.forEach((c, k) => {
+    const x = (k - 3) * 0.53,
+      y = sag(x / long);
+    if (k % 3 === 1) {
+      S.box(0.44, 0.52, 0.014, c, x, y - 0.52, 0); // khăn, tấm trải
+      S.box(0.44, 0.05, 0.018, '#7fc4bc', x, y - 0.47, 0);
+      return;
+    }
+    S.box(0.25, 0.32, 0.03, c, x, y - 0.33, 0);
+    for (const q of [-1, 1]) S.box(0.13, 0.1, 0.028, c, x + q * 0.165, y - 0.14, 0, 0, 0, q * -0.45);
+  });
+}
 function flats(K) {
   const { T, rnd } = K;
   for (const v of [5.2, 11.4])

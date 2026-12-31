@@ -1,4 +1,4 @@
-/* Trò nhỏ. Mã ở src/ui/games.js */
+/* Trò nhỏ. Mã ở src/ui/games.js và thư mục src/ui/games */
 
 /* ---------- Trò nhỏ ---------- */
 #tro {
@@ -165,6 +165,173 @@
   background: #ffd36b;
 }
 
+/* ---------- Lúc đi làm: trò nằm ở đáy, phía trên thấy bạn đang làm ---------- */
+#tro.duoi {
+  top: auto;
+  bottom: var(--day);
+  translate: -50% 0;
+  padding: 16px 22px 18px;
+  box-shadow: none;
+}
+#tro.duoi h2 {
+  font-size: 20px;
+}
+#tro.duoi .cach {
+  margin: 2px 0 12px;
+}
+#tro.duoi .bam {
+  margin-top: 14px;
+}
+#tro.duoi .vong {
+  width: 132px;
+  height: 132px;
+  margin: 16px auto 18px;
+}
+#tro.duoi .vong i {
+  inset: 32px;
+}
+
+/* ---------- Nhặt đúng thứ ---------- */
+#tro .luoi-o {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+#tro .luoi-o button {
+  position: relative;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  background: var(--mist);
+  border-radius: 4px;
+  overflow: hidden;
+  touch-action: none;
+}
+#tro .luoi-o span {
+  width: 64px;
+  height: 64px;
+  scale: 0;
+  opacity: 0;
+  transition:
+    scale 0.14s,
+    opacity 0.14s;
+}
+#tro .luoi-o .co span {
+  scale: 1;
+  opacity: 1;
+}
+#tro .luoi-o .trung {
+  background: #bfe3c9;
+}
+#tro .luoi-o .truot {
+  background: #f0c9c0;
+}
+#tro .luoi-o kbd {
+  position: absolute;
+  left: 7px;
+  top: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--soft);
+}
+#tro .dem-duoc {
+  margin-top: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Giữ thăng bằng ---------- */
+#tro .duong-di {
+  height: 8px;
+  background: var(--mist);
+  border-radius: 4px;
+  overflow: hidden;
+}
+#tro .duong-di i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--teal);
+}
+#tro .can-bang {
+  position: relative;
+  height: 126px;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 8px;
+}
+#tro .can-bang .do {
+  width: 92px;
+  height: 92px;
+  transform-origin: 50% 100%;
+}
+#tro .can-bang .sap-do {
+  filter: drop-shadow(0 0 0 var(--roof)) drop-shadow(0 0 3px var(--roof));
+}
+#tro .can-bang .do-roi {
+  opacity: 0.25;
+}
+#tro .can-bang .moc {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 150px;
+  height: 8px;
+  margin-left: -75px;
+  background: #8a6a48;
+  border-radius: 4px;
+}
+#tro .hai-nut {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+#tro .hai-nut button {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--lime);
+  border-radius: 4px;
+  font-weight: 800;
+  touch-action: none;
+}
+#tro .hai-nut button:active {
+  background: #ffd36b;
+}
+
+/* ---------- Đếm vịt ---------- */
+#tro .dong {
+  position: relative;
+  height: 132px;
+  background: var(--wall);
+  border-radius: 4px;
+  overflow: hidden;
+}
+#tro .dong i {
+  position: absolute;
+  left: 0;
+}
+#tro .con-so {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+#tro .con-so button {
+  min-height: 50px;
+  background: var(--lime);
+  border-radius: 4px;
+  font-size: 20px;
+  font-weight: 800;
+  text-align: center;
+}
+#tro .con-so button:hover {
+  background: #ffd36b;
+}
+
 /* ---------- Màn hình nhỏ ---------- */
 @media (max-width: 760px) {
   #tro {
@@ -192,5 +359,55 @@
   }
   #tro .vong i {
     inset: 32px;
+  }
+  #tro .luoi-o {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  #tro .luoi-o button {
+    height: 74px;
+  }
+  #tro .luoi-o span {
+    width: 54px;
+    height: 54px;
+  }
+  #tro .can-bang {
+    height: 88px;
+  }
+  #tro .can-bang .do {
+    width: 66px;
+    height: 66px;
+  }
+  #tro .dong {
+    height: 96px;
+  }
+  #tro .hai-nut,
+  #tro .con-so {
+    margin-top: 8px;
+  }
+  #tro.duoi {
+    left: auto;
+    right: var(--phai);
+    translate: none;
+    padding: 8px 14px 10px;
+    width: min(560px, 68vw);
+  }
+  #tro.duoi h2 {
+    font-size: 17px;
+  }
+  #tro.duoi .cach {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+  }
+  #tro.duoi .bam {
+    margin-top: 8px;
+    min-height: 44px;
+  }
+  #tro.duoi .vong {
+    width: 104px;
+    height: 104px;
+    margin: 6px auto;
+  }
+  #tro.duoi .vong i {
+    inset: 26px;
   }
 }

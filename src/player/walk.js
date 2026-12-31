@@ -14,7 +14,7 @@ const SEAT = 0.19; // chiều cao băng ghế
 
 export function createWalker(people) {
   const p = people.p[ME],
-    W = { p, vx: 0, vz: 0, path: null, then: null, locked: false, seat: null, bike: false, moved: 0 };
+    W = { p, vx: 0, vz: 0, path: null, then: null, locked: false, seat: null, bike: false, moved: 0, carry: null };
   p.mood = 0.35;
 
   W.place = (x, z, a) => {
@@ -22,9 +22,27 @@ export function createWalker(people) {
     W.vx = W.vz = 0;
     W.path = W.seat = W.ring = null;
   };
-  /* Tự đi tới t, dừng cách đó một khoảng stop, rồi gọi then */
-  W.goTo = (t, then, stop = 0) => {
+  /* Ôm một món đồ (mã trong PROP của src/world/bodies.js), không truyền gì thì bỏ xuống */
+  W.hold = (item = null) => {
+    W.carry = item;
+    if (!item && !W.seat) Object.assign(p, { act: 'dung', item: null });
+  };
+  /* Đang chở đồ thì hai tay ôm món đó, trừ lúc ngồi hay đang làm bộ gì khác */
+  const IDLE = ['dung', 'nghe', 'noi', 'tay', 'khoanh', 'nghi', 'mang', 'gio'];
+  function haul() {
+    if (!W.carry || W.seat) return;
+    const free = IDLE.includes(p.act);
+    if (free) p.act = W.carry === 'gio' ? 'gio' : 'mang';
+    p.item = free ? W.carry : null;
+  }
+  /* Tự đi tới t, dừng cách đó một khoảng stop, rồi gọi then. straight: cứ đi thẳng, khỏi tìm đường */
+  W.goTo = (t, then, stop = 0, straight = false) => {
     W.stand();
+    if (straight) {
+      W.path = { pts: [t], k: 0, stop, stuck: 0 };
+      W.then = then;
+      return;
+    }
     const near = inOldTown(p.x, p.z) && inOldTown(t.x, t.z); // trong Phố Cũ thì đi theo vỉa hè như cũ
     W.path = {
       pts: (!near && findPath(p, t)) || route(p, t, p.x > 0 ? 1.42 : -1.42, p.z > 0 ? 1.42 : -1.42),
@@ -37,7 +55,7 @@ export function createWalker(people) {
   W.halt = () => {
     W.path = W.then = W.ring = null;
   };
-  /* Ngồi ghế, hoặc đứng vào một chỗ để làm việc gì đó (b.sit = 0) */
+  /* Ngồi ghế, hoặc đứng vào một chỗ để làm việc gì đó (b.sit = 0). b.y: đứng cao bao nhiêu, không ghi thì đứng trên mặt đất */
   W.sit = b => {
     W.halt();
     W.seat = b;
@@ -45,7 +63,7 @@ export function createWalker(people) {
       x: b.x,
       z: b.z,
       a: b.a,
-      y: groundY(b.x, b.z),
+      y: b.y ?? groundY(b.x, b.z),
       sit: b.sit ?? SEAT,
       v: 0,
       act: b.act || 'dung',
@@ -126,6 +144,7 @@ export function createWalker(people) {
   }
   /* yaw: hướng máy quay, ix và iy: hướng đang bấm */
   W.step = (dt, ix, iy, run, yaw, crowd) => {
+    haul();
     const push = W.locked ? 0 : Math.hypot(ix, iy);
     let go = null;
     if (push > 0.12) {

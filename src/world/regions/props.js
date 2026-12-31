@@ -5,6 +5,8 @@ import { buffalo } from './sen.js';
 export const PROPS = {
   /* chiếc ghe mũi đỏ trôi về Bến Sông */
   ghe: ['song', K => K.boat(8, 16.1, 0.75, { s: 1.15, son: '#b4452e' })],
+  /* chiếc đò lúc bạn chèo mướn, src/play/labour.js đẩy nó qua sông */
+  do: ['song', K => K.boat(0, 0, Math.PI / 2, { s: 1.35, son: '#b4452e' })],
   /* nong chè cháy ở xưởng */
   nong: [
     'che',

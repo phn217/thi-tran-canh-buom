@@ -56,13 +56,21 @@
   background: #c22a6a;
   color: #fff;
 }
-.dau.dat b,
-.dau.dat i {
+/* data-loai: dat là đất trống, lam là chỗ cần người, cho là đồ cần chở */
+.dau[data-loai='dat'] :is(b, i) {
   background: var(--ink);
   color: #fff;
 }
-.dau.dat small {
+.dau[data-loai='dat'] small {
   background: var(--teal);
+}
+.dau[data-loai='lam'] :is(b, i) {
+  background: var(--teal);
+  color: #fff;
+}
+.dau[data-loai='cho'] :is(b, i) {
+  background: var(--paper);
+  color: var(--ink);
 }
 .dau:hover b {
   box-shadow: 0 0 0 3px var(--ink);
@@ -167,6 +175,9 @@
     background: #c22a6a;
     color: #fff;
   }
+  .dau.mep[data-loai='cho'] {
+    background: var(--paper);
+  }
   .dau.mep b {
     display: none;
   }
@@ -178,7 +189,8 @@
     font-size: 13px;
     font-weight: 800;
   }
-  .dau.mep i {
+  .dau.mep i,
+  .dau.mep[data-loai] i {
     margin: 0;
     width: 13px;
     height: 11px;

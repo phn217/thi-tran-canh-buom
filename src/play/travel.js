@@ -1,6 +1,7 @@
 // Đi nhanh giữa những vùng đã tìm ra: nhờ Lượm chở, xuống Xóm Chài thì đi đò của chú Sáu. Có xe riêng thì tự chạy, khỏi tốn tiền.
 import { REGION } from '../../data/regions.js';
-import { place } from '../world/area.js';
+import { place, regionAt } from '../world/area.js';
+import { collide } from '../world/solid.js';
 import { tien } from '../sim/text.js';
 
 const FARE = 10, // nghìn đồng
@@ -34,6 +35,18 @@ export function createTravel(app) {
     app.save();
     await app.fade(false);
     then?.();
+  };
+  /* Đi tới một chỗ trong vùng k: cùng vùng thì đi bộ, khác vùng thì đi xe tới đó rồi đi bộ tiếp. Vùng chưa tới thì phải đi bộ */
+  app.goPlace = (k, at) => {
+    const { p } = app.walker,
+      walk = () => app.walker.goTo(collide({ x: at.x, z: at.z }, 0.16));
+    app.panel.close();
+    if (k !== regionAt(p.x, p.z) && app.explore.known.has(k)) {
+      T.go(k, walk);
+      return;
+    }
+    app.view.down();
+    walk();
   };
   return T;
 }

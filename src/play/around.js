@@ -1,14 +1,14 @@
 // Những gì ở quanh bạn: dấu chỉ đường, tên người, lời nói trên đầu, nút hành động, và chạm một chỗ để đi tới.
 import * as THREE from 'three';
-import { REGION } from '../../data/regions.js';
 import { CAST } from '../../data/residents.js';
 import { bubble, jobName, low } from '../sim/text.js';
 import { rumorKey } from '../sim/acts.js';
 import { BOARD, HOUSES, houseOf, local, heightOf } from '../world/map.js';
 import { groundY } from '../world/ground.js';
-import { WORLD, place } from '../world/area.js';
+import { WORLD } from '../world/area.js';
 import { collide, clear } from '../world/solid.js';
 import { createProps } from './props.js';
+import { createSigns } from './signs.js';
 
 const NAMES = 5.5,
   HEAR = 8, // thấy tên người và nghe được lời nói trong bấy nhiêu ô
@@ -17,6 +17,7 @@ const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export function createAround(app) {
   const A = { prop: createProps(app) },
+    signs = createSigns(app),
     ray = new THREE.Raycaster(),
     mouse = new THREE.Vector2(),
     hit = new THREE.Vector3(),
@@ -84,7 +85,7 @@ export function createAround(app) {
     return flat(p, q) < 1.1 && Math.cos(Math.atan2(q.x - p.x, q.z - p.z) - p.a) > 0.7;
   }
   function action() {
-    const { walker, story, join, lots } = app,
+    const { walker, story, join, lots, jobs, errands } = app,
       p = walker.p;
     focus = -1;
     if (join.on) return { cau: 'Thôi, đi tiếp', run: join.stop };
@@ -92,13 +93,17 @@ export function createAround(app) {
     const s = story.near(p.x, p.z, 1.75);
     if (s) return { cau: story.title(s.c), run: () => story.run(s.c) };
     if (hasCat() && flat(p, under) < 1.7) return { cau: 'Ngước lên mái nhà', run: foundCat };
+    const load = errands.near(),
+      w = jobs.near();
+    if (load && !(w?.d < load.d)) return load;
     const j = join.near(p),
       i = facing(1.35);
-    /* Chỗ có việc làm chung thì mời làm chung trước, trừ khi đang đứng đối diện một người rảnh tay. Muốn nói chuyện thì chạm vào họ */
-    if (i >= 0 && (!j || (app.crowd.p[i].act !== j.id && opposite(i)))) {
+    /* Chỗ có việc làm thì mời làm trước, trừ khi đang đứng đối diện một người rảnh tay. Muốn nói chuyện thì chạm vào họ */
+    if (i >= 0 && ((!j && !w) || (app.crowd.p[i].act !== j?.id && opposite(i)))) {
       focus = i;
       return { cau: `Nói chuyện với ${CAST[i].short}`, run: () => app.talk.start(i) };
     }
+    if (w) return w;
     if (flat(p, BOARD) < 1.35) return { cau: 'Đọc bảng tin', run: () => app.board.open() };
     if (flat(p, door) < 0.8) return { cau: 'Vào nhà nghỉ', run: app.rest };
     const lot = lots.near(p);
@@ -150,30 +155,32 @@ export function createAround(app) {
       });
       if (box) boxes.push(box);
     }
-    if (!high) plots();
+    others(high);
   }
-  /* Dấu sẫm trên lô đất trống ở gần */
-  function plots() {
-    for (const k of app.explore.known) {
-      if (!app.lots.free(k)) continue;
-      const { u, v, xem } = REGION[k].dat,
-        q = place(k, u, v),
-        at = { x: q.x, y: groundY(q.x, q.z) + 1.5, z: q.z },
-        d = app.far(at),
-        door = place(k, ...xem);
-      if (d > 20 || app.labels.out(app.labels.at(at.x, at.y, at.z)) || near?.cau === app.lots.act(k)) continue;
-      const box = app.labels.mark('dat.' + k, {
+  /* Đất trống, chỗ cần người, đồ cần chở. Nhìn từ trên thì chỉ còn chỗ đang phải tới */
+  function others(high) {
+    for (const s of signs()) {
+      if (near?.cau === s.cau || (high && !s.edge)) continue;
+      const at = { x: s.x, y: groundY(s.x, s.z) + s.cao, z: s.z };
+      if (!s.edge && app.labels.out(app.labels.at(at.x, at.y, at.z))) continue;
+      const box = app.labels.mark(s.id, {
         ...at,
-        title: 'Đất trống',
-        dist: d,
-        kind: 'dat',
-        onclick: () => app.walker.goTo(collide(door, 0.16), () => app.lots.visit(k)),
+        title: s.title,
+        dist: high ? undefined : app.far(at),
+        kind: s.kind,
+        edge: !high && !!s.edge,
+        onclick: () => {
+          app.view.down();
+          app.walker.goTo(collide({ x: s.to.x, z: s.to.z }, 0.16), s.run);
+        },
       });
       if (box) boxes.push(box);
     }
   }
   A.marks = () =>
     app.story.on.map(c => ({ ...app.story.spot(c), title: app.story.title(c), main: !!c.s && (c.s.uu ?? 3) >= 8, c }));
+  /* Chỗ phải lấy hoặc phải giao món đang chở */
+  A.load = () => signs().find(s => s.edge);
   function names() {
     const {
       walker: { p },
