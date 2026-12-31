@@ -2,7 +2,7 @@
 import { Game } from '../game.js';
 import { SIZE, WORLD } from '../world/area.js';
 import { ME, turn } from '../world/util.js';
-import { START } from '../ui/form.js';
+import { START, outfit } from './outfit.js';
 import { SITUATIONS } from '../../data/situations/index.js';
 import { TOWNS } from '../../data/towns.js';
 
@@ -96,7 +96,7 @@ export function createFlow(app) {
       },
     });
     const me = await app.form(look => {
-      app.people.dress(ME, look);
+      app.people.dress(ME, outfit(look));
       p.act = 'vui';
       clearTimeout(wait);
       wait = setTimeout(() => {
@@ -113,7 +113,7 @@ export function createFlow(app) {
     app.use(new Game(app.game.seed));
     app.explore.load();
     app.game.arrive(me);
-    app.people.dress(ME, me);
+    app.dress();
     await app.fade(true, 'Sáu giờ sáng');
     play();
     app.walker.place(STAND.x, STAND.z, Math.PI / 2);
@@ -129,7 +129,7 @@ export function createFlow(app) {
   F.resume = async raw => {
     app.use(Game.load(raw));
     app.explore.load(raw.mo);
-    app.people.dress(ME, app.game.me);
+    app.dress();
     app.walker.bike = !!app.game.flags.xe;
     await app.fade(true);
     play();
@@ -151,6 +151,7 @@ export function createFlow(app) {
     const l = app.game.rewind(k),
       h = app.clock.home();
     play();
+    app.dress(); // món mua sau lúc đó thì chưa có
     app.walker.bike = !!app.game.flags.xe;
     app.walker.place(h.x, h.z, h.a);
     begin();
@@ -170,6 +171,7 @@ export function createFlow(app) {
     app.trial = true; // không lưu gì, để ván đang chơi còn nguyên
     app.use(G);
     G.arrive({ ...START, ten: 'Mai' });
+    app.dress();
     G.jump(G.day0 + [s.ngay ?? 2].flat()[0] - 1, s.gio?.[0] ?? 9);
     play();
     begin();
@@ -251,6 +253,11 @@ export function createFlow(app) {
         cau: 'Cứ đi hết một con đường là ra khỏi Phố Cũ. Quanh đây còn tám vùng nữa',
         xong: () => app.explore.known.size > 1,
         giay: 16,
+      },
+      {
+        cau: T ? 'Muốn thay đồ thì chạm hình cái áo ở góc phải, coi chỗ nào bán' : 'Muốn thay đồ thì bấm T, coi chỗ nào bán',
+        xong: () => ['tu-do', 'cua-hang'].includes(app.panel.id),
+        giay: 14,
       },
     ];
   }

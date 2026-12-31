@@ -20,8 +20,10 @@ function room(choose, score = 0.8) {
     pass(m) {
       g.ui.minutes += m;
     },
-    dress() {},
     bike() {},
+    shop() {},
+    sellers: () => [],
+    wearing: () => [],
   });
   g.talk = new Talk({ story: g.story, game: g.game, ui: g.ui });
   return g;

@@ -16,9 +16,13 @@ import { ME, turn } from './util.js';
 
 const STALL = ['rau', 'ca', 'thit', 'traicay', 'trau'],
   bossOf = (S, i) => (S.p[i].boss >= 0 ? S.b[S.p[i].boss] : null);
+/* Đang đứng bán hay phụ bán, trong giờ mở cửa. Nhiều người ở luôn trên lầu của quán, hết giờ thì coi như đang ở nhà */
 export const working = (S, i) => {
   const b = bossOf(S, i);
-  return !!b && b.open && (b.lot >= 0 ? S.p[i].pl === 'l' + b.lot : S.p[i].pl === 'sap');
+  if (!b?.open) return false;
+  const h = (S.hour + 23) % 24,
+    [from, to] = KINDS[b.k].hrs;
+  return h >= from && h < to && S.p[i].pl === (b.lot >= 0 ? 'l' + b.lot : 'sap');
 };
 const FREE = ['dung', 'tay', 'khoanh', 'gio']; // những dáng rảnh tay
 /* Đi ở đây thì theo đường phố là tới. Ra ngoài Phố Cũ, khỏi hai con đường lớn thì phải dò lối */

@@ -1,17 +1,20 @@
-// Hình khối của một người: thân, tay chân, nét mặt, tóc, nón, quần áo riêng, đồ cầm tay.
+// Hình khối của một người: thân, tay chân, nét mặt, tóc, đồ cầm tay. Quần áo, nón, kính nằm ở clothing.js.
 import * as THREE from 'three';
 import { bike } from './street.js';
 
 export const HY = 0.345;
 export const W = '#ffffff';
 
-const lathe = (p, n = 12) =>
+/* Vật tròn xoay: p là các điểm [bán kính, độ cao]. from, arc: chỉ lấy một phần vòng tròn, 0 là phía trước mặt */
+export const lathe = (p, n = 12, from = 0, arc = Math.PI * 2) =>
   new THREE.LatheGeometry(
     p.map(v => new THREE.Vector2(...v)),
     n,
+    from,
+    arc,
   );
 
-const cap = (r, t, n = 14) => new THREE.SphereGeometry(r, n, 8, 0, 6.2832, 0, t);
+export const cap = (r, t, n = 14) => new THREE.SphereGeometry(r, n, 8, 0, 6.2832, 0, t);
 
 /* Những mảnh ai cũng có: thân, đầu, mắt, miệng, mày, tay, chân */
 export const FORM = {
@@ -143,7 +146,7 @@ export const HAIR = {
   },
   hoi: s => {
     for (let k = 0; k < 9; k++) {
-      const a = -0.35 + (k / 8) * (Math.PI + 0.7);
+      const a = -0.1 + (k / 8) * (Math.PI + 0.2);
       s.ball(0.034, W, Math.cos(a) * 0.086, 0.012, -Math.sin(a) * 0.084, 1, 1.3, 1, 1);
     }
   },
@@ -151,82 +154,11 @@ export const HAIR = {
     s.add(cap(0.106, 1.45), W, 0, 0.004, -0.01, -0.36);
     for (let k = 0; k < 15; k++) {
       const a = k * 2.4,
-        u = k / 15;
-      s.ball(
-        0.04,
-        W,
-        Math.cos(a) * 0.09 * (0.45 + u * 0.65),
-        0.1 - u * 0.12,
-        Math.sin(a) * 0.086 * (0.45 + u * 0.65) - 0.02,
-        1,
-        1,
-        1,
-        1,
-      );
+        u = k / 15,
+        wide = 0.45 + u * 0.65,
+        z = Math.sin(a) * 0.086 * wide - 0.02;
+      s.ball(0.04, W, Math.cos(a) * 0.09 * wide, 0.1 - u * 0.12, u > 0.5 && z > 0.02 ? -0.03 - z : z, 1, 1, 1, 1); // lọn thấp phía trước thì đưa ra sau cho khỏi che mắt
     }
-  },
-};
-
-/* Nón lá, nón lưỡi trai, mũ bảo hiểm */
-export const HAT = {
-  la: s => {
-    s.cone(0.175, 0.115, '#ecd9a4', 0, 0.118, -0.004, 18);
-    s.cone(0.17, 0.02, '#c9ae6c', 0, 0.056, -0.004, 18, Math.PI);
-    for (const x of [-0.088, 0.088]) s.box(0.006, 0.13, 0.006, '#c2574f', x, -0.07, 0.02, 0.2);
-  },
-  luoi: s => {
-    s.add(cap(0.115, 1.5), W, 0, 0.012, -0.006, -0.12);
-    s.cyl(0.07, 0.07, 0.012, W, 0, 0.03, 0.098, 12, 0.12);
-  },
-  bh: s => {
-    s.add(cap(0.122, 1.62), W, 0, 0.012, -0.008, -0.16);
-    s.box(0.15, 0.018, 0.04, '#e8ecea', 0, 0.03, 0.1, 0.3);
-    for (const x of [-0.09, 0.09]) s.box(0.008, 0.1, 0.008, '#24302f', x, -0.05, 0.02, 0.3);
-  },
-};
-
-/* Váy, áo dài, tạp dề, kính, râu, khăn quàng */
-export const WEAR = {
-  vay: s =>
-    s.add(
-      lathe(
-        [
-          [0.15, -0.17],
-          [0.135, -0.1],
-          [0.1, 0.0],
-          [0.078, 0.05],
-        ],
-        14,
-      ),
-      W,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1.02,
-      1,
-      0.86,
-    ),
-  dai: s => {
-    for (const z of [1, -1]) s.add(new THREE.BoxGeometry(0.15, 0.3, 0.008), W, 0, -0.13, z * 0.062, z * -0.05);
-  },
-  tap: s => {
-    s.box(0.13, 0.2, 0.01, W, 0, -0.08, 0.072, -0.06);
-    s.box(0.1, 0.1, 0.01, W, 0, 0.09, 0.068);
-  },
-  kinh: s => {
-    for (const x of [-0.036, 0.036]) s.add(new THREE.TorusGeometry(0.021, 0.0034, 5, 14), '#24302f', x, 0.012, 0.1);
-    s.box(0.028, 0.005, 0.005, '#24302f', 0, 0.012, 0.1);
-  },
-  rau: s => {
-    s.ball(0.042, '#ececea', 0, -0.092, 0.06, 0.85, 1.2, 0.6, 1);
-    s.box(0.05, 0.01, 0.01, '#ececea', 0, -0.03, 0.096);
-  },
-  khan: s => {
-    s.add(new THREE.TorusGeometry(0.044, 0.014, 6, 12), '#da251d', 0, 0.235, 0.004, Math.PI / 2);
-    s.cone(0.03, 0.09, '#da251d', 0, 0.19, 0.07, 4, Math.PI + 0.1);
   },
 };
 

@@ -79,6 +79,7 @@ export function createLoop(app, canvas) {
       }
       const d = Math.hypot(p.x - eye.x, p.z - eye.z);
       if (scene) p.veil = !story.now.ids.includes(p.i) && eye.y < 2 && (d < 1.15 || between(p, cam.aim, eye) < 0.3);
+      else if (app.frame.mirrored) p.veil = d < 1 || between(p, app.walker.p, eye) < 0.34;
       else p.veil = cam.mode === 'pho' && !cam.first && eye.y < 1.6 && d < (p.veil ? 0.5 : 0.4);
     }
   }
@@ -99,6 +100,7 @@ export function createLoop(app, canvas) {
     crowd.step(dt * (app.busy() ? 1 : Math.max(1, clock.speed)), playing ? me : null, clock.speed > 1);
     view.step(dt, I);
     cam.step(dt, me, free ? I : null, me.v > 0.2);
+    app.frame.step(dt, I);
     if (!free) I.dx = I.dy = I.zoom = 0;
     me.hide = !(playing || app.posing) || (cam.mode === 'pho' && !cam.moving && (cam.first || cam.dist * cam.near < 0.5));
     const W = app.mode === 'ket' ? app.finale : app.game,

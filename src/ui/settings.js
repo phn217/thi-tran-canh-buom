@@ -11,7 +11,8 @@ const KEYS = [
   [['Q', 'R'], 'Xoay góc nhìn'],
   [['N'], 'Sổ tay'],
   [['M'], 'Bản đồ'],
-  [['B'], 'Ví của bạn: việc làm, chở đồ, tiền ra vào'],
+  [['T'], 'Tủ đồ'],
+  [['B'], 'Ví của bạn: việc làm, chở đồ, mua sắm, tiền ra vào'],
   [['1', '4'], 'Chọn nhanh câu trả lời'],
   [['Esc'], 'Đóng, hoặc mở cài đặt'],
 ];

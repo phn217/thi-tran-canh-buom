@@ -46,6 +46,7 @@ const PATHS = {
   anh: '<rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.7"/><path d="M8 6l1.5-2.5h5L16 6"/>',
   tien: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3"/><path d="M4 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H4.5"/><path d="M16 13.5h.01"/>',
   cho: '<path d="M12 3l8 4.2v9.2L12 21l-8-4.6V7.2z"/><path d="M4 7.2l8 4.4 8-4.4M12 11.6V21M8 5.2l8 4.4"/>',
+  ao: '<path d="M8.5 3.5L3 6.5l2 5 2.5-1V20.5h9V10.5l2.5 1 2-5-5.5-3c-1 2.6-6 2.6-7 0z"/>',
   tieng: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
 };
 export const icon = (name, size = 22) =>

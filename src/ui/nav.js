@@ -1,4 +1,4 @@
-// Năm nút ở góc phải: sổ tay, bản đồ, nhìn từ trên, nhìn bằng mắt mình, cài đặt.
+// Sáu nút ở góc phải: sổ tay, bản đồ, tủ đồ, nhìn từ trên, nhìn bằng mắt mình, cài đặt.
 import { $, h, icon } from './dom.js';
 
 export function createNav(app) {
@@ -7,6 +7,7 @@ export function createNav(app) {
   const LIST = [
     ['book', 'so', 'Sổ tay', 'N'],
     ['map', 'ban', 'Bản đồ', 'M'],
+    ['dress', 'ao', 'Tủ đồ', 'T'],
     ['view', 'tren', 'Từ trên cao', 'V'],
     ['eye', 'mat', 'Mắt mình', 'F'],
     ['esc', 'chinh', 'Cài đặt', ''],
@@ -18,6 +19,7 @@ export function createNav(app) {
     eye: () => app.view.eye(),
     esc: () => app.settings(),
     purse: () => app.purse(),
+    dress: () => app.wardrobe(),
   };
   const btn = {};
   for (const [k, ic, text, key] of LIST) {
@@ -49,7 +51,7 @@ export function createNav(app) {
     btn.view.setAttribute('aria-pressed', String(high));
     btn.eye.setAttribute('aria-pressed', String(!high && app.cam.first));
     btn.eye.hidden = high;
-    btn.view.hidden = watch;
+    btn.view.hidden = btn.dress.hidden = watch;
     btn.book.querySelector('span').textContent = watch ? 'Mọi người' : 'Sổ tay';
   };
   return N;

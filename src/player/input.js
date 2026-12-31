@@ -28,6 +28,7 @@ const PRESS = {
   KeyM: 'map',
   KeyN: 'book',
   KeyB: 'purse',
+  KeyT: 'dress',
   Escape: 'esc',
 };
 for (let k = 1; k < 10; k++) PRESS['Digit' + k] = PRESS['Numpad' + k] = 'c' + k;
@@ -39,7 +40,21 @@ export function createInput(el, stick) {
   const down = new Set(),
     on = {},
     fingers = new Map();
-  const I = { x: 0, y: 0, run: false, spin: 0, near: 0, dx: 0, dy: 0, zoom: 0, enabled: false, walk: false, busy: () => false };
+  const I = {
+    x: 0,
+    y: 0,
+    run: false,
+    spin: 0,
+    near: 0,
+    dx: 0,
+    dy: 0,
+    zoom: 0,
+    enabled: false,
+    walk: false,
+    still: false,
+    busy: () => false,
+  };
+  // walk: đang đi dưới phố. still: đang soi gương, kéo chỗ nào cũng là xoay người
   let joy = null,
     pinch = 0;
   I.on = (name, fn) => {
@@ -82,7 +97,7 @@ export function createInput(el, stick) {
     }
     const o = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), far: 0 };
     const touch = e.pointerType === 'touch' || isTouch;
-    if (I.walk && touch && !joy && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.3) joy = o;
+    if (I.walk && !I.still && touch && !joy && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.3) joy = o;
     fingers.set(e.pointerId, o);
     pinch = 0;
   });
@@ -94,7 +109,7 @@ export function createInput(el, stick) {
     o.x = e.clientX;
     o.y = e.clientY;
     o.far = Math.max(o.far, Math.hypot(o.x - o.sx, o.y - o.sy));
-    if (!I.walk) return; // nhìn từ trên thì máy quay tự lo phần kéo
+    if (!I.walk && !I.still) return; // nhìn từ trên thì máy quay tự lo phần kéo
     if (o === joy) {
       if (o.far < 8) return;
       const vx = o.x - o.sx,
@@ -137,7 +152,7 @@ export function createInput(el, stick) {
     e => {
       if (I.enabled) {
         e.preventDefault();
-        if (I.walk) I.zoom += Math.sign(e.deltaY) * 0.28;
+        if (I.walk || I.still) I.zoom += Math.sign(e.deltaY) * 0.28;
       }
     },
     { passive: false },

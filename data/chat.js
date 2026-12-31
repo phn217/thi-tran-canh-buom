@@ -321,12 +321,8 @@ export const MUA = {
     do: 'dau',
     thoai: ['A: Bôi ngoài da thôi nghen. {As} nhắc vậy tại có người uống rồi.'],
   },
-  toc: {
-    cau: 'Cắt cho {am} kiểu khác đi.',
-    toc: 1,
-    thoai: ['A (vui): Ngồi yên nghen. Cắt mà nói chuyện là lệch đó. {As} nói thôi, {ay} đừng nói.'],
-  },
-  may: { cau: 'Có áo màu khác không {an}?', ao: 1, thoai: ['A: Vóc {ay} mặc áo may sẵn là vừa. Đưa tay ra {as} đo.'] },
+  toc: null, // tiệm tóc và tiệm may có màn mua sắm riêng, xem SELLERS trong data/clothes.js
+  may: null,
   suaxe: {
     cau: 'Cho {am} thuê chiếc xe đạp.',
     xe: 1,
@@ -347,22 +343,6 @@ export const MUA = {
     do: 'trau',
     thoai: ['A (cười): {Ay} ăn hả? Không hả? Vậy là đem đi lấy lòng ai rồi.'],
   },
-};
-export const KIEU_TOC = {
-  ngan: 'Cắt ngắn',
-  dinh: 'Dựng lên',
-  bob: 'Ngang vai',
-  dai: 'Để dài',
-  duoi: 'Cột đuôi gà',
-  bui: 'Búi lên',
-};
-export const MAU_AO = {
-  '#d8377a': 'Màu hoa giấy',
-  '#f2c14e': 'Màu nghệ',
-  '#2b8f8a': 'Màu lá sen',
-  '#e8743b': 'Màu gạch',
-  '#5f7fd0': 'Màu mực',
-  '#f5efe2': 'Màu gạo',
 };
 
 /* ---------- Làm công một buổi. loai, mon, viec giống các trò trong data/games.js ---------- */

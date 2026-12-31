@@ -1,5 +1,6 @@
 // Bắt chuyện với bất kỳ ai ngoài đường. Lời thoại nằm ở data/chat.js, ở đây chỉ có cách chọn câu và hậu quả.
 import * as C from '../../data/chat.js';
+import { SELLERS } from '../../data/clothes.js';
 import { ITEMS } from '../../data/items.js';
 import { VILLAGES } from '../../data/newcomers.js';
 import { CAST } from '../../data/residents.js';
@@ -26,8 +27,10 @@ export class Talk {
     return this.game.S;
   }
 
-  start(i) {
-    return this.story.run({ ids: [i], who: [i], v: {}, play: c => this.play(c) });
+  async start(i) {
+    this.shopping = false;
+    await this.story.run({ ids: [i], who: [i], v: {}, play: c => this.play(c) });
+    if (this.shopping) this.ui.shop(i); // muốn coi hàng thì nói chuyện xong là mở cửa hàng
   }
 
   /* ---------- Công cụ ---------- */
@@ -114,6 +117,10 @@ export class Talk {
         o = await this.ask(menu);
       if (o.di) break;
       await o.run();
+      if (this.shopping) {
+        await this.finish();
+        return;
+      }
     }
     const D = this.a < -10 ? C.DI.lanh : this.a > 12 ? C.DI.vui : C.DI.thuong;
     await this.say(this.pick(D, 'di'));
@@ -150,6 +157,14 @@ export class Talk {
       const own = Object.keys(T).filter(k => T[k] > 0.5 && H.dau[k]),
         keys = T.x < 0.5 ? ['it', ...own] : own.length ? own : ['x'];
       await this.say(this.pick(CAST[i].age < 14 ? H.dau.tre : H.dau[this.pick(keys, 'nét')], 'chào'));
+      return;
+    }
+    const wear =
+      a > -10 && this.ui.wearing?.().find(o => o.khen && !this.flag(`mac|${o.id}|${i}`) && R(G.seed, i, o.id, 'khen') < 0.6);
+    if (wear) {
+      this.mark(`mac|${wear.id}|${i}`);
+      this.like(2);
+      await this.say(this.pick(wear.khen, 'khen'));
       return;
     }
     const talk = S.ru.find(
@@ -192,8 +207,10 @@ export class Talk {
   menu(turn) {
     const { S, i, a } = this,
       shop = this.shop(),
+      [sell] = this.ui.sellers?.(i) || [],
       L = [...this.errands()];
     if (a > -30) {
+      if (sell) L.push({ cau: SELLERS[sell].cau, run: () => (this.shopping = true) });
       if (!this.today('sao')) L.push({ cau: this.pick(C.HOI, 'hỏi'), run: () => this.how() });
       if (this.canNews()) L.push({ cau: this.pick(C.HOI_TIN, 'tin'), run: () => this.news() });
       if (shop && C.MUA[shop.k] && !this.bought)
@@ -210,7 +227,7 @@ export class Talk {
     return working(this.S, this.i) ? this.S.b[this.S.p[this.i].boss] : null;
   }
   price(k) {
-    return { suaxe: 50, may: 90 }[k] || KINDS[k].price;
+    return k === 'suaxe' ? 50 : KINDS[k].price;
   }
 
   /* ---------- Hỏi thăm ---------- */
@@ -458,14 +475,6 @@ export class Talk {
       M = C.MUA[shop.k],
       price = this.price(shop.k);
     this.bought = true;
-    let done = true;
-    if (M.toc || M.ao) {
-      const set = M.toc ? C.KIEU_TOC : C.MAU_AO,
-        o = await this.ask([...Object.entries(set).map(([k, text]) => ({ k, text })), { cau: 'Thôi, để vậy.', di: 1 }]);
-      done = !o.di;
-      if (done) this.ui.dress?.(M.toc ? { toc: o.k } : { ao: o.k });
-    }
-    if (!done) return;
     this.pay(price);
     this.min += M.an ? 25 : 10;
     this.fx.push(['khach', shop.owner, 1]);

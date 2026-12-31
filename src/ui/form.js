@@ -1,25 +1,11 @@
 // Phiếu khai báo tạm trú: đặt tên, chọn xưng hô, áo, tóc, nón. Người đứng ở bến xe đổi theo ngay khi chọn.
 import { $, h, show } from './dom.js';
 import { portrait } from './face.js';
+import { START } from '../play/outfit.js';
 import { MINE } from '../../data/looks.js';
-import { KIEU_TOC, MAU_AO } from '../../data/chat.js';
+import { CUTS, DYES } from '../../data/clothes.js';
 
-const HATS = { '': 'Không đội', la: 'Nón lá', luoi: 'Nón lưỡi trai' },
-  HAIR = { '#231a18': 'Đen', '#5a2f1d': 'Nâu', '#c98a3f': 'Vàng nắng', '#d8377a': 'Hồng hoa giấy' };
-export const START = {
-  ten: '',
-  g: 'f',
-  ao: MINE.ao[0],
-  quan: '#2f3a44',
-  da: '#edc4a0',
-  toc: 'bob',
-  mautoc: MINE.mautoc[0],
-  non: '',
-  cao: 1,
-  map: 1,
-  gia: 0,
-};
-export const skinOf = me => ({ ...START, ...me });
+const some = (names, keys) => Object.fromEntries(keys.map(k => [k, names[k]]));
 
 export function createForm(app) {
   const box = $('#phieu');
@@ -97,10 +83,10 @@ export function createForm(app) {
         ),
         h('div', { class: 'o-ten' }, h('label', { htmlFor: 'ten-ban' }, 'Tên gọi ở nhà'), name, warn),
         group('g', 'Tụi nhỏ gọi bạn là', { f: 'Chị', m: 'Anh' }, word),
-        group('ao', 'Áo', MAU_AO, color),
-        group('toc', 'Tóc', KIEU_TOC, hair),
-        group('mautoc', 'Màu tóc', HAIR, color),
-        group('non', 'Nón', HATS, word),
+        group('ao', 'Áo', MINE.ao, color),
+        group('toc', 'Tóc', some(CUTS.kieu, MINE.toc), hair),
+        group('mautoc', 'Màu tóc', some(DYES.mau, MINE.mautoc), color),
+        group('non', 'Nón', MINE.non, word),
         h(
           'div',
           { class: 'cuoi' },

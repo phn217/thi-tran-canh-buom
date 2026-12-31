@@ -1,4 +1,4 @@
-/* Năm nút ở góc phải và thanh nút khi nhìn từ trên. Mã ở src/ui/nav.js và src/play/view.js */
+/* Sáu nút ở góc phải và thanh nút khi nhìn từ trên. Mã ở src/ui/nav.js và src/play/view.js */
 
 /* ---------- Công cụ góc phải ---------- */
 #nut {
@@ -40,6 +40,12 @@
 }
 #nut button[aria-pressed='true'] kbd {
   color: #cfe6e2;
+}
+/* Tờ giấy mở ở góc này thì cất hàng nút đi. Trên điện thoại đứng thì giấy nằm dưới, không che nhau */
+@media (min-width: 761px) {
+  body:has(#bang:not([hidden])) #nut {
+    visibility: hidden;
+  }
 }
 /* ---------- Thanh nút khi nhìn từ trên ---------- */
 #tren {
@@ -83,7 +89,7 @@
 }
 
 /* ---------- Màn hình nhỏ ---------- */
-@media (max-width: 760px), (max-height: 480px) {
+@media (max-width: 900px), (max-height: 480px) {
   #nut {
     gap: 4px;
   }
@@ -95,6 +101,21 @@
   #nut kbd {
     display: none;
   }
+}
+@media (max-width: 420px) {
+  #nut button {
+    width: 43px;
+  }
+}
+@media (max-width: 380px) {
+  #nut {
+    gap: 3px;
+  }
+  #nut button {
+    width: 40px;
+  }
+}
+@media (max-width: 760px), (max-height: 480px) {
   #tren {
     left: var(--trai);
     right: var(--phai);

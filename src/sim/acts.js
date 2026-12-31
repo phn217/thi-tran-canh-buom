@@ -278,6 +278,10 @@ export const FX = {
   quen(S, e, f) {
     delete S.me.f[f];
   },
+  /* Mua một món đồ mặc, món đó vô tủ */
+  tu(S, e, id) {
+    (S.me.tu ??= {})[id] = S.day;
+  },
   do(S, e, it, n = 1) {
     S.me.it[it] = Math.max(0, (S.me.it[it] || 0) + n);
     if (!S.me.it[it]) delete S.me.it[it];

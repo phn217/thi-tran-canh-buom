@@ -1,5 +1,6 @@
-// Ví của bạn: còn bao nhiêu tiền, chỗ nào đang cần người làm, món nào cần chở giùm, tiền ra vào những gì.
+// Ví của bạn: còn bao nhiêu tiền, chỗ nào đang cần người làm, món nào cần chở giùm, mua sắm ở đâu, tiền ra vào những gì.
 import { h, icon } from './dom.js';
+import { sellers } from './rack.js';
 import { ledger } from '../sim/ledger.js';
 import { tien } from '../sim/text.js';
 import { REGION } from '../../data/regions.js';
@@ -131,7 +132,7 @@ export function createPurse(app) {
     app.panel.open(
       'vi-tien',
       'Ví của bạn',
-      h('div', { class: 'giay' }, ...[load(), work(), parcels(), flowing()].filter(Boolean)),
+      h('div', { class: 'giay' }, ...[load(), work(), parcels(), sellers(app, 'Mua sắm ở đâu'), flowing()].filter(Boolean)),
       { hinh: icon('tien', 26), sub: 'Đang có ' + tien(app.game.money) },
     );
   }

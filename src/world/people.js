@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { CAST } from '../../data/residents.js';
 import { R } from '../sim/rng.js';
-import { PROP, FORM, HAIR, HAT, WEAR, W, TINT, HY } from './bodies.js';
+import { PROP, FORM, HAIR, W, TINT, HY } from './bodies.js';
 import { MAT, make } from './build.js';
+import { HAT, WEAR } from './clothing.js';
 import { looks } from './looks.js';
 import { NK, UP, K, HOLD } from './poses.js';
 import { wrap, clamp } from './util.js';
@@ -32,6 +33,32 @@ const T = new Float32Array(NK);
 const CHEST = ['khay', 'sach', 'meo', 'thung', 'lu', 'gach', 'sen'];
 const BIG = 1.35; // đồ để dưới đất vẽ lớn hơn một chút cho dễ thấy
 const FOOT = { thung: 0.01, lu: 0.03, gach: -0.005, sen: -0.01, gio: 0.135 };
+
+/* Món nào gắn vào đầu, món nào gắn vào hông, còn lại thì gắn vào thân. Vải mỏng thì nhìn được cả hai mặt */
+const ON_HEAD = ['kinh', 'ram', 'tim', 'rau'];
+const ON_HIP = ['vay', 'bi', 'dai'];
+const THIN = ['vay', 'khoac', 'mua', 'baba', 'canh', 'vien'];
+/* Tóc cao mà đội nón kín đầu thì ép xuống cho khỏi đâm qua nón */
+const TALL = ['toc.dinh', 'toc.xoan', 'toc.bui'];
+const COVER = { la: 0.86, rom: 0.86, luoi: 0.74, bh: 0.74, taibeo: 0.74, len: 0.74 };
+/* Màu của những món không tự ghi màu trong vẻ ngoài của người mặc */
+const hue = L => L.maunon || '#2b6f8f';
+const same = L => L.ao;
+const DYE = {
+  luoi: hue,
+  taibeo: hue,
+  len: hue,
+  no: hue,
+  tai: hue,
+  dong: hue,
+  bh: (L, i) => ['#c2452d', '#f2c14e', '#2f6fa8'][i % 3],
+  dai: same,
+  somi: same,
+  baba: same,
+  trum: same,
+};
+const paint = (o, L, i) =>
+  o.key === 'toc.' ? L.mautoc : DYE[o.k] ? DYE[o.k](L, i) : typeof L[o.k] === 'string' ? L[o.k] || W : W;
 
 const J = (out, par, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => {
   out.makeRotationFromEuler(eu.set(rx, ry, rz, 'YXZ'));
@@ -77,7 +104,7 @@ export class People {
     const opt = (set, key, of) => {
       for (const k in set) {
         const who = this.looks.map((l, i) => i).filter(i => i === N || of(this.looks[i], k));
-        this.o[key + k] = { m: inst(set[k], who.length, k === 'vay' ? two : MAT.solid), who, key, k };
+        this.o[key + k] = { m: inst(set[k], who.length, THIN.includes(k) ? two : MAT.solid), who, key, k, on: false };
       }
     };
     opt(HAIR, 'toc.', (l, k) => l.toc === k);
@@ -123,37 +150,21 @@ export class People {
         } else m.setColorAt(i, col);
         m.instanceColor.needsUpdate = true;
       };
-    const leg = L.vay ? L.da : L.dai ? '#f5f2ea' : L.quan;
+    const sleeve = L.khoac || L.ao,
+      leg = L.vay ? L.da : L.dai ? '#f5f2ea' : L.quan;
     set('than', L.ao);
     set('hong', L.vay || (L.dai ? L.ao : L.quan));
-    set('bap', L.ao, 1);
-    set('cang', L.dai ? L.ao : L.da, 1);
+    set('bap', sleeve, 1);
+    set('cang', L.tay || L.dai || L.khoac ? sleeve : L.da, 1);
     set('dui', leg, 1);
-    set('ong', leg, 1);
+    set('ong', L.coc ? L.da : leg, 1);
     set('dau', L.da);
     set('mat', W);
     set('mieng', W);
     set('may', L.mautoc === '#dcdcd8' ? '#b8b8b4' : L.mautoc);
     for (const [id, slot] of this.at[i]) {
       const o = this.o[id];
-      o.m.setColorAt(
-        slot,
-        col.set(
-          o.key === 'toc.'
-            ? L.mautoc
-            : o.k === 'luoi'
-              ? L.maunon || '#2b6f8f'
-              : o.k === 'bh'
-                ? ['#c2452d', '#f2c14e', '#2f6fa8'][i % 3]
-                : o.k === 'vay'
-                  ? L.vay || W
-                  : o.k === 'dai'
-                    ? L.ao
-                    : o.k === 'tap'
-                      ? L.tap || W
-                      : W,
-        ),
-      );
+      o.m.setColorAt(slot, col.set(paint(o, L, i)));
       o.m.instanceColor.needsUpdate = true;
     }
   }
@@ -177,6 +188,7 @@ export class People {
     this.time += dt;
     for (const k in this.prop) this.prop[k].count = 0;
     for (const o of this.ground) this.hold(o.k, J(mP, mI, o.x, o.y + (FOOT[o.k] || 0) * BIG, o.z, 0, o.a, 0, BIG), 0);
+    for (const q in this.o) this.o[q].on = false;
     const k = 1 - Math.exp(-dt * 11);
     for (const p of this.p) {
       if (p.hide || p.veil) {
@@ -191,7 +203,11 @@ export class People {
       p.snap = false;
     }
     for (const q in this.b) this.b[q].instanceMatrix.needsUpdate = true;
-    for (const q in this.o) this.o[q].m.instanceMatrix.needsUpdate = true;
+    for (const q in this.o) {
+      const { m, on } = this.o[q];
+      m.instanceMatrix.needsUpdate = true;
+      m.visible = on; // không ai mặc thì khỏi vẽ
+    }
     for (const q in this.prop) {
       const m = this.prop[q];
       m.instanceMatrix.needsUpdate = true;
@@ -267,6 +283,7 @@ export class People {
     const wet =
       this.rain &&
       !p.dry &&
+      !L.mua &&
       !p.ride &&
       !sit &&
       ['dung', 'noi', 'nghe', 'tay', 'khoanh', 'gio', 'nghi'].includes(act) &&
@@ -327,15 +344,17 @@ export class People {
       const o = this.o[id],
         on = o.key === 'toc.' ? L.toc === o.k : o.key === 'non.' ? L.non === o.k && !(wet && o.k !== 'la') : L[o.k];
       let m = mZ;
-      if (on)
-        m =
-          o.key || o.k === 'kinh' || o.k === 'rau'
-            ? mD
-            : o.k === 'vay'
-              ? J(mP, mH, 0, 0.0, 0, sit ? -0.95 : 0, 0, 0, fat, sit ? 0.8 : 1, fat)
-              : o.k === 'dai'
-                ? J(mP, mH, 0, 0, 0, sit ? -0.5 : s(p.step || 0) * (walk ? 0.12 : 0), 0, 0, fat, sit ? 0.5 : 1, fat)
-                : J(mP, mR, 0, 0, 0, 0, 0, 0, fat, 1, fat);
+      if (on) {
+        o.on = true;
+        if (TALL.includes(id) && COVER[L.non] && !(wet && L.non !== 'la')) m = J(mP, mD, 0, 0, 0, 0, 0, 0, 1, COVER[L.non], 1);
+        else if (o.key || ON_HEAD.includes(o.k)) m = mD;
+        else if (o.k === 'dai')
+          m = J(mP, mH, 0, 0, 0, sit ? -0.5 : s(p.step || 0) * (walk ? 0.12 : 0), 0, 0, fat, sit ? 0.5 : 1, fat);
+        else if (ON_HIP.includes(o.k)) m = J(mP, mH, 0, 0, 0, sit ? -0.95 : 0, 0, 0, fat, sit ? 0.8 : 1, fat);
+        else if (o.k === 'canh' || o.k === 'vien')
+          m = J(mP, mR, 0, 0.13, -0.07 * fat, 0.06, 0, 0, 0.8 + s(t * (walk ? 9 : 2.4)) * 0.2, 1, 1);
+        else m = J(mP, mR, 0, 0, 0, 0, 0, 0, fat, 1, fat);
+      }
       o.m.setMatrixAt(slot, m);
     }
     for (const [sd, a, ho, kn, sh, sz, el] of [
@@ -344,7 +363,7 @@ export class People {
     ]) {
       J(mA, mH, a * 0.044 * fat, -0.01, 0, P[ho], 0, a * (p.ride ? 0.22 : 0.03));
       b.dui.setMatrixAt(i * 2 + sd, mA);
-      J(mB, mA, 0, -0.168, 0, P[kn]);
+      J(mB, mA, 0, -0.168, 0, P[kn], 0, 0, L.coc ? 0.88 : 1, 1, L.coc ? 0.94 : 1); // mặc quần lửng thì cẳng chân gọn lại cho lọt trong ống quần
       b.ong.setMatrixAt(i * 2 + sd, mB);
       J(mA, mR, a * 0.098 * fat, 0.2, 0, P[sh], 0, P[sz]);
       b.bap.setMatrixAt(i * 2 + sd, mA);

@@ -28,8 +28,10 @@ import { createNotebook } from './ui/notebook.js';
 import { createPurse } from './ui/purse.js';
 import { createBoard } from './ui/board.js';
 import { createBuild } from './ui/build.js';
+import { createWardrobe } from './ui/wardrobe.js';
+import { createShop } from './ui/shop.js';
 import { createDay } from './ui/day.js';
-import { createForm, skinOf, START } from './ui/form.js';
+import { createForm } from './ui/form.js';
 import { createTitle } from './ui/title.js';
 import { createEnding } from './ui/ending.js';
 import { lookOf } from './play/shops.js';
@@ -43,6 +45,8 @@ import { createExplore } from './play/explore.js';
 import { createFolk } from './play/folk.js';
 import { createFrame } from './play/frame.js';
 import { createLots } from './play/lots.js';
+import { outfit } from './play/outfit.js';
+import { createShops } from './play/shopping.js';
 import { createTravel } from './play/travel.js';
 import { createNews } from './play/news.js';
 import { createFlow } from './play/flow.js';
@@ -69,7 +73,7 @@ await Promise.all([
   document.fonts.load('800 34px "Be Vietnam Pro"', 'Cánh Bướm'),
 ]).catch(() => {});
 app.town = createTown();
-app.people = new People(app.town.scene, START);
+app.people = new People(app.town.scene, outfit());
 app.crowd = new Crowd(app.people);
 app.crowd.shown = app.town.regions.shown;
 app.walker = createWalker(app.people);
@@ -93,6 +97,8 @@ app.notebook = createNotebook(app);
 app.purse = createPurse(app);
 app.board = createBoard(app);
 app.build = createBuild(app);
+app.wardrobe = createWardrobe(app);
+app.shop = createShop(app);
 app.day = createDay(app);
 app.form = createForm(app);
 app.title = createTitle(app);
@@ -111,11 +117,9 @@ const ui = {
   prop: (c, on) => {
     if (c.vat) app.around.prop(c, on);
   },
-  dress: look => {
-    Object.assign(app.game.me, look);
-    app.people.dress(ME, app.game.me);
-    app.save();
-  },
+  sellers: i => app.shops.keys(i),
+  shop: i => app.shop(i),
+  wearing: () => app.shops.wearing(),
   bike: () => {
     app.walker.bike = true;
   },
@@ -130,7 +134,8 @@ let fading = false;
 app.use = game => {
   app.game = app.story.game = app.talk.game = game;
 };
-app.looks = i => (i === 'ban' ? skinOf(app.game.me) : app.people.looks[i]);
+app.looks = i => (i === 'ban' ? app.shops.look() : app.people.looks[i]);
+app.dress = () => app.people.dress(ME, app.looks('ban'));
 app.save = () => {
   if (app.mode === 'choi' && app.game.me && !app.trial) {
     const { x, z, a } = app.walker.p;
@@ -181,6 +186,7 @@ app.frame = createFrame(app);
 app.explore = createExplore(app);
 app.folk = createFolk(app);
 app.lots = createLots(app);
+app.shops = createShops(app);
 app.travel = createTravel(app);
 app.jobs = createJobs(app);
 app.errands = createErrands(app);
