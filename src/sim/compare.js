@@ -1,9 +1,11 @@
 // So hai thị trấn vào cùng một lúc: A không có bạn, B có bạn. Trả về những chỗ khác nhau, đáng kể nhất đứng trước.
 import { BUILDINGS } from '../../data/buildings.js';
+import { PROPERTY, USES } from '../../data/property.js';
 import { REGION } from '../../data/regions.js';
 import { byName } from '../../data/residents.js';
 import { N } from './base.js';
 import { finished } from './growth.js';
+import { owned, stateOf } from './property.js';
 import { rel } from './sim.js';
 import { P, cap, low, tien, bizName, jobName } from './text.js';
 
@@ -12,14 +14,14 @@ const LOVE = ['cuoi', 'hoan', 'chia', 'to', 'dinh'],
 
 /*
  * Mỗi chỗ khác nhau là một mục:
- *   loai  'xay' công trình bạn chọn xây, 'quan' quán xá, 'doi' yêu và cưới, 'ban' tình làng nghĩa xóm, 'viec' việc làm, 'tien' tiền bạc
+ *   loai  'xay' công trình bạn chọn xây, 'dat' nhà đất bạn mua, 'quan' quán xá, 'doi' yêu và cưới, 'ban' tình làng nghĩa xóm, 'viec' việc làm, 'tien' tiền bạc
  *   ten   nói về ai hoặc quán nào
  *   a, b  ra sao khi không có bạn, và khi có bạn
  *   va,vb vui hay buồn ở mỗi bên, từ -1 tới 1
  *   ia,ib sự kiện gần nhất làm nên chuyện đó ở mỗi bên, 0 nếu không có
  *   who   những người trong chuyện
  *   lot,k số nhà và loại hàng nếu là quán. cho: như vậy nhưng ở bên không có bạn, khi hai bên khác nhau
- *   vung  mã vùng nếu là công trình. nha: đang kể chuyện nhà mới ở vùng đó
+ *   vung  mã vùng nếu là công trình. nha: đang kể chuyện nhà mới ở vùng đó. dat: mã chỗ nếu là nhà đất
  *   w     đáng kể tới đâu
  */
 export function compare(A, B, SA, SB, near = new Set()) {
@@ -27,6 +29,7 @@ export function compare(A, B, SA, SB, near = new Set()) {
   [SA, SB] = [SA, SB].map(S => ({ ...S, p: S.p.slice(0, N) })); // chỉ so người Phố Cũ, người vùng khác không đổi đời vì bạn
   const L = [
     ...grown,
+    ...lands(SB),
     ...shops(SA, SB),
     ...couples(A, B, SA, SB),
     ...pairs(A, B, SA, SB, near),
@@ -94,6 +97,31 @@ function built(S) {
     });
   return out;
 }
+/* Nhà đất của bạn: không có bạn thì nhà vẫn treo bảng bán, đất vẫn bỏ trống */
+const lands = S =>
+  Object.entries(owned(S)).map(([dat, o]) => {
+    const { ten, chu, nha } = PROPERTY[dat],
+      k = stateOf(S, dat);
+    return {
+      loai: 'dat',
+      ten,
+      dat,
+      who: [byName[chu]],
+      w: nha || k === 'nha' ? 84 : USES[k] ? 79 : 45,
+      a: nha ? 'còn treo bảng bán' : 'còn bỏ trống',
+      b: nha
+        ? 'là nhà của bạn'
+        : k === 'nha'
+          ? 'có nhà của bạn'
+          : USES[k]
+            ? `có ${low(USES[k].ten)} của bạn`
+            : 'là đất của bạn, chưa làm gì',
+      va: 0,
+      vb: 1,
+      ia: 0,
+      ib: o.e,
+    };
+  });
 function shops(SA, SB) {
   const out = [],
     index = S => Object.fromEntries(S.b.map(b => [b.owner + b.k, b])),

@@ -69,6 +69,7 @@ export function createNews(app) {
         sec: 6,
         onclick: () => app.map(k),
       });
+      app.property.offer(k);
     }
   };
 }

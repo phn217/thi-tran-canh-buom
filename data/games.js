@@ -102,6 +102,7 @@ export const SONGS = {
 export const PICKS = {
   che: { cach: 'Nhặt đọt non, chừa lá già với con sâu ra.', nhat: ['dot'], chua: ['gia', 'sau'] },
   sen: { cach: 'Hái búp hồng, chừa gương khô với con ếch.', nhat: ['sen'], chua: ['guong', 'ech'] },
+  rau: { cach: 'Hái rau với cà chua, chừa cỏ dại với con ốc sên ra.', nhat: ['cai', 'cachua'], chua: ['co', 'oc'] },
   luoi: { cach: 'Gỡ cá trước, rong với chai nhựa để đó.', nhat: ['ca'], chua: ['rong', 'chai'] },
 };
 /* Nhớ món: mỗi nhóm có khách và món, máy chọn ngẫu nhiên bốn cặp. goi: một phần gọi là gì.

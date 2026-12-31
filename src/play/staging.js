@@ -1,4 +1,5 @@
 // Dựng cảnh cho màn kết: ai đứng đâu, dáng gì, và máy quay đặt chỗ nào để thấy rõ họ.
+import { PROPERTY } from '../../data/property.js';
 import { REGION } from '../../data/regions.js';
 import { CAST, byName } from '../../data/residents.js';
 import { centre } from '../world/area.js';
@@ -150,6 +151,15 @@ export function createStaging(app) {
       back = o => b[o] + (a[o] - b[o]) * 1.6;
     app.cam.go('tren', calm.matches ? 0.01 : 1.5, { t: b, p: { x: back('x'), y: Math.max(back('y'), 2.4) + 1, z: back('z') } });
     return { ...b, a: 0 };
+  };
+
+  /* Bay tới nhà đất bạn đã mua, nhìn từ ngoài vô. Mỗi bên chỉ được nửa khung hình nên phải đứng xa */
+  G.estate = id => {
+    const { vung, q } = PROPERTY[id],
+      at = { ...app.property.at(id, 0, 0.6), a: q };
+    app.town.regions.build(vung);
+    G.look([at], 12, [-1.3, 0, 1.3], 0.7);
+    return at;
   };
 
   /* ---------- Tấm hình chia tay: bạn đứng giữa những người quý bạn, trước nhà bà Sáu ---------- */

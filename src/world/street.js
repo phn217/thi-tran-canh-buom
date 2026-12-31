@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mulberry } from '../sim/rng.js';
 import { ROADS, LANE, WALK, HOUSES, DEPTH } from './map.js';
-import { crown, disc, rect } from './solid.js';
+import { crown, disc, frond, rect } from './solid.js';
 import { lit } from './tags.js';
 import { canvasTexture, drawTile, make, MAT } from './build.js';
 
@@ -303,6 +303,7 @@ export function trees(S, rnd) {
       }
       for (let k = 0; k < 3; k++) S.ball(0.07 * s, '#7d9c45', tx + Math.cos(k * 2.1) * 0.09, ty - 0.08, Math.sin(k * 2.1) * 0.09);
       disc(x, z, 0.08, 2);
+      frond(x, z, 1.05 * s, 0.1 + 1.9 * s, 0.1 + 2.75 * s);
     },
     banana(x, z) {
       S.at(x, 0.1, z, rnd() * 6);

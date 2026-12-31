@@ -269,12 +269,22 @@ button.vi::after {
     margin-top: 58px;
   }
 }
+@media (max-width: 760px) {
+  /* Màn nào phải nhìn cảnh ở phía trên tờ giấy thì cất bớt nút và bản đồ nhỏ */
+  body:has(#bang:is(.tu-do, .cua-hang, .nha-dat, .xay):not([hidden])) :is(#nut, .ban-nho) {
+    visibility: hidden;
+  }
+}
 @media (min-width: 761px) {
   body:has(#bang:not([hidden])) #tin {
     right: calc(var(--phai) + 456px);
   }
   body:has(#bang:not([hidden])):has(#loa:not([hidden])) #tin {
     margin-top: 58px;
+  }
+  body:has(#bang:not([hidden])) #loa {
+    left: calc((100% - var(--phai) - 440px) / 2);
+    max-width: calc(100% - var(--phai) - 440px - 24px);
   }
 }
 @media (max-height: 480px) {

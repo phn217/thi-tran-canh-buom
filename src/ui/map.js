@@ -43,6 +43,7 @@ export function createMap(app) {
       lot(k) {
         if (!watch) app.lots.visit(k);
       },
+      home: id => app.estate(id),
       pick: c => sheet.pick(c),
       everyone: () => app.everyone(),
       zoom,

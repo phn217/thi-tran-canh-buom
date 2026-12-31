@@ -1,4 +1,4 @@
-// Dấu chỉ đường tới những chỗ làm được việc gì đó mà không phải chuyện đang xảy ra: đất trống, chỗ cần người, đồ cần chở.
+// Dấu chỉ đường tới những chỗ làm được việc gì đó mà không phải chuyện đang xảy ra: đất trống, chỗ cần người, đồ cần chở, nhà đất.
 // Mỗi dấu: { id, x, z, cao: cách mặt đất bao nhiêu, title, kind: màu dấu, cau: câu trên nút khi đứng ngay đó,
 //            to: chỗ đứng, run: làm gì khi tới nơi, edge: ở ngoài màn hình thì vẫn bám mép mà chỉ hướng }
 import { REGION } from '../../data/regions.js';
@@ -24,5 +24,5 @@ export function createSigns(app) {
         };
       })
       .filter(o => app.far(o) < SEE);
-  return () => [...app.errands.signs(), ...app.jobs.signs(), ...plots()];
+  return () => [...app.errands.signs(), ...app.jobs.signs(), ...app.property.signs(), ...plots()];
 }

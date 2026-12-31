@@ -125,7 +125,7 @@ function jars(K) {
     for (let k = 0; k < n; k++)
       for (let y = 0; y < rows(k); y++)
         out.push({ u, v: v0 + k * 0.44, y: 0.1 + y * 0.38, a: rnd() * 6, s: 1.12, c: pick(CLAY) });
-    K.block(u - 0.2, u + 0.2, v0 - 0.2, v0 + (n - 1) * 0.44 + 0.2, 0.9);
+    K.block(u - 0.2, u + 0.2, v0 - 0.2, v0 + (n - 1) * 0.44 + 0.2, 1.3);
   };
   wall(1.7, 2.4, 24, k => 3 - (k % 5 === 0));
   wall(-1.8, -19.4, 14, () => 2);

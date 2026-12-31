@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { REGION } from '../../data/regions.js';
 import { HALF, REGIONS, centre, regionAt } from './area.js';
+import { createEstates } from './estates.js';
 import { lamps } from './street.js';
 import { ORCHARD } from './places/fields.js';
 import { TAGS, withTag } from './tags.js';
@@ -58,6 +59,8 @@ export function createRegions(scene, garden) {
     parent.add(g);
     return g;
   };
+  const estates = createEstates(list, inside);
+  R.estates = estates;
   /* ---------- Dựng ---------- */
   R.build = key => {
     if (list[key]) return;
@@ -67,6 +70,7 @@ export function createRegions(scene, garden) {
     if (fn) inside(key, seed, g, fn);
     scene.add(g);
     furnish(key);
+    estates.build(key);
     seen = '';
   };
   /* Dựng thêm một vùng, vùng gần chỗ (x, z) nhất trước. Hết vùng để dựng thì trả về false */
@@ -81,7 +85,7 @@ export function createRegions(scene, garden) {
   };
   R.ready = key => !!list[key];
   /* Dấu cho biết vùng này đang có những gì, để bản đồ biết lúc nào phải chụp lại */
-  R.mark = key => (lots[key] || 'trong') + (key === 'moi' ? homes : '');
+  R.mark = key => (lots[key] || 'trong') + (key === 'moi' ? homes : '') + estates.mark(key);
 
   /* ---------- Lô đất và nhà mới ---------- */
   const tag = (key, use) => `lot.${key}.${use}`;
@@ -124,6 +128,10 @@ export function createRegions(scene, garden) {
     homes = Math.min(n, HOMES.length);
     for (const k in list) furnish(k);
     seen = '';
+  };
+  /* Nhà đất của bạn và những chỗ đang bán, xem src/world/estates.js */
+  R.own = states => {
+    if (estates.set(states)) seen = '';
   };
   /* Bản xem trước của một công trình, trong mờ hoặc y như thật. Không truyền use thì trả lô đất về như cũ */
   R.preview = (key, use, thin = true) => {
@@ -170,6 +178,7 @@ export function createRegions(scene, garden) {
         h.visible = !on && n < homes;
       });
     }
+    estates.bare(on);
   };
 
   /* ---------- Hiện hay ẩn ---------- */

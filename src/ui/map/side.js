@@ -19,7 +19,7 @@ const grid16 = (k, open) =>
     )
     .join('')}</svg>`;
 
-/* on: { go, zoom, lot, find(mã vùng chưa tới), ride(mã vùng), pick(cảnh), everyone() } */
+/* on: { go, zoom, lot, home(mã nhà đất), find(mã vùng chưa tới), ride(mã vùng), pick(cảnh), everyone() } */
 export function createSide(app, on) {
   const { explore: X, pictures, lots, folk } = app,
     el = h('div', { class: 'cho-den cot' }),
@@ -125,6 +125,30 @@ export function createSide(app, on) {
       ),
     );
   }
+  /* Nhà đất của bạn và nhà đất đang bán ở vùng này */
+  function homes(k) {
+    if (app.mode !== 'choi') return null;
+    const { property: E } = app,
+      card = (id, cls) =>
+        h(
+          'button',
+          { type: 'button', class: 'the-dat ' + cls, onclick: () => on.home(id) },
+          h('b', {}, E.title(id)),
+          h('span', {}, E.note(id)),
+        ),
+      mine = E.mine(k),
+      sale = E.sale(k),
+      soon = E.hidden(k);
+    return [
+      mine.length > 0 && block('Của bạn', ...mine.map(id => card(id, 'xong'))),
+      (sale.length > 0 || soon) &&
+        block(
+          'Nhà đất đang bán',
+          ...sale.map(id => card(id, 'rao')),
+          soon && h('p', { class: 'nho' }, 'Đi hết vùng này thì có người bán cho bạn một miếng đất.'),
+        ),
+    ];
+  }
   function shops() {
     const L = shopSpots(app),
       home = homeSpot();
@@ -208,9 +232,12 @@ export function createSide(app, on) {
           ),
         work(k),
         land(k),
+        homes(k),
         k === 'pho' && shops(),
         people(k),
-      ].filter(Boolean),
+      ]
+        .flat()
+        .filter(Boolean),
     );
     el.scrollTop = 0;
   }

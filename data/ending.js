@@ -1,4 +1,7 @@
 // Chữ trong màn kết: thư bà Sáu gửi sau ba mươi ngày, và tên gọi cả thị trấn đặt cho bạn.
+import { mineAs } from '../src/sim/property.js';
+import { PROPERTY } from './property.js';
+import { REGION } from './regions.js';
 import { byName } from './residents.js';
 
 export const DAYS = 30; // sau khi bạn lên xe bao nhiêu ngày thì so hai thị trấn
@@ -45,6 +48,16 @@ export const LETTER = {
         ngoai: 'Ông Cả nhắc ngoại con hoài. Có bữa ổng kêu bà bằng tên ngoại con, bà cũng dạ.',
         im: 'Tới giờ bà vẫn chưa biết con về đây làm chi. Con là đứa duy nhất mà bà chịu thua đó.',
       })[G.flags.ly_do] || '',
+    S => {
+      const id = mineAs(S, 'nha');
+      return id
+        ? `Nhà của con ở ${REGION[PROPERTY[id].vung].ten} bà có ghé quét lá. Quét xong bà ngồi ngoài hiên một chút, coi thử con ngồi chỗ đó thì thấy cái gì.`
+        : '';
+    },
+    S =>
+      mineAs(S, 'quan') || mineAs(S, 'tro')
+        ? 'Tiền lời của con sáng nào người ta cũng đem tới. Bà bỏ hết vô ống heo, giờ con heo đó bà nhấc không nổi.'
+        : '',
     S =>
       like(S, 'Bà Sáu') >= 12
         ? 'Phòng trên gác bà để trống. Chìa khóa dưới chậu sứ, chỗ cũ. Bữa nào mệt thì về, khỏi báo trước.'

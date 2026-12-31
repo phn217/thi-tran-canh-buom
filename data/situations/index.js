@@ -7,7 +7,7 @@
 //   vung   chuyện ở vùng nào quanh Phố Cũ (mã vùng trong data/regions.js), chỉ có khi bạn đã tới vùng đó
 //   ai     những người có mặt              vang  người phải khuất mặt trong lúc đó, ví dụ ghe còn ngoài khơi
 //   noi    chỗ diễn: tên điểm trong src/story/stage.js, 'quan:Lan', 'nha:Yến', [x, z, hướng],
-//          hoặc ['song', u, v, hướng] là một điểm trong vùng đó
+//          ['song', u, v, hướng] là một điểm trong vùng đó, 'ban:nha' là trước nhà của bạn (ban:quan, ban:tro, ban:vuon cũng vậy)
 //   dang   dáng của từng người, cam: đồ cầm tay, ngoi: ngồi cao bao nhiêu, vat: đồ vật bày ở đó (src/play/props.js, src/world/regions/props.js)
 //   uu     độ ưu tiên, từ 8 trở lên thì được xếp chỗ trước, thấp hơn thì có hôm gặp có hôm không
 //   can    cần có dấu nào trước đó         tru   không được có dấu nào
@@ -38,6 +38,7 @@ import rungTre from './rung-tre.js';
 import xomMoi from './xom-moi.js';
 import langGom from './lang-gom.js';
 import xomChai from './xom-chai.js';
+import nhaDat from './nha-dat.js';
 
 export const SITUATIONS = [
   ...den,
@@ -61,4 +62,5 @@ export const SITUATIONS = [
   ...xomMoi,
   ...langGom,
   ...xomChai,
+  ...nhaDat,
 ];

@@ -86,10 +86,6 @@
     padding: 0 7px;
     font-size: 13.5px;
   }
-  /* chừa phần trên cho người đang soi gương */
-  body:has(#bang:is(.tu-do, .cua-hang):not([hidden])) :is(#nut, .ban-nho) {
-    visibility: hidden;
-  }
 }
 @media (max-width: 760px), (max-height: 480px) {
   #bang.cua-hang .loi {

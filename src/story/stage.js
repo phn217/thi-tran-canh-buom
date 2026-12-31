@@ -1,6 +1,8 @@
 // Chỗ diễn: mỗi địa danh có vài điểm đứng thoáng, và cách xếp hai ba người quay vào nhau.
+import { PROPERTY } from '../../data/property.js';
 import { REGION } from '../../data/regions.js';
 import { CAST, byName } from '../../data/residents.js';
+import { mineAs, yardAt } from '../sim/property.js';
 import { bizOf } from '../sim/sim.js';
 import { place } from '../world/area.js';
 import { local, houseOf } from '../world/map.js';
@@ -58,11 +60,17 @@ const PLACE = {
   vuon: 'Vườn cây',
 };
 
-/* noi: tên điểm, 'quan:Lan' là trước quán của Lan, 'nha:Yến' là trước nhà Yến, [x, z] là tọa độ, ['song', u, v] là trong một vùng */
+/* noi: tên điểm, 'quan:Lan' là trước quán của Lan, 'nha:Yến' là trước nhà Yến, 'ban:nha' là trước nhà của bạn,
+   [x, z] là tọa độ, ['song', u, v] là trong một vùng. Chỗ nằm trong vùng thì có thêm pl, mã để ghi vào sổ */
+const inRegion = (k, u, v, a = 0) => ({ ...place(k, u, v), a, ten: REGION[k].ten, pl: ['s', k, u, v, a].join('|') });
 export function anchor(S, noi) {
-  if (REGION[noi[0]]) return { ...place(noi[0], noi[1], noi[2]), a: noi[3] || 0, ten: REGION[noi[0]].ten };
+  if (REGION[noi[0]]) return inRegion(...noi);
   if (Array.isArray(noi)) return { x: noi[0], z: noi[1], a: noi[2] || 0, ten: 'Trên đường' };
   const [k, who] = noi.split(':');
+  if (k === 'ban') {
+    const o = PROPERTY[mineAs(S, who)];
+    return o ? inRegion(o.vung, ...yardAt(o, 0, 2.75).map(v => +v.toFixed(2)), +o.q.toFixed(3)) : null;
+  }
   if (k === 'quan' && who) {
     const b = bizOf(S, byName[who]);
     if (!b) return null;

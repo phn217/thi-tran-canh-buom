@@ -2,7 +2,7 @@
 import { calm, h, icon } from '../dom.js';
 import { REGION } from '../../../data/regions.js';
 import { REGIONS, SIZE, TILE, WORLD, centre, place, regionAt, tileKey, tilesOf, toTile } from '../../world/area.js';
-import { homeSpot, shopSpots } from './places.js';
+import { homeSpot, homeSpots, shopSpots } from './places.js';
 import { TILE_PICTURE } from './pictures.js';
 
 const ARROW =
@@ -10,13 +10,24 @@ const ARROW =
 const part = v => ((v + WORLD) / (WORLD * 2)).toFixed(4);
 const at = (x, z) => `--x:${part(x)};--y:${part(z)}`;
 const cellOf = k => [REGIONS.indexOf(k) % 3, Math.floor(REGIONS.indexOf(k) / 3)];
+/* Chín ô nhỏ nằm ở góc nào ít che nhãn nhất, góc dưới bên trái được ưu tiên. spots: những chỗ có nhãn, tính từ giữa vùng */
+const CORNERS = [
+  ['duoi trai', -1, 1],
+  ['duoi phai', 1, 1],
+  ['tren phai', 1, -1],
+  ['tren trai', -1, -1],
+];
+function corner(spots) {
+  const hides = ([, a, b]) => spots.filter(([u, v]) => u * a > 5 && v * b > 9).length;
+  return CORNERS.reduce((best, o) => (hides(o) < hides(best) ? o : best))[0];
+}
 /* Chỗ sát mép bản đồ thì nhãn nép vào trong */
 const tuck = u => (u > 12 ? ' nep-phai' : u < -12 ? ' nep-trai' : '');
 
 export const count = n => h('i', { class: 'viec-so', title: `${n} chuyện đang diễn ra` }, n);
 export const lotBadge = () => h('i', { class: 'dat-so', title: 'Có đất trống', html: icon('nha', 14) });
 
-/* on: { go(x, z, cảnh), zoom(mã vùng), lot(mã vùng), pick(cảnh) } */
+/* on: { go(x, z, cảnh), zoom(mã vùng), lot(mã vùng), home(mã nhà đất), pick(cảnh) } */
 export function createSheet(app, on) {
   const { explore: X, pictures } = app,
     land = h('div', { class: 'tam' }),
@@ -111,7 +122,16 @@ export function createSheet(app, on) {
     for (const [t, u, v] of V.cho) tag(t, u, v);
     if (k === 'pho') old();
     const { dat } = V,
+      c = centre(k),
+      homes = app.mode === 'choi' ? homeSpots(app, k) : [],
       spot = place(k, dat.u, dat.v);
+    nine.className =
+      'chin ' +
+      corner([
+        ...V.cho.map(([, u, v]) => [u, v]),
+        [dat.u, dat.v],
+        ...[...homes, ...marks.filter(m => regionAt(m.x, m.z) === k)].map(o => [o.x - c.x, o.z - c.z]),
+      ]);
     if (open(spot.x, spot.z)) {
       const now = app.lots.word(k);
       if (now) tag(now, dat.u, dat.v, ' da-xay');
@@ -130,6 +150,19 @@ export function createSheet(app, on) {
           ),
         );
     }
+    for (const o of homes)
+      over.append(
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'nha-ban gan' + (o.cua ? '' : ' rao') + tuck(o.x - c.x),
+            style: at(o.x, o.z),
+            onclick: () => on.home(o.id),
+          },
+          o.ten,
+        ),
+      );
     const load = app.mode === 'choi' && app.around.load();
     for (const m of load ? [...marks, load] : marks) {
       if (regionAt(m.x, m.z) !== k) continue;
@@ -138,10 +171,7 @@ export function createSheet(app, on) {
         {
           type: 'button',
           class:
-            'ghim gan' +
-            (m.main ? ' chinh' : m.edge ? ' cho' : '') +
-            (m.c && m.c === picked ? ' chon' : '') +
-            tuck(m.x - centre(k).x),
+            'ghim gan' + (m.main ? ' chinh' : m.edge ? ' cho' : '') + (m.c && m.c === picked ? ' chon' : '') + tuck(m.x - c.x),
           style: at(m.x, m.z),
           onclick: () => on.go(m.x, m.z, m.c),
         },

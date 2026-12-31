@@ -240,9 +240,9 @@ export function createFinale(app) {
   }
   /* Tới tận nơi xem một chỗ khác nhau. f là một mục trong src/sim/compare.js */
   F.visit = f => {
-    if (f.vung) {
+    if (f.vung || f.dat) {
       settle();
-      const at = stage.region(f.vung, f.nha);
+      const at = f.dat ? stage.estate(f.dat) : stage.region(f.vung, f.nha);
       fly({ a: at, b: at, near: true });
       return;
     }

@@ -1,10 +1,12 @@
 // Việc bạn làm tác động vào thị trấn ra sao. Mỗi lệnh ở đây là một lệnh dùng được trong data/situations.
 import { BUILDINGS } from '../../data/buildings.js';
+import { USES } from '../../data/property.js';
 import { REGION } from '../../data/regions.js';
 import { CAST, byName } from '../../data/residents.js';
 import { KINDS } from '../../data/shops.js';
 import { N, bizOf, clamp, like, mood, mrel, record, rel, rep } from './base.js';
 import { finished } from './growth.js';
+import { rent } from './property.js';
 import { hear, rumor } from './rumor.js';
 import { lots, start } from './work.js';
 
@@ -271,6 +273,33 @@ export const FX = {
     L[k] = { c, d: S.day + o.lau, o: Object.keys(L).length, e };
     for (const [who, , v] of o.y) FX.quy(S, e, who, YOU, v * 10);
   },
+  /* Nhà đất của bạn, id là mã trong data/property.js. Tiền trả hay nhận thì ghi riêng bằng lệnh tien */
+  mua(S, e, id, gia) {
+    (S.me.dat ??= {})[id] ??= { d: S.day, g: gia, e };
+  },
+  /* Sơn lại: what là 't' (tường) hoặc 'm' (mái) */
+  son(S, e, id, what, v) {
+    S.me.dat[id][what] = v;
+  },
+  /* Bày một món trang trí ra sân, on = 0 là cất đi */
+  bay(S, e, id, item, on = 1) {
+    (S.me.dat[id].do ??= {})[item] = on;
+  },
+  cat(S, e, id, use) {
+    const o = S.me.dat[id];
+    if (o.x) return;
+    o.x = use;
+    o.n = S.day + USES[use].lau;
+    o.e = e;
+  },
+  gat(S, e, id) {
+    S.me.dat[id].h = S.day;
+  },
+  /* Bán lại. Đang ở đó thì dọn về nhà bà Sáu */
+  bannha(S, e, id) {
+    delete S.me.dat[id];
+    if (S.me.f.nha === id) delete S.me.f.nha;
+  },
   ngan() {}, // việc này do ván chơi lo, xem Game.prevent
   nho(S, e, f, v = 1) {
     S.me.f[f] = v;
@@ -303,6 +332,7 @@ export const actKey = (day, hour, n) => `@|${day}|${hour}|${n}`;
 export function runActs(S, log) {
   io = log;
   if (S.hour === DAWN && S.me?.xay) complete(S, log);
+  if (S.hour === DAWN && S.me?.dat) rent(S);
   for (let n = 0, a; (a = io.over[actKey(S.day, S.hour, n)]); n++) {
     if (!S.me && a.fx[0]?.[0] !== 'den') continue;
     const who = (a.who || []).map(no),

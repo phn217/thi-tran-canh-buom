@@ -9,7 +9,7 @@ import { byName } from '../data/residents.js';
 import { Game } from '../src/game.js';
 import { createErrands } from '../src/play/errands.js';
 import { createJobs } from '../src/play/jobs.js';
-import { dayTotal, ledger } from '../src/sim/ledger.js';
+import { ledger } from '../src/sim/ledger.js';
 import { HALF, REGIONS, side } from '../src/world/area.js';
 import { UP } from '../src/world/poses.js';
 
@@ -193,5 +193,8 @@ test('sổ thu chi cộng lại đúng bằng tiền trong ví', () => {
   const L = ledger(G.B.over);
   assert.equal(start + L.reduce((s, x) => s + x.m, 0), G.money);
   assert.ok(L[0].day > L.at(-1).day, 'mới nhất phải đứng trước');
-  assert.deepEqual(dayTotal(G.B.over, G.day0), { vao: o.cong, ra: 45 });
+  assert.deepEqual(
+    L.filter(x => x.day === G.day0).map(x => x.m),
+    [-45, o.cong],
+  );
 });

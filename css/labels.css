@@ -56,7 +56,7 @@
   background: #c22a6a;
   color: #fff;
 }
-/* data-loai: dat là đất trống, lam là chỗ cần người, cho là đồ cần chở */
+/* data-loai: dat là đất trống, lam là chỗ cần người, cho là đồ cần chở, ban là nhà đất đang bán, cua là nhà đất của bạn */
 .dau[data-loai='dat'] :is(b, i) {
   background: var(--ink);
   color: #fff;
@@ -71,6 +71,14 @@
 .dau[data-loai='cho'] :is(b, i) {
   background: var(--paper);
   color: var(--ink);
+}
+.dau[data-loai='ban'] :is(b, i) {
+  background: var(--roof);
+  color: #fff;
+}
+.dau[data-loai='cua'] :is(b, i) {
+  background: var(--hong-nhat);
+  color: var(--pink2);
 }
 .dau:hover b {
   box-shadow: 0 0 0 3px var(--ink);

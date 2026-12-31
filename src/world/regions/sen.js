@@ -53,7 +53,12 @@ export function buildSen(K) {
   K.dirt('z', -E, E, 0, 1.8);
   K.dirt('x', -E, E, 0, 1.8);
   for (let k = 0; k < 14; k++)
-    for (const s of [-1, 1]) if (Math.abs(-19.6 + k * 3) > 1.8) T.palm(s * 1.55, -19.6 + k * 3 + s * 0.6, 1.2 + rnd() * 0.35);
+    for (const s of [-1, 1]) {
+      const v = -19.6 + k * 3;
+      if (Math.abs(v) <= 1.8) continue; // ngã tư
+      const big = 1.2 + rnd() * 0.35;
+      if (s < 0 || k !== 12) T.palm(s * 1.55, v + s * 0.6, big); // chừa lối vô miếng đất datSen, xem data/property.js
+    }
   fields(K);
   hamlet(K);
   ponds(K);

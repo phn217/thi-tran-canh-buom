@@ -30,6 +30,7 @@ import { createBoard } from './ui/board.js';
 import { createBuild } from './ui/build.js';
 import { createWardrobe } from './ui/wardrobe.js';
 import { createShop } from './ui/shop.js';
+import { createEstate } from './ui/property.js';
 import { createDay } from './ui/day.js';
 import { createForm } from './ui/form.js';
 import { createTitle } from './ui/title.js';
@@ -45,6 +46,7 @@ import { createExplore } from './play/explore.js';
 import { createFolk } from './play/folk.js';
 import { createFrame } from './play/frame.js';
 import { createLots } from './play/lots.js';
+import { createProperty } from './play/property.js';
 import { outfit } from './play/outfit.js';
 import { createShops } from './play/shopping.js';
 import { createTravel } from './play/travel.js';
@@ -99,6 +101,7 @@ app.board = createBoard(app);
 app.build = createBuild(app);
 app.wardrobe = createWardrobe(app);
 app.shop = createShop(app);
+app.estate = createEstate(app);
 app.day = createDay(app);
 app.form = createForm(app);
 app.title = createTitle(app);
@@ -162,13 +165,14 @@ app.fade = (on, text = '') =>
       calm.matches ? 60 : on && text ? 900 : 420,
     );
   });
-/* Bày lại quán xá, công trình trên các lô đất, và hoa giấy trước nhà những người quý bạn */
+/* Bày lại quán xá, công trình trên các lô đất, nhà đất của bạn, và hoa giấy trước nhà những người quý bạn */
 app.refresh = () => {
   const { S, B, day, h } = app.game,
     { life } = app.town,
     best = {};
   app.town.apply(lookOf(S, B, day, h));
   app.lots.show();
+  app.property.show();
   app.errands.sync();
   for (const [i, m] of Object.entries(S.me?.rel || {})) {
     if (i >= NATIVES) continue;
@@ -186,6 +190,7 @@ app.frame = createFrame(app);
 app.explore = createExplore(app);
 app.folk = createFolk(app);
 app.lots = createLots(app);
+app.property = createProperty(app);
 app.shops = createShops(app);
 app.travel = createTravel(app);
 app.jobs = createJobs(app);

@@ -1,5 +1,6 @@
 // Thời gian: đồng hồ trôi khi bạn đi lại, sang giờ, nghỉ ngơi, và đêm về nhà bà Sáu ngủ tới sáng.
 import { WAKE, SLEEP } from '../game.js';
+import { regionAt } from '../world/area.js';
 import { houseOf, local } from '../world/map.js';
 import { DAYS } from '../../data/ending.js';
 
@@ -17,14 +18,12 @@ export function createClock(app) {
   T.mark = () => {
     fond = Object.fromEntries(Object.entries(app.game.S.me?.rel || {}).map(([i, m]) => [i, m.a]));
   };
-  /* Chỗ bạn đứng khi vừa bước ra khỏi nhà bà Sáu */
-  T.home = () => {
-    const h = houseOf('h1');
-    return { ...local(h, 0.55, 1), a: 0.3 };
-  }; // nhìn dọc con đường ra ngã tư
+  /* Chỗ bạn đứng khi vừa bước ra khỏi cửa: nhà của bạn, hay nhà bà Sáu thì nhìn dọc con đường ra ngã tư */
+  T.home = (id = app.property.home()) => (id ? app.property.door(id) : { ...local(houseOf('h1'), 0.55, 1), a: 0.3 });
 
-  function goHome() {
-    const at = T.home();
+  function goHome(id) {
+    const at = T.home(id);
+    app.town.regions.build(regionAt(at.x, at.z));
     app.walker.place(at.x, at.z, at.a);
     app.cam.yaw = at.a;
   }
@@ -75,19 +74,27 @@ export function createClock(app) {
     if (app.mode !== 'choi') return;
     app.story.hour();
     app.save();
-    if (G.h === SLEEP - 1 && !quiet) app.hud.toast({ icon: 'ngu', text: 'Chín giờ tối rồi. Mười giờ bà Sáu khóa cửa.', sec: 6 });
+    if (G.h === SLEEP - 1 && !quiet)
+      app.hud.toast({
+        icon: 'ngu',
+        text: app.property.home()
+          ? 'Chín giờ tối rồi. Mười giờ là bạn về nhà ngủ.'
+          : 'Chín giờ tối rồi. Mười giờ bà Sáu khóa cửa.',
+        sec: 6,
+      });
   };
-  /* Nghỉ trong nhà tới giờ h */
-  T.rest = async h => {
+  /* Nghỉ trong nhà tới giờ h, 24 là ngủ tới sáng mai. id: nhà của bạn, để trống là nhà bà Sáu. Ngủ ở đâu thì từ đó về sau tối về đó */
+  T.rest = async (h, id = '') => {
     const G = app.game;
     await app.fade(true, h < 24 ? `${h} giờ` : '');
     while (G.h < Math.min(h, SLEEP)) T.hour(true);
     if (h >= 24) {
+      app.property.move(id);
       await T.night();
       return;
     }
     app.crowd.snap(G.S);
-    goHome();
+    goHome(id);
     await app.fade(false);
   };
   /* Một việc tốn bấy nhiêu phút. Từ một tiếng trở lên thì tối màn rồi sáng lại, dark là việc làm trong lúc màn đang tối */
@@ -135,6 +142,7 @@ export function createClock(app) {
     app.day.morning();
     app.lots.morning();
     app.errands.morning();
+    app.property.morning();
   };
   return T;
 }

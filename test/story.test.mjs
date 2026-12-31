@@ -98,7 +98,10 @@ test('mỗi tình huống viết đúng khuôn', () => {
     assert.ok(!s.vung || (REGION[s.vung] && s.noi[0] === s.vung && s.ta), `${W}: chuyện ở vùng cần vung, noi và ta`);
     assert.ok(s.ten && (s.ngay || s.khi || s.vung) && (!s.gio || s.gio[0] < s.gio[1]), W + ': thiếu tên, ngày hoặc giờ');
     assert.ok(
-      Array.isArray(s.noi) || SPOTS[s.noi] || (/^(quan|nha):/.test(s.noi) && byName[s.noi.split(':')[1]] !== undefined),
+      Array.isArray(s.noi) ||
+        SPOTS[s.noi] ||
+        /^ban:(nha|quan|tro|vuon)$/.test(s.noi) ||
+        (/^(quan|nha):/.test(s.noi) && byName[s.noi.split(':')[1]] !== undefined),
       W + ': không có chỗ ' + s.noi,
     );
     linesOf(s.canh).forEach(l => checkLine(l, W));

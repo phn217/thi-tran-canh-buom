@@ -12,6 +12,7 @@ const walls = new Near(2), // mọi vật cản dưới chân
   boxes = new Near(6), // tường cao, che được máy quay
   poles = new Near(6), // cột và thân cây
   crowns = new Near(6),
+  fronds = new Near(6), // tàu lá dừa
   roofs = new Near(6),
   eaves = new Near(6);
 
@@ -32,6 +33,8 @@ export function disc(x, z, r, h = 1, tag = tagNow()) {
 }
 /* Tán cây: bán kính r, từ độ cao lo tới hi. Không cản người đi, chỉ để máy quay biết mà né */
 export const crown = (x, z, r, lo, hi) => crowns.add({ x, z, r, lo, hi, tag: tagNow() }, x - r, x + r, z - r, z + r);
+/* Tàu lá dừa xòe quanh ngọn. Lá thưa nên máy quay đi theo bạn cứ nhìn xuyên qua, chỉ lúc dựng cảnh mới né */
+export const frond = (x, z, r, lo, hi) => fronds.add({ x, z, r, lo, hi, tag: tagNow() }, x - r, x + r, z - r, z + r);
 /* Mái che ở chợ, bến xe, trường, đình, rạp cưới: mặt dưới cao lo, chỗ cao nhất là hi */
 export const roof = (x0, x1, z0, z1, lo, hi, tag = tagNow()) =>
   roofs.add({ x0, x1, z0, z1, lo, hi, tag }, x0 - 0.15, x1 + 0.15, z0 - 0.15, z1 + 0.15);
@@ -41,8 +44,9 @@ export const eave = h => eaves.add({ ...h, tag: tagNow() }, h.x - 1.6, h.x + 1.6
 const under = (r, x, z, m = 0) => x > r.x0 - m && x < r.x1 + m && z > r.z0 - m && z < r.z1 + m;
 
 /* Điểm này nằm trong tán cây nào */
-export const leafy = (x, y, z) =>
-  crowns.at(x, z).find(c => lit(c) && y > c.lo - 0.04 && y < c.hi + 0.04 && Math.hypot(x - c.x, z - c.z) < c.r);
+const among = (list, x, y, z) =>
+  list.at(x, z).find(c => lit(c) && y > c.lo - 0.04 && y < c.hi + 0.04 && Math.hypot(x - c.x, z - c.z) < c.r);
+export const leafy = (x, y, z) => among(crowns, x, y, z);
 /* Điểm này nằm trong một bức tường */
 export const walled = (x, z) => walls.at(x, z).some(s => !s.r && lit(s) && under(s, x, z));
 
@@ -173,6 +177,8 @@ export function hidden(a, b) {
     if (y > 0.3 && y < 1.5 && Math.abs(x - BOARD.x) < 0.7 && Math.abs(z - BOARD.z) < 0.7) met.set(BOARD, 3);
     const tree = leafy(x, y, z);
     if (tree) met.set(tree, 2.5);
+    const leaf = among(fronds, x, y, z);
+    if (leaf) met.set(leaf, 1.5);
     for (const s of poles.at(x, z)) {
       if (s.h <= 1 || !lit(s)) continue; // thân cây nhỏ thì bỏ qua
       if (y < s.h && Math.hypot(x - s.x, z - s.z) < s.r + 0.14) met.set(s, 1);

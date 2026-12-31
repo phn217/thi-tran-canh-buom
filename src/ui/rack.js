@@ -1,4 +1,4 @@
-// Kệ đồ: một hàng ngăn ở trên, dưới là từng món thành ô, bấm vào thì thấy ngay trên người. Tủ đồ và cửa hàng cùng dùng.
+// Kệ đồ: một hàng ngăn ở trên, dưới là từng món thành ô, bấm vào thì thấy ngay trên người. Tủ đồ, cửa hàng và nhà của bạn cùng dùng.
 import { $, h } from './dom.js';
 
 /*
@@ -26,19 +26,20 @@ export const rack = ({ tabs, tab, turn, cards, top = null, more = null }) =>
       'div',
       { class: 'giay', role: 'tabpanel' },
       top,
-      h(
-        'div',
-        { class: 'cac-o' },
-        cards.map(o =>
-          h(
-            'button',
-            { type: 'button', class: o.cua ? 'cua' : '', 'data-o': o.id, 'aria-pressed': String(!!o.on), onclick: o.run },
-            h('span', { class: 'hinh', html: o.hinh }),
-            h('b', {}, o.ten),
-            o.note && h('small', {}, o.note),
+      cards.length > 0 &&
+        h(
+          'div',
+          { class: 'cac-o' },
+          cards.map(o =>
+            h(
+              'button',
+              { type: 'button', class: o.cua ? 'cua' : '', 'data-o': o.id, 'aria-pressed': String(!!o.on), onclick: o.run },
+              h('span', { class: 'hinh', html: o.hinh }),
+              h('b', {}, o.ten),
+              o.note && h('small', {}, o.note),
+            ),
           ),
         ),
-      ),
       more,
     ),
   );

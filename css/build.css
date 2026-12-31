@@ -1,4 +1,4 @@
-/* Tờ giấy chọn làm gì trên lô đất trống. Mã ở src/ui/build.js */
+/* Tờ giấy chọn làm gì trên lô đất trống, và mấy thẻ có hình để chọn một. Mã ở src/ui/build.js, choice.js */
 #bang.xay .giay {
   gap: 13px;
   padding: 14px 18px;
@@ -7,6 +7,9 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+}
+.ba-the.bon {
+  grid-template-columns: 1fr 1fr;
 }
 .ba-the button {
   display: flex;

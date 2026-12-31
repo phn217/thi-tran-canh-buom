@@ -2,7 +2,7 @@
 import { CAST, NATIVES, byName } from '../../data/residents.js';
 import { KINDS } from '../../data/shops.js';
 import { HABITS } from '../../data/habits.js';
-import { isOut } from '../sim/outing.js';
+import { isOut, slotOf } from '../sim/outing.js';
 import { R } from '../sim/rng.js';
 import { inOldTown } from './area.js';
 import { PIER } from './map.js';
@@ -125,7 +125,7 @@ export class Crowd {
     this.chat = [];
     this.s.forEach(s => {
       if (!s.goal || s.goal.hide) return;
-      const vung = isOut(s.pl) ? s.pl.split('|')[1] : CAST[s.i].vung,
+      const vung = isOut(s.pl) ? slotOf(s.pl).k : CAST[s.i].vung,
         free = !s.goal.sit && !s.role && FREE.includes(s.act);
       if (vung || free) (by[vung || s.pl] ??= []).push({ ...s, vung, free, s });
     });

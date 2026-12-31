@@ -231,6 +231,19 @@
   font-weight: 600;
   z-index: 2;
 }
+.ban-do-lon .nha-ban.rao {
+  background: var(--roof);
+}
+.ban-do-lon .nha-ban:hover {
+  background: var(--lime);
+  color: var(--ink);
+}
+.ban-do-lon .nha-ban.nep-phai {
+  translate: -85% -50%;
+}
+.ban-do-lon .nha-ban.nep-trai {
+  translate: -15% -50%;
+}
 .ban-do-lon .ghim {
   display: grid;
   justify-items: center;
@@ -317,11 +330,10 @@
   left: calc(50% + 58px);
   max-width: calc(100% - 140px);
 }
-/* Chín ô nhỏ ở góc: đang xem vùng nào, bấm để sang vùng khác */
+/* Chín ô nhỏ ở góc: đang xem vùng nào, bấm để sang vùng khác. Vùng nào có nhãn ở góc này thì nằm góc khác */
 .ban-do-lon .chin {
+  --le: 12px;
   position: absolute;
-  left: 12px;
-  bottom: 12px;
   display: grid;
   grid-template-columns: repeat(3, 32px);
   gap: 2px;
@@ -332,6 +344,18 @@
   visibility: hidden;
   transition: opacity 0.2s;
   z-index: 7;
+}
+.ban-do-lon .chin.trai {
+  left: var(--le);
+}
+.ban-do-lon .chin.phai {
+  right: var(--le);
+}
+.ban-do-lon .chin.duoi {
+  bottom: var(--le);
+}
+.ban-do-lon .chin.tren {
+  top: var(--le);
 }
 .ban-do-lon .vao-gan > .chin {
   opacity: 1;
@@ -507,6 +531,9 @@
 .ban-do-lon .cot .the-dat.xong {
   border-left-color: var(--teal);
 }
+.ban-do-lon .cot .the-dat.rao {
+  border-left-color: var(--roof);
+}
 .ban-do-lon .dan-o {
   display: flex;
   flex-wrap: wrap;
@@ -588,8 +615,7 @@
     translate: 24% 0;
   }
   .ban-do-lon .chin {
-    left: 8px;
-    bottom: 8px;
+    --le: 8px;
     grid-template-columns: repeat(3, 24px);
   }
   .ban-do-lon .chin button {
@@ -616,11 +642,10 @@
     font-size: 12px;
   }
   .ban-do-lon .lo.nep-phai span {
-    translate: -24% 0;
+    translate: -48% 0;
   }
   .ban-do-lon .chin {
-    left: 6px;
-    bottom: 6px;
+    --le: 6px;
     padding: 3px;
     grid-template-columns: repeat(3, 17px);
   }

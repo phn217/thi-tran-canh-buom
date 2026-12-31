@@ -107,7 +107,7 @@ export class Story {
     });
     const away = list(s.vang).map(n => byName[n]);
     for (const i of away) this.crowd.take(i).hide = true;
-    const c = { s, ids, away, pos, x: at.x, z: at.z, a: at.a, noi: at.ten, vat: s.vat };
+    const c = { s, ids, away, pos, x: at.x, z: at.z, a: at.a, noi: at.ten, pl: at.pl, vat: s.vat };
     this.on.push(c);
     this.ui.prop?.(c, true);
     return c;
@@ -165,6 +165,10 @@ export class Story {
     for (const i of [...c.ids, ...(c.away || [])]) if (!this.on.some(o => o.ids.includes(i))) this.crowd.give(i);
     this.ui.prop?.(c, false);
     this.ui.marks?.();
+  }
+  /* Bán nhà đất rồi thì chuyện hẹn ở đó cũng thôi */
+  recheck() {
+    for (const c of [...this.on]) if (c !== this.now && c.s && !anchor(this.S, c.s.noi)) this.drop(c);
   }
   clear() {
     for (const c of [...this.on]) this.drop(c);
@@ -486,7 +490,7 @@ export class Story {
     };
   }
   apply(c, o) {
-    const pl = c.s?.vung ? ['s', ...c.s.noi].join('|') : c.ids.length ? this.S.p[c.ids[0]].pl : '';
+    const pl = c.pl || (c.ids.length ? this.S.p[c.ids[0]].pl : '');
     this.game.act({ ...o, pl });
     this.ui.result?.(o);
     this.crowd.moods(this.S);

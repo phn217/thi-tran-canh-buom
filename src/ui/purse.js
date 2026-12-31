@@ -1,8 +1,9 @@
-// Ví của bạn: còn bao nhiêu tiền, chỗ nào đang cần người làm, món nào cần chở giùm, mua sắm ở đâu, tiền ra vào những gì.
+// Ví của bạn: còn bao nhiêu tiền, có nhà đất gì, chỗ nào đang cần người làm, món nào cần chở giùm, mua sắm ở đâu, tiền ra vào những gì.
 import { h, icon } from './dom.js';
 import { sellers } from './rack.js';
 import { ledger } from '../sim/ledger.js';
 import { tien } from '../sim/text.js';
+import { PROPERTY } from '../../data/property.js';
 import { REGION } from '../../data/regions.js';
 
 const ROWS = 8; // sổ thu chi ghi lại bấy nhiêu lần gần nhất
@@ -38,6 +39,27 @@ export function createPurse(app) {
           E.drop();
           open();
         }),
+      ),
+    );
+  }
+  /* ---------- Nhà đất ---------- */
+  function estate(title, ids) {
+    if (!ids.length) return null;
+    const { property: E } = app;
+    return h(
+      'section',
+      {},
+      h('h3', {}, title),
+      h(
+        'ul',
+        { class: 'ds' },
+        ids.map(id =>
+          row(
+            E.title(id),
+            `${REGION[PROPERTY[id].vung].ten}. ${E.note(id)}`,
+            btn('Coi', () => app.estate(id)),
+          ),
+        ),
       ),
     );
   }
@@ -102,7 +124,7 @@ export function createPurse(app) {
   /* ---------- Tiền ra vào ---------- */
   function flowing() {
     const { game: G } = app,
-      L = ledger(G.B.over).slice(0, ROWS);
+      L = ledger(G.B.over, G.S.me.loi).slice(0, ROWS);
     if (!L.length) return null;
     return h(
       'section',
@@ -132,7 +154,19 @@ export function createPurse(app) {
     app.panel.open(
       'vi-tien',
       'Ví của bạn',
-      h('div', { class: 'giay' }, ...[load(), work(), parcels(), sellers(app, 'Mua sắm ở đâu'), flowing()].filter(Boolean)),
+      h(
+        'div',
+        { class: 'giay' },
+        ...[
+          load(),
+          estate('Nhà đất của bạn', app.property.mine()),
+          work(),
+          parcels(),
+          sellers(app, 'Mua sắm ở đâu'),
+          estate('Nhà đất đang bán', app.property.sale()),
+          flowing(),
+        ].filter(Boolean),
+      ),
       { hinh: icon('tien', 26), sub: 'Đang có ' + tien(app.game.money) },
     );
   }

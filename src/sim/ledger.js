@@ -13,23 +13,15 @@ export function moneyOf(fx = []) {
   }
   return m;
 }
-/* Những lần tiền ra vào, mới nhất đứng trước: { day, hour, n, txt, m } */
-export function ledger(over) {
-  return Object.entries(over)
+/* Những lần tiền ra vào, mới nhất đứng trước: { day, hour, n, txt, m }. rents: tiền nhà đất về mỗi sáng, [ngày, bao nhiêu] */
+export function ledger(over, rents = []) {
+  const acts = Object.entries(over)
     .filter(([key, o]) => key[0] === '@' && moneyOf(o.fx))
     .map(([key, o]) => {
       const [, day, hour, n] = key.split('|').map(Number);
       return { day, hour, n, txt: o.txt, m: moneyOf(o.fx) };
-    })
-    .sort((a, b) => b.day - a.day || b.hour - a.hour || b.n - a.n);
-}
-/* Cả ngày hôm đó kiếm được bao nhiêu, tiêu hết bao nhiêu */
-export function dayTotal(over, day) {
-  const L = ledger(over)
-    .filter(o => o.day === day)
-    .map(o => o.m);
-  return {
-    vao: L.filter(m => m > 0).reduce((s, m) => s + m, 0),
-    ra: -L.filter(m => m < 0 && m > -1e9).reduce((s, m) => s + m, 0),
-  };
+    });
+  return [...acts, ...rents.map(([day, m]) => ({ day, hour: 5, n: -1, txt: 'Tiền lời từ nhà đất của bạn.', m }))].sort(
+    (a, b) => b.day - a.day || b.hour - a.hour || b.n - a.n,
+  );
 }

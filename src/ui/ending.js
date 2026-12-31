@@ -13,7 +13,7 @@ const TABS = [
   ['so', 'Nếu bạn không tới'],
   ['hinh', 'Mang về'],
 ];
-const MOST = { xay: 3, quan: 3, doi: 3, ban: 3, viec: 2, tien: 1 }; // mỗi loại kể nhiều nhất mấy chuyện
+const MOST = { xay: 3, dat: 3, quan: 3, doi: 3, ban: 3, viec: 2, tien: 1 }; // mỗi loại kể nhiều nhất mấy chuyện
 const LINES = 5; // thư nhắc lại nhiều nhất mấy việc bạn đã làm
 
 /* Đếm mỗi kiểu lựa chọn có bao nhiêu trong trò chơi, để kiểu ít gặp không bị thiệt */
@@ -275,7 +275,9 @@ export function createEnding(app) {
               'div',
               { class: 'hang' },
               go,
-              id && h('button', { type: 'button', class: 'link', onclick: () => app.why(id, f.ib ? G.B : G.A) }, 'Vì sao?'),
+              id &&
+                !f.dat &&
+                h('button', { type: 'button', class: 'link', onclick: () => app.why(id, f.ib ? G.B : G.A) }, 'Vì sao?'),
             ),
           );
           return li;

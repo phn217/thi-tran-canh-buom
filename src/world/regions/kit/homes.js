@@ -41,9 +41,10 @@ export function homeKit(K, seed) {
 
   /*
    * Nhà quê một tầng, cửa nhìn ra +z.
-   * w, d: bề ngang, bề sâu. mai: ngoi, la, ton. mau: màu mái. cao: sàn cao trên cọc bao nhiêu.
+   * w, d: bề ngang, bề sâu. mai: ngoi, la, ton. mau: màu mái, gan: màu gân mái. cao: sàn cao trên cọc bao nhiêu.
+   * vat: có cản đường không, chỉ tắt khi vẽ thêm một màu khác của căn nhà đã có.
    */
-  K.cottage = (u, v, ry = 0, { w = 3.2, d = 1.8, wall, mai = 'ngoi', cao = 0, mau } = {}) => {
+  K.cottage = (u, v, ry = 0, { w = 3.2, d = 1.8, wall, mai = 'ngoi', cao = 0, mau, gan, vat = true } = {}) => {
     const paint = wall || pick(['#f0dfb8', '#e9d3a6', '#cfe0da', '#f3e3c3', '#e6c9a0']),
       cover = mau || pick(ROOF[mai]),
       h = 1.12,
@@ -63,8 +64,9 @@ export function homeKit(K, seed) {
       S.box(0.02, 0.42, 0.04, '#7a4a2b', s * w * 0.31, base + 0.36, d / 2 + 0.012);
       for (const x of [w / 2 - 0.08, 0.42]) S.cyl(0.035, 0.035, h - 0.08, '#8a6a48', s * x, base + h / 2 - 0.04, d / 2 + 0.42, 6);
     }
-    cottageRoof(w, d, base + h, mai, cover);
+    cottageRoof(w, d, base + h, mai, cover, gan || { ton: '#dfe6e4', la: '#b8964c' }[mai] || '#8d3a28');
     if (!cao) S.add(JAR, '#8c5a3c', w / 2 + 0.24, 0, 0.1, 0, 0, 0, 1.2, 1.2, 1.2);
+    if (!vat) return;
     const c = Math.abs(Math.cos(ry)),
       s = Math.abs(Math.sin(ry)),
       a = (c * w + s * d) / 2,
@@ -77,11 +79,11 @@ export function homeKit(K, seed) {
     S.box(w + 0.1, 0.07, d + 0.72, '#a5815c', 0, cao - 0.02, 0.26);
     for (let k = 0; k < 5; k++) S.box(0.5, 0.035, 0.1, '#8a6a48', w * 0.24, (cao * k) / 5, d / 2 + 0.62 + (4 - k) * 0.1);
   }
-  function cottageRoof(w, d, top, mai, c) {
+  function cottageRoof(w, d, top, mai, c, rib) {
     const hh = mai === 'la' ? 0.95 : 0.72;
     S.gable(d + 1.24, hh, w + 0.42, c, 0, top - 0.1, 0.06, Math.PI / 2);
     if (mai === 'la') {
-      S.gable(d + 0.72, hh * 0.72, w + 0.5, '#b8964c', 0, top + 0.2, 0.06, Math.PI / 2);
+      S.gable(d + 0.72, hh * 0.72, w + 0.5, rib, 0, top + 0.2, 0.06, Math.PI / 2);
       return;
     }
     const run = (d + 1.24) / 2,
@@ -93,7 +95,7 @@ export function homeKit(K, seed) {
           0.03,
           0.03,
           Math.hypot(run, hh) * 0.98,
-          mai === 'ton' ? '#dfe6e4' : '#8d3a28',
+          rib,
           -w / 2 - 0.12 + ((w + 0.24) * k) / n,
           top - 0.1 + hh / 2,
           0.06 + (s * run) / 2,

@@ -127,10 +127,11 @@ export function createHud(app) {
   };
 
   /* Mẩu tin: { text, face, icon, hinh (một tấm ảnh nhỏ), kind, sec } */
+  /* onclick: bấm vào thì mở gì đó ra, trừ lúc đang nói chuyện hay đang chơi dở một trò */
   H.toast = ({ text, face, icon: ic, hinh, kind = '', sec = 4.5, onclick }) => {
     const e = h(
       onclick ? 'button' : 'div',
-      { class: 'mau ' + kind, onclick },
+      { class: 'mau ' + kind, onclick: onclick && (() => app.story.busy || app.games.active || onclick()) },
       hinh
         ? h('span', { class: 'hinh' }, hinh)
         : h('span', {

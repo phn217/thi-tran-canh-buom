@@ -157,15 +157,36 @@ export function createSettings(app) {
   return () => open();
 }
 
+/* Những cách nghỉ lại trong nhà. id: nhà của bạn, để trống là nhà bà Sáu */
+export function restRows(app, id = '') {
+  const H = app.game.h,
+    row = (text, until) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'nut rong',
+          onclick: () => {
+            app.panel.close();
+            app.clock.rest(until, id);
+          },
+        },
+        text,
+      );
+  return h(
+    'div',
+    { class: 'chinh-san' },
+    H < 21 && row('Ngả lưng một tiếng', H + 1),
+    H < 11 && row('Nghỉ tới trưa, 11 giờ', 11),
+    H < 16 && row('Nghỉ tới chiều, 16 giờ', 16),
+    row('Ngủ tới sáng mai', 24),
+  );
+}
+
 /* Về nhà bà Sáu nghỉ */
 export function createRest(app) {
   return function open() {
-    const H = app.game.h,
-      go = h => () => {
-        app.panel.close();
-        app.clock.rest(h);
-      };
-    const row = (text, h_) => h('button', { type: 'button', class: 'nut rong', onclick: go(h_) }, text);
+    const H = app.game.h;
     app.panel.open(
       'nghi',
       'Nhà bà Sáu',
@@ -181,14 +202,7 @@ export function createRest(app) {
               ? 'Quạt trần quay lờ đờ. Võng đang trống.'
               : 'Bà Sáu để sẵn cái đèn ngủ và ly nước mát.',
         ),
-        h(
-          'div',
-          { class: 'chinh-san' },
-          H < 21 && row('Ngả lưng một tiếng', H + 1),
-          H < 11 && row('Nghỉ tới trưa, 11 giờ', 11),
-          H < 16 && row('Nghỉ tới chiều, 16 giờ', 16),
-          row('Ngủ tới sáng mai', 24),
-        ),
+        restRows(app),
       ),
       { hinh: icon('ngu', 26) },
     );

@@ -259,6 +259,11 @@ export function createFlow(app) {
         xong: () => ['tu-do', 'cua-hang'].includes(app.panel.id),
         giay: 14,
       },
+      {
+        cau: 'Mấy vùng quanh đây có nhà và đất đang bán. Đủ tiền thì mua về ở, trồng rau hay mở quán',
+        xong: () => app.panel.id === 'nha-dat' || app.property.mine().length,
+        giay: 14,
+      },
     ];
   }
   F.step = dt => {

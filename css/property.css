@@ -1,0 +1,81 @@
+/* Tờ giấy coi nhà đất: mua, sơn, trang trí, cất thêm. Mã ở src/ui/property.js */
+#bang.nha-dat .giay {
+  gap: 14px;
+  padding: 14px 18px 18px;
+}
+#bang.nha-dat .cac-o {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+#bang.nha-dat .cac-o button {
+  overflow: hidden;
+}
+#bang.nha-dat .cac-o .hinh {
+  width: 100%;
+  height: auto;
+  margin: 0 0 7px;
+}
+#bang.nha-dat .cac-o img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+#bang.nha-dat .chu-dat {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 14px;
+  background: var(--hong-nhat);
+  border-radius: 4px;
+  line-height: 1.45;
+}
+#bang.nha-dat .chu-dat .chan-dung {
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+#bang.nha-dat .chu-dat b {
+  display: block;
+  font-size: 13.5px;
+}
+#bang.nha-dat .o-nha {
+  display: grid;
+  gap: 12px;
+}
+#bang.nha-dat .hoi {
+  margin-top: 0;
+}
+
+@media (max-width: 760px) {
+  #bang.nha-dat {
+    max-height: 57%;
+  }
+  #bang.nha-dat .giay {
+    gap: 11px;
+    padding: 12px 14px 16px;
+  }
+  #bang.nha-dat .cac-o {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+}
+/* Điện thoại xoay ngang: chỗ ít nên bớt lề */
+@media (max-height: 480px) {
+  #bang.nha-dat > header {
+    padding-block: 5px;
+  }
+  #bang.nha-dat .giay {
+    gap: 9px;
+    padding: 10px 14px 12px;
+  }
+  #bang.nha-dat .chan {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    padding: 7px 14px;
+    text-align: left;
+  }
+  #bang.nha-dat .chan .to {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 15px;
+  }
+}

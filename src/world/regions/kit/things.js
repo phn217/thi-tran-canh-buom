@@ -50,8 +50,8 @@ export function thingKit(K) {
     }
   };
 
-  /* Ghế đá, ngồi được, mặt nhìn về hướng a */
-  K.bench = (u, v, a) => {
+  /* Ghế đá, ngồi được, mặt nhìn về hướng a. vat: có thật hay chỉ là hình */
+  K.bench = (u, v, a, vat = true) => {
     K.at(u, v, a, 0.15);
     S.box(0.86, 0.05, 0.26, '#cfc9b8', 0, 0.15, 0);
     S.box(0.86, 0.05, 0.05, '#cfc9b8', 0, 0.34, -0.12);
@@ -59,7 +59,7 @@ export function thingKit(K) {
       S.box(0.1, 0.15, 0.22, '#b5ae9c', s * 0.3, 0, 0);
       S.box(0.05, 0.2, 0.04, '#b5ae9c', s * 0.36, 0.18, -0.12);
     }
-    BENCHES.push({ x: cx + u, z: cz + v, a, key, tag: tagNow() });
+    if (vat) BENCHES.push({ x: cx + u, z: cz + v, a, key, tag: tagNow() });
   };
   K.lamp = (u, v, dx, dz) => {
     K.at(u, v, 0, 0.15);

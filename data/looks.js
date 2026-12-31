@@ -57,7 +57,7 @@ export const LOOKS = {
   Nam: { ao: '#8fb0d0', toc: 'ngan', kinh: 1, balo: '#c2452d' },
   Long: { ao: '#d98a4a', toc: 'ngan', non: 'bh' },
   Hùng: { ao: '#b4583c', toc: 'dinh', map: 1.12 },
-  'Bác Mộc': { ao: '#a5815c', toc: 'hoi', rau: 1 },
+  'Bác Mộc': { ao: '#6f8250', toc: 'hoi', rau: 1 },
   'Bác Xuân': { ao: '#d8377a', toc: 'bui', non: 'hoa' },
   Sơn: { ao: '#8c5a3c', toc: 'bob' },
   'Ông Cả': { ao: '#4a4038', toc: 'troc', rau: 1 },

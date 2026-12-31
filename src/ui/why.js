@@ -59,7 +59,7 @@ export function createWhy(app) {
           : ''
       }
       ${next.length ? `<section><h3>Rồi dẫn tới</h3>${chain(next, tl)}</section>` : ''}
-      ${back.length < 2 && !next.length ? '<p class="nho">Chuyện này tự nhiên mà có, chưa dẫn tới đâu.</p>' : ''}`,
+      ${back.length < 2 && !next.length ? `<p class="nho">${isMine(e) ? 'Chuyện này do chính bạn làm' : 'Chuyện này tự nhiên mà có'}, chưa dẫn tới đâu.</p>` : ''}`,
     });
     body.addEventListener('click', ev => {
       const b = ev.target.closest('[data-chuyen]');

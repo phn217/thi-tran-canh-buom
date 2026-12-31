@@ -85,7 +85,7 @@ export function createAround(app) {
     return flat(p, q) < 1.1 && Math.cos(Math.atan2(q.x - p.x, q.z - p.z) - p.a) > 0.7;
   }
   function action() {
-    const { walker, story, join, lots, jobs, errands } = app,
+    const { walker, story, join, lots, property, jobs, errands } = app,
       p = walker.p;
     focus = -1;
     if (join.on) return { cau: 'Thôi, đi tiếp', run: join.stop };
@@ -108,6 +108,8 @@ export function createAround(app) {
     if (flat(p, door) < 0.8) return { cau: 'Vào nhà nghỉ', run: app.rest };
     const lot = lots.near(p);
     if (lot) return { cau: lots.act(lot), run: () => lots.visit(lot) };
+    const own = property.near(p);
+    if (own) return own;
     if (j) return { cau: j.cau, run: () => join.start(j) };
     const b = walker.bench();
     return b ? { cau: 'Ngồi xuống ghế', run: () => walker.sit(b) } : null;
@@ -157,7 +159,7 @@ export function createAround(app) {
     }
     others(high);
   }
-  /* Đất trống, chỗ cần người, đồ cần chở. Nhìn từ trên thì chỉ còn chỗ đang phải tới */
+  /* Đất trống, chỗ cần người, đồ cần chở, nhà đất. Nhìn từ trên thì chỉ còn chỗ đang phải tới */
   function others(high) {
     for (const s of signs()) {
       if (near?.cau === s.cau || (high && !s.edge)) continue;

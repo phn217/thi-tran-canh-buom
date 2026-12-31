@@ -2,6 +2,7 @@
 // Làm xong rồi thì tờ giấy này kể những chuyện xảy ra sau đó. Nội dung nằm ở data/buildings.js.
 import { h, icon } from './dom.js';
 import { portrait } from './face.js';
+import { choice } from './choice.js';
 import { BUILDINGS } from '../../data/buildings.js';
 import { REGION } from '../../data/regions.js';
 import { byName } from '../../data/residents.js';
@@ -44,7 +45,6 @@ export function createBuild(app) {
     const { lots, panel, town } = app,
       B = BUILDINGS[k],
       { dat, ten } = REGION[k],
-      cards = {},
       tell = h(
         'div',
         { class: 'ke-ra', 'aria-live': 'polite' },
@@ -67,10 +67,6 @@ export function createBuild(app) {
       const o = B[c],
         why = lots.why(k, c),
         left = app.game.money - o.gia * 1000;
-      for (const q in cards) {
-        cards[q].setAttribute('aria-checked', String(q === c));
-        cards[q].tabIndex = q === c ? 0 : -1;
-      }
       town.regions.preview(k, c);
       tell.replaceChildren(
         h('p', {}, o.ta),
@@ -120,29 +116,17 @@ export function createBuild(app) {
         ),
       );
     }
-    const pick = h('div', { class: 'ba-the', role: 'radiogroup', 'aria-label': 'Ba cách' });
-    dat.chon.forEach((c, n) => {
-      const o = B[c];
-      cards[c] = h(
-        'button',
-        { type: 'button', role: 'radio', 'aria-checked': 'false', tabIndex: n ? -1 : 0, onclick: () => look(c) },
-        h('img', { src: picture(k, c), alt: '' }),
-        h('b', {}, o.ngan || o.ten),
-        h('small', {}, o.gia ? tien(o.gia * 1000) : 'Không tốn gì'),
-      );
-      pick.append(cards[c]);
-    });
+    const pick = choice(
+      'Ba cách',
+      dat.chon.map(c => ({
+        id: c,
+        ten: B[c].ngan || B[c].ten,
+        note: B[c].gia ? tien(B[c].gia * 1000) : 'Không tốn gì',
+        anh: picture(k, c),
+      })),
+      look,
+    );
     town.regions.preview(k);
-    /* Mũi tên trái phải đổi cách */
-    pick.onkeydown = e => {
-      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: 2, ArrowUp: 2 }[e.code];
-      if (!step) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const c = dat.chon[(dat.chon.findIndex(q => cards[q] === document.activeElement) + step) % 3];
-      look(c);
-      cards[c].focus();
-    };
     open(k, dat.ten, `Đất trống ở ${ten}`, [pick, tell], foot);
   }
 
