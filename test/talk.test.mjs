@@ -132,3 +132,16 @@ test('kể lại một tin đồn thì người nghe biết tin đó', async () 
   game.act({ s: 'thử', fx: [['ke', rumorKey(r), i]], quiet: true });
   assert.ok(game.S.p[i].know[r.id] !== undefined);
 });
+
+test('chỉ ghé mua đồ hay chào một câu thì cũng đã biết mặt nhau', async () => {
+  const g = room(() => 0);
+  g.ui.sellers = () => ['may'];
+  await quiet(async () => {
+    g.game.jump(g.game.day0, 9);
+    g.crowd.snap(g.game.S);
+    const { i } = g.crowd.p.find((p, i) => i < 100 && !p.hide && !g.game.S.me.rel[i]);
+    await g.talk.start(i);
+    assert.ok(g.game.S.me.rel[i]?.k > 0);
+    assert.equal(g.game.S.me.rel[i].a, 0);
+  });
+});

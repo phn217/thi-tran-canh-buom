@@ -21,7 +21,8 @@ export const lift = (u, v) => {
   return y;
 };
 const LEAVES = ['#4f9a46', '#58a44c', '#468f40', '#62ad52'];
-export const BUSH = new THREE.IcosahedronGeometry(1, 1).scale(0.48, 0.2, 0.27);
+const bush = (d, k = 1) => new THREE.IcosahedronGeometry(1, d).scale(0.48 * k, 0.2 * k, 0.27 * k);
+export const BUSH = [bush(1), bush(0, 1.08)]; // nhìn gần, và nhìn từ xa
 
 export function buildChe(K) {
   K.slab();
@@ -89,7 +90,7 @@ function teaRows(K) {
       }
     }
   });
-  K.many(BUSH, out);
+  K.many(BUSH[0], out, BUSH[1]);
 }
 
 function steps(K) {

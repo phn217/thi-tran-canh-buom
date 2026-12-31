@@ -82,7 +82,7 @@ app.walker = createWalker(app.people);
 app.cam = createCamera(canvas);
 
 /* ---------- Giao diện ---------- */
-app.labels = createLabels(app);
+app.labels = createLabels(app, canvas);
 app.sound = createSound();
 app.hud = createHud(app);
 app.input = createInput(canvas, app.hud.stick);
@@ -213,7 +213,7 @@ app.input.on('key', k => {
   if (fading || app.mode === 'mo-dau' || app.mode === 'ket') return false;
   return app.nav.key(k);
 });
-app.input.on('tap', app.around.tap);
+app.input.on('tap', app.around.tap).on('hover', app.labels.hover);
 $('.ban-nho').onclick = () => app.map();
 $('#loa').insertAdjacentHTML('afterbegin', icon('loa', 26));
 

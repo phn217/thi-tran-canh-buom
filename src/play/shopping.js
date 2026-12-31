@@ -28,6 +28,7 @@ export function createShops(app) {
   M.mine = () =>
     Object.keys(state().tu || {})
       .filter(id => CLOTHES[id])
+      .reverse()
       .sort((a, b) => state().tu[b] - state().tu[a])
       .map(id => CLOTHES[id]);
   /* Vẻ ngoài của bạn. more: thử thêm món này, chưa mua cũng được. hair: thử kiểu tóc, màu tóc */

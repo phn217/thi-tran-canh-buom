@@ -52,8 +52,11 @@ export function createKit(parent, key, seed) {
   };
   K.along = along;
 
-  /* Thật nhiều bản sao của một hình: tre, lu, lá sen. Chia bốn góc để khỏi vẽ phần nằm sau lưng */
-  K.many = (geometry, list, shadow = true) => {
+  /*
+   * Thật nhiều bản sao của một hình: tre, lu, lá sen. Chia bốn góc để khỏi vẽ phần nằm sau lưng.
+   * far: hình đơn giản hơn, dùng lúc nhìn từ xa hay từ trên cao, xem src/world/regions.js
+   */
+  K.many = (geometry, list, far) => {
     const mat = new THREE.MeshLambertMaterial({ vertexColors: !!geometry.attributes.color }),
       parts = [[], [], [], []];
     for (const o of list) parts[(o.u > 0 ? 1 : 0) + (o.v > 0 ? 2 : 0)].push(o);
@@ -66,7 +69,8 @@ export function createKit(parent, key, seed) {
         m.setMatrixAt(i, M);
         if (o.c) m.setColorAt(i, c.set(o.c));
       });
-      m.castShadow = m.receiveShadow = shadow;
+      m.castShadow = m.receiveShadow = true;
+      if (far) m.userData.shapes = [far, geometry];
       parent.add(m);
     }
   };

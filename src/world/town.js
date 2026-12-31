@@ -23,13 +23,15 @@ export function createTown() {
   buildHouses(S, G, scene);
   buildStreet(S, G, L, scene);
   const places = buildPlaces(S, G, L, scene),
-    shops = buildLots(scene),
-    life = buildLife(scene);
+    shops = buildLots(scene);
   scene.add(S.meshes(MAT.solid), G.meshes(MAT.glow, false), L.meshes(MAT.lamp, false));
+  const still = [...scene.children], // nhà cửa, cây cối của Phố Cũ
+    life = buildLife(scene);
   buildEdges(scene);
   const sky = buildSky(scene),
     regions = createRegions(scene, places.garden);
   regions.build('pho');
+  regions.list.pho.also = still;
 
   /* Rạp cưới và đêm hội, chỉ hiện khi tới ngày */
   const extra = (fn, m = MAT.solid) => {

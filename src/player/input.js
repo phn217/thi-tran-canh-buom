@@ -56,11 +56,12 @@ export function createInput(el, stick) {
   };
   // walk: đang đi dưới phố. still: đang soi gương, kéo chỗ nào cũng là xoay người
   let joy = null,
-    pinch = 0;
+    pinch = 0,
+    pair = false; // hai ngón vừa đặt xuống cùng lúc, chưa biết là chụm hay là vừa đi vừa nhìn
   I.on = (name, fn) => {
     on[name] = fn;
     return I;
-  }; // 'key' nhận tên phím, 'tap' nhận chỗ vừa chạm
+  }; // 'key' nhận tên phím, 'tap' nhận chỗ vừa chạm và chạm bao lâu, 'hover' nhận chỗ chuột đang chỉ
 
   /* ---------- Bàn phím ---------- */
   const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range';
@@ -100,7 +101,18 @@ export function createInput(el, stick) {
     if (I.walk && !I.still && touch && !joy && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.3) joy = o;
     fingers.set(e.pointerId, o);
     pinch = 0;
+    pair = !!joy && fingers.size === 2 && [...fingers.values()].every(q => o.t - q.t < 250);
   });
+  /* Hai ngón chạy ngược chiều nhau, dọc theo đường nối giữa chúng, thì là đang chụm */
+  function pinching() {
+    const [a, b] = fingers.values(),
+      ux = b.sx - a.sx,
+      uy = b.sy - a.sy,
+      along = q => ((q.x - q.sx) * ux + (q.y - q.sy) * uy) / (Math.hypot(ux, uy) || 1),
+      p = along(a),
+      k = along(b);
+    return p * k < 0 && [p, k].every(v => Math.abs(v) > 5) && Math.abs(p) > a.far * 0.7 && Math.abs(k) > b.far * 0.7;
+  }
   el.addEventListener('pointermove', e => {
     const o = fingers.get(e.pointerId);
     if (!o || !I.enabled) return;
@@ -110,8 +122,14 @@ export function createInput(el, stick) {
     o.y = e.clientY;
     o.far = Math.max(o.far, Math.hypot(o.x - o.sx, o.y - o.sy));
     if (!I.walk && !I.still) return; // nhìn từ trên thì máy quay tự lo phần kéo
+    if (pair && pinching()) {
+      joy = null;
+      stick.hide();
+      pair = false;
+    }
+    if (o.far > 40) pair = false;
     if (o === joy) {
-      if (o.far < 8) return;
+      if (o.far < (pair ? 16 : 8)) return;
       const vx = o.x - o.sx,
         vy = o.y - o.sy,
         d = Math.hypot(vx, vy) || 1,
@@ -143,8 +161,13 @@ export function createInput(el, stick) {
       stick.hide();
     }
     pinch = 0;
-    if (e.type === 'pointerup' && I.enabled && o.far < 9 && performance.now() - o.t < 450) on.tap?.(o.x, o.y);
+    pair = false;
+    if (e.type === 'pointerup' && I.enabled && o.far < 9) on.tap?.(o.x, o.y, performance.now() - o.t);
   };
+  /* Chuột đi ngang một dấu chỉ đường thì dấu sáng viền lên */
+  el.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse' && !e.buttons) on.hover?.(e.clientX, e.clientY);
+  });
   el.addEventListener('pointerup', up);
   el.addEventListener('pointercancel', up);
   el.addEventListener(

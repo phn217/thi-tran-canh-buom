@@ -225,7 +225,7 @@ export class Crowd {
       ride = age >= 18 && age < 62 && far > 15 && !run,
       o = ride ? 0.45 : 1.42,
       streets = i < NATIVES && onStreets(p) && onStreets(to) && !isOut(s.pl),
-      way = streets ? route(from, to, s.side * o, (i >> 1) % 2 ? o : -o) : findPath(p, to);
+      way = streets ? route(from, to, s.side * o, (i >> 1) % 2 ? o : -o) : findPath(p, to) || (far < 1.2 && [to]);
     if (!way) {
       this.drop(i, to);
       return;

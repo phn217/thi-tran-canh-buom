@@ -5,7 +5,7 @@ import { $, h } from './dom.js';
 const v = new THREE.Vector3();
 const FIXED = ['.lich', '.hai-the', '.thiep', '.ban-nho', '#nut', '#tin']; // những khung luôn hiện, dấu và lời nói không nằm đè lên
 
-export function createLabels(app) {
+export function createLabels(app, canvas) {
   const root = $('#noi'),
     pool = new Map();
   let W = 1,
@@ -144,6 +144,22 @@ export function createLabels(app) {
     const foot = box.y + box.h / 2;
     put(e, box.x - slip, off ? box.y : foot);
     return { ...box, y: foot };
+  };
+  /* Dấu nằm dưới điểm (x, y). Dấu không tự nhận chuột và ngón tay, nhờ vậy kéo ngang qua dấu thì cảnh vẫn xoay */
+  L.hit = (x, y) =>
+    [...pool.values()].findLast(e => {
+      if (!e.onclick || e.style.display === 'none') return false;
+      const r = e.getBoundingClientRect();
+      return x > r.left - 4 && x < r.right + 4 && y > r.top - 4 && y < r.bottom + 4;
+    });
+  let lit = null;
+  L.hover = (x, y) => {
+    const e = L.hit(x, y);
+    if (e === lit) return;
+    lit?.classList.remove('sang');
+    e?.classList.add('sang');
+    lit = e;
+    canvas.style.cursor = e ? 'pointer' : '';
   };
   /* Bong bóng lời nói trên đầu một người */
   L.bubble = (id, { x, y, z, text, who }) => {

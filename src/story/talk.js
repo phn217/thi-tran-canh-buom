@@ -128,6 +128,8 @@ export class Talk {
   }
   async finish() {
     if (this.fx.length) {
+      /* Đứng nói chuyện rồi thì coi như biết mặt nhau, dù chưa ai quý ai hơn */
+      if (!this.S.me.rel[this.i] && !this.fx.some(([f, a, b]) => f === 'quy' && a === this.i && b === 'bạn')) this.like(0);
       const who = this.by,
         act = {
           s: 'chuyen',

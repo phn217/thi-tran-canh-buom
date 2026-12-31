@@ -136,7 +136,7 @@ const SIDE = [
   [-1, -1, 1.414],
 ];
 
-/* Trả về các điểm phải đi qua, kết thúc ở q. Không có đường tới q thì dừng ở chỗ gần q nhất mà đi được */
+/* Trả về các điểm phải đi qua, kết thúc ở q. Không có đường tới q thì dừng ở chỗ gần q nhất mà đi được. Khỏi phải đi đâu thì trả về null */
 export function findPath(p, q) {
   refresh();
   const a = foot(p),
@@ -200,7 +200,7 @@ export function findPath(p, q) {
     out.pop();
     out.push({ x: q.x, z: q.z });
   }
-  return out;
+  return out.length ? out : null;
 }
 export const lengthOf = (p, L) =>
   L.reduce((s, q, i) => s + Math.hypot(q.x - (i ? L[i - 1] : p).x, q.z - (i ? L[i - 1] : p).z), 0);

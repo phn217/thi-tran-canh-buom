@@ -1,14 +1,25 @@
 # Thị trấn Cánh Bướm
 
-![Thị trấn nhìn từ trên cao: chợ, ao sen, dãy phố và bến xe](anh/bia.jpg)
+![Cả thung lũng nhìn từ trên cao: Phố Cũ ở giữa, quanh đó là ruộng sen, lò gốm, rừng tre, đồi chè và dãy phố ven sông](anh/bia.jpg)
 
 Chơi ngay: **https://phn217.github.io/thi-tran-canh-buom/**
 
-Một trăm người đang sống ở đây. Bốn ngày nữa có một đám cưới còn thiếu tiền. Bạn vừa xuống xe.
+Một trăm người đang sống ở Phố Cũ. Bốn ngày nữa có một đám cưới còn thiếu tiền. Bạn vừa xuống xe.
 
 Bạn đi dạo dưới phố, bắt chuyện với bất kỳ ai, đứng vào làm cùng mọi người, và chọn cách xử lý khi gặp chuyện. Mỗi lựa chọn làm cuộc đời ai đó rẽ sang hướng khác. Lúc bạn lên xe về, trò chơi đặt hai thị trấn cạnh nhau: một bên có bạn, một bên không có bạn.
 
 Trò chơi chạy hoàn toàn trong trình duyệt. Không cần tài khoản, không tốn tiền, không gọi dịch vụ nào bên ngoài.
+
+![Bốn màn hình: đi dạo ở Bến Sông, bản đồ chín vùng, tủ đồ, và căn nhà đã mua ở Làng Gốm](anh/man-hinh.jpg)
+
+## Trong thị trấn có gì
+
+- **Chín vùng.** Đi tới đâu bản đồ mở tới đó: Phố Cũ, Bến Sông, Ga Cũ, Đồi Chè, Đồng Sen, Rừng Tre, Xóm Mới, Làng Gốm, Xóm Chài. Vùng nào cũng có bản đồ riêng, và có một tấm lớn cho cả thung lũng.
+- **160 người**, ai cũng có tên, tính cách, giờ giấc. Hơn 90 chuyện để gặp, chuyện nào cũng phải chọn.
+- **Đất trống.** Mỗi vùng có một lô, bạn quyết định xây gì trong ba cách. Cách nào cũng có người mừng và có người giận. Xây xong thì có người dọn tới ở.
+- **Việc làm.** 12 việc lãnh tiền theo buổi, như chèo đò, hái chè, tráng men, đếm vịt. Mỗi ngày còn có vài món đồ cần chở giùm từ vùng này qua vùng kia.
+- **Đồ mặc.** 61 món để mua và phối, thêm kiểu tóc và màu tóc. Mặc món mới ra đường thì có người khen.
+- **Nhà đất.** Bốn căn nhà và ba miếng đất đang bán. Mua rồi thì sơn tường, đổi mái, bày đồ trước sân, trồng rau, mở quán nước, cho thuê phòng, hoặc bán lại.
 
 ## Cách chơi
 
@@ -21,16 +32,21 @@ Trò chơi chạy hoàn toàn trong trình duyệt. Không cần tài khoản, k
 | `F` | Nhìn bằng mắt mình |
 | `1` đến `4` | Chọn nhanh câu trả lời |
 | `N`, `M` | Sổ tay, bản đồ |
+| `B`, `T` | Ví tiền, tủ đồ |
+| Lăn chuột, hoặc `+` `-` | Lại gần, ra xa |
 | `Esc` | Đóng, hoặc mở cài đặt |
 
 | Trên điện thoại | Việc |
 |---|---|
 | Kéo ở nửa trái màn hình | Đi, kéo xa để chạy |
-| Kéo ở nửa phải màn hình | Nhìn quanh, chụm hai ngón để lại gần |
+| Kéo ở nửa phải màn hình | Nhìn quanh |
+| Chụm hoặc mở hai ngón | Ra xa, lại gần |
 | Chạm một người | Tới bắt chuyện |
 | Chạm mặt đường, hoặc chạm dấu chỉ đường | Tự đi tới đó |
 
 Ván chơi tự lưu trong trình duyệt của máy đang dùng. Xóa dữ liệu trình duyệt thì mất ván đang chơi.
+
+Máy chạy chậm thì vào Cài đặt, chọn mức "Nhẹ máy". Xoay hay đi nhanh quá cũng chỉnh ở đó.
 
 Cần trình duyệt còn mới: Chrome hoặc Edge từ bản 105, Firefox từ bản 121, Safari từ bản 16.4.
 
@@ -52,7 +68,7 @@ Bấm đúp vào `index.html` thì không chạy được, vì trình duyệt kh
 
 ### Câu chuyện và lời thoại
 
-Gần như toàn chữ, nằm hết trong thư mục `data/`. Đổi câu nào thì sửa đúng câu đó, không cần đụng tới chỗ khác.
+Gần như toàn chữ, nằm hết trong thư mục `data/`. Đổi câu nào thì sửa đúng câu đó, không cần đụng tới chỗ khác. Mấy dòng đầu mỗi tệp có ghi cách viết.
 
 | Muốn sửa | Mở |
 |---|---|
@@ -60,13 +76,21 @@ Gần như toàn chữ, nằm hết trong thư mục `data/`. Đổi câu nào t
 | Câu trả lời khi bạn bắt chuyện ngoài đường | `data/chat.js` |
 | Lời người ta nói với nhau, hiện trong bong bóng | `data/talk.js` |
 | Bản tin, tin đồn, rao vặt, thơ, lý do | `data/words.js` |
-| Một trăm người dân: tên, tuổi, việc, tính cách | `data/residents.js` |
+| Một trăm người Phố Cũ: tên, tuổi, việc, tính cách | `data/residents.js` |
+| Sáu mươi người ở tám vùng chung quanh, và giờ giấc của họ | `data/newcomers.js` |
 | Áo, tóc, nón của từng người, và của bạn | `data/looks.js` |
 | Thói quen của từng người lúc rảnh | `data/habits.js` |
 | Loại quán, giá bán, giờ mở cửa | `data/shops.js` |
 | Việc bạn đứng vào làm cùng: câu cá, dưỡng sinh, quét lá | `data/join.js` |
+| Chín vùng: tên, lời tả, chỗ xe thả xuống, lô đất trống nằm ở đâu | `data/regions.js` |
+| Xây gì trên đất trống, ai chịu, ai không chịu | `data/buildings.js` |
+| Ai ghé những chỗ mới xây, vào giờ nào | `data/visitors.js` |
+| Việc làm kiếm tiền và tiền công | `data/jobs.js` |
+| Đồ cần chở giùm | `data/errands.js` |
+| Đồ mặc: tên, giá, bán ở đâu, lời khen | `data/clothes.js` |
+| Nhà đất đang bán, màu sơn, đồ trang trí, tiền lời | `data/property.js` |
 | Đồ trong túi | `data/items.js` |
-| Bài hát và các món khách gọi trong trò nhỏ | `data/games.js` |
+| Bài hát, món khách gọi, thứ cần nhặt trong trò nhỏ | `data/games.js` |
 | Thư bà Sáu và tên gọi ở màn kết | `data/ending.js` |
 
 | Mạch chuyện | Tệp trong `data/situations/` |
@@ -84,6 +108,9 @@ Gần như toàn chữ, nằm hết trong thư mục `data/`. Đổi câu nào t
 | Ngoài chợ | `cho.js` |
 | Buổi tối | `dem.js` |
 | Chuyến xe về | `ve.js` |
+| Bến Sông, Ga Cũ, Đồi Chè, Đồng Sen | `ben-song.js`, `ga-cu.js`, `doi-che.js`, `dam-sen.js` |
+| Rừng Tre, Xóm Mới, Làng Gốm, Xóm Chài | `rung-tre.js`, `xom-moi.js`, `lang-gom.js`, `xom-chai.js` |
+| Sau khi bạn mua nhà, mở quán, cho thuê phòng | `nha-dat.js` |
 | Chuyện xảy ra thật ngay cạnh bạn | `song.js` |
 
 ### Màn hình
@@ -94,10 +121,15 @@ Mỗi màn hình có một tệp chữ và nút trong `src/ui/`, và một tệp
 |---|---|
 | Mở đầu, phiếu khai báo | `title`, `form` |
 | Lịch, tiền, thiệp cưới, mẩu tin | `hud` |
-| Năm nút góc phải | `nav` |
+| Sáu nút góc phải | `nav` |
 | Dấu chỉ đường, tên người, bong bóng | `labels` |
-| Khung nói chuyện, trò nhỏ | `dialog`, `games` |
-| Sổ tay, bản đồ, hồ sơ người, cài đặt | `notebook`, `map`, `person`, `settings` |
+| Khung nói chuyện, trò nhỏ | `dialog`, `games` (mỗi trò một tệp trong `src/ui/games/`) |
+| Sổ tay, hồ sơ người, cài đặt | `notebook`, `person`, `settings` |
+| Bản đồ lớn, bản đồ vùng, bản đồ nhỏ ở góc | `map` (các mảnh nằm trong `src/ui/map/`) |
+| Ví tiền, việc làm, đồ cần chở | `purse` |
+| Tủ đồ, cửa hàng | `wardrobe`, `shop`, chung một tệp `css/wardrobe.css` |
+| Chọn xây gì trên đất trống | `build` |
+| Nhà đất của bạn | `property` |
 | Vì sao chuyện này xảy ra | `why` |
 | Bảng tin, cuối ngày, màn kết | `board`, `day`, `ending` |
 
@@ -113,10 +145,14 @@ Màu và kiểu chữ dùng chung cho cả trang nằm ở đầu `css/base.css`
 | Máy quay | `src/player/camera.js` |
 | Giờ ở thị trấn trôi nhanh hay chậm | `PACE` trong `src/play/clock.js` |
 | Tiền mang theo, tiền cưới cần có | `START_MONEY`, `WEDDING` trong `src/sim/acts.js` |
-| Vị trí nhà, đường, ao, chợ | `src/world/map.js` |
-| Dáng của từng nơi | `src/world/places/`, mỗi nơi một tệp |
+| Vị trí nhà, đường, ao, chợ ở Phố Cũ | `src/world/map.js` |
+| Dáng của từng nơi ở Phố Cũ | `src/world/places/`, mỗi nơi một tệp |
+| Cảnh của tám vùng chung quanh | `src/world/regions/`, mỗi vùng một tệp |
+| Dáng của những thứ xây trên đất trống | `src/world/regions/lots/`, mỗi vùng một tệp |
+| Dáng nhà đất của bạn, đồ trang trí, vườn rau, quán nước | `src/world/property/` |
 | Nhà phố, đường sá, trời mây | `houses.js`, `street.js`, `sky.js` trong `src/world/` |
-| Hình người và dáng điệu | `bodies.js`, `people.js`, `poses.js` trong `src/world/` |
+| Hình người, dáng điệu, quần áo | `bodies.js`, `poses.js`, `clothing.js` trong `src/world/` |
+| Tìm đường đi bộ | `src/world/path.js` |
 | Xe cộ, chó, gà vịt, khói bếp | `src/world/life/` |
 | Chỗ nào chặn đường, chỗ nào che máy quay | `src/world/solid.js` |
 
@@ -131,6 +167,8 @@ Thêm vật mới vào thị trấn thì khai báo luôn trong cùng tệp đó,
 | Yêu đương, đám cưới | `love.js` |
 | Tiền bạc, việc làm, quán xá | `money.js`, `work.js` |
 | Lựa chọn của bạn đổi được những gì | `acts.js` |
+| Bao lâu xây xong, ai dọn tới Xóm Mới | `growth.js` |
+| Tiền lời, tiền thuê, giá bán lại nhà đất | `property.js` |
 
 Đổi luật hoặc đổi người dân thì cùng một thị trấn sẽ ra câu chuyện khác trước. Đó là bình thường.
 
@@ -174,7 +212,7 @@ Mở một tệp trong `data/situations/`, thêm một mục vào danh sách:
 - `id` là mã riêng, không được trùng.
 - `uu` từ 8 trở lên thì được xếp chỗ trước, bỏ trống thì có hôm gặp có hôm không. Mỗi lúc chỉ có vài tình huống, và một người không thể ở hai chỗ.
 - Ý nghĩa các mục còn lại ghi ở đầu `data/situations/index.js`.
-- Tên các chỗ diễn (`ao`, `cho`, `ben`...) nằm ở đầu `src/story/stage.js`.
+- Tên các chỗ diễn (`ao`, `cho`, `ben`...) nằm ở đầu `src/story/stage.js`. Chuyện ở ngoài Phố Cũ thì ghi thêm `vung`, và `noi: ['song', 5, 1, 0]` là một điểm trong vùng đó. `noi: 'ban:nha'` là trước nhà của bạn.
 - Tâm trạng trong ngoặc (`lo`, `cười`, `buồn`...) nằm ở đầu `src/story/script.js`.
 - Các lệnh trong `lam` nằm ở `src/sim/acts.js`.
 
@@ -188,7 +226,7 @@ Viết xong chạy `npm test`. Gõ sai tên người, chỗ hay lệnh thì máy
 npm test
 ```
 
-Máy kiểm tra câu chữ, tình huống, rồi tự chơi thử vài thị trấn từ đầu tới cuối. Mất chưa tới nửa phút.
+Máy kiểm tra câu chữ, tình huống, người ở, việc làm, đồ mặc, nhà đất, đường đi, rồi tự chơi thử vài thị trấn từ đầu tới cuối. Mất chưa tới nửa phút.
 
 ```
 node tools/thu-thi-tran.mjs 58 77

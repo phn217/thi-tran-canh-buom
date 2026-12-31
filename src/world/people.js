@@ -23,12 +23,17 @@ const mA = new THREE.Matrix4();
 const mB = new THREE.Matrix4();
 const mF = new THREE.Matrix4();
 const mP = new THREE.Matrix4();
-const mZ = new THREE.Matrix4().makeScale(0, 0, 0);
 const mI = new THREE.Matrix4();
 const eu = new THREE.Euler();
 const sc = new THREE.Vector3();
 const col = new THREE.Color();
 const T = new Float32Array(NK);
+/* Gửi sang card hình đúng phần vừa đổi, khỏi gửi cả những chỗ đang bỏ không */
+function send(a, size, n) {
+  a.clearUpdateRanges();
+  a.addUpdateRange(0, n * size);
+  a.needsUpdate = true;
+}
 /* Những món ôm trước ngực bằng hai tay. Để dưới đất thì đáy món đồ nằm thấp hơn gốc bấy nhiêu */
 const CHEST = ['khay', 'sach', 'meo', 'thung', 'lu', 'gach', 'sen'];
 const BIG = 1.35; // đồ để dưới đất vẽ lớn hơn một chút cho dễ thấy
@@ -37,9 +42,10 @@ const FOOT = { thung: 0.01, lu: 0.03, gach: -0.005, sen: -0.01, gio: 0.135 };
 /* Món nào gắn vào đầu, món nào gắn vào hông, còn lại thì gắn vào thân. Vải mỏng thì nhìn được cả hai mặt */
 const ON_HEAD = ['kinh', 'ram', 'tim', 'rau'];
 const ON_HIP = ['vay', 'bi', 'dai'];
+const PAIR = ['bap', 'cang', 'dui', 'ong']; // tay chân thì mỗi người hai bản
 const THIN = ['vay', 'khoac', 'mua', 'baba', 'canh', 'vien'];
 /* Tóc cao mà đội nón kín đầu thì ép xuống cho khỏi đâm qua nón */
-const TALL = ['toc.dinh', 'toc.xoan', 'toc.bui'];
+const TALL = ['dinh', 'xoan', 'bui'];
 const COVER = { la: 0.86, rom: 0.86, luoi: 0.74, bh: 0.74, taibeo: 0.74, len: 0.74 };
 /* Màu của những món không tự ghi màu trong vẻ ngoài của người mặc */
 const hue = L => L.maunon || '#2b6f8f';
@@ -87,31 +93,37 @@ export class People {
       m.castShadow = sh;
       m.receiveShadow = sh;
       m.frustumCulled = false;
-      for (let i = 0; i < k; i++) m.setMatrixAt(i, mZ);
       this.g.add(m);
       return m;
     };
+    /*
+     * Mỗi bộ phận là một hình nhân ra nhiều bản. Ai đang hiện ra thì xếp dồn lên đầu hàng, người đang ở trong nhà
+     * không tốn công vẽ. at[chỗ] là người đang đứng ở chỗ đó, đổi người thì mới phải tô màu lại.
+     */
     this.b = {};
     for (const k in FORM)
       this.b[k] = inst(
         FORM[k],
-        ['bap', 'cang', 'dui', 'ong'].includes(k) ? n * 2 : n,
+        PAIR.includes(k) ? n * 2 : n,
         k === 'mieng' || k === 'may' ? two : MAT.solid,
         !['mat', 'mieng', 'may'].includes(k),
       );
+    this.at = Array(n).fill(-1);
     /* Tóc, nón, quần áo riêng: chỉ người nào có mới tốn một chỗ, người chơi luôn có chỗ để thay đồ */
     this.o = {};
+    this.own = Array.from({ length: n }, () => []);
     const opt = (set, key, of) => {
       for (const k in set) {
-        const who = this.looks.map((l, i) => i).filter(i => i === N || of(this.looks[i], k));
-        this.o[key + k] = { m: inst(set[k], who.length, THIN.includes(k) ? two : MAT.solid), who, key, k, on: false };
+        const who = this.looks.map((l, i) => i).filter(i => i === N || of(this.looks[i], k)),
+          o = { m: inst(set[k], who.length, THIN.includes(k) ? two : MAT.solid), key, k, n: 0, at: Array(who.length).fill(-1) };
+        this.o[key + k] = o;
+        for (const i of who) this.own[i].push(o);
       }
     };
     opt(HAIR, 'toc.', (l, k) => l.toc === k);
     opt(HAT, 'non.', (l, k) => l.non === k);
     opt(WEAR, '', (l, k) => !!l[k]);
-    this.at = Array.from({ length: n }, () => []);
-    for (const id in this.o) this.o[id].who.forEach((i, slot) => this.at[i].push([id, slot]));
+    for (const { m } of [...Object.values(this.b).map(m => ({ m })), ...Object.values(this.o)]) m.setColorAt(0, col.set(W));
     this.prop = {};
     for (const k in PROP) {
       this.prop[k] = inst(PROP[k], k === 'du' || k === 'xe' ? n : 24);
@@ -133,21 +145,28 @@ export class People {
       say: 0,
       look: null,
       P: new Float32Array(NK),
-      gone: false,
       snap: true,
     }));
-    for (let i = 0; i < n; i++) this.dress(i);
   }
+  /* Đổi vẻ ngoài của một người, lần vẽ tới sẽ tô lại */
   dress(i, look) {
     if (look) Object.assign(this.looks[i], look);
+    for (const { at } of [this, ...this.own[i]]) {
+      const slot = at.indexOf(i);
+      if (slot >= 0) at[slot] = -1;
+    }
+  }
+  /* Tô màu da, áo, quần của người i vào chỗ slot */
+  tint(i, slot) {
+    this.at[slot] = i;
     const L = this.looks[i],
       set = (k, v, two) => {
         col.set(v);
         const m = this.b[k];
         if (two) {
-          m.setColorAt(i * 2, col);
-          m.setColorAt(i * 2 + 1, col);
-        } else m.setColorAt(i, col);
+          m.setColorAt(slot * 2, col);
+          m.setColorAt(slot * 2 + 1, col);
+        } else m.setColorAt(slot, col);
         m.instanceColor.needsUpdate = true;
       };
     const sleeve = L.khoac || L.ao,
@@ -162,21 +181,16 @@ export class People {
     set('mat', W);
     set('mieng', W);
     set('may', L.mautoc === '#dcdcd8' ? '#b8b8b4' : L.mautoc);
-    for (const [id, slot] of this.at[i]) {
-      const o = this.o[id];
-      o.m.setColorAt(slot, col.set(paint(o, L, i)));
+  }
+  /* Người i mặc món o, đặt ở chỗ m */
+  wear(o, i, m) {
+    const slot = o.n++;
+    if (o.at[slot] !== i) {
+      o.at[slot] = i;
+      o.m.setColorAt(slot, col.set(paint(o, this.looks[i], i)));
       o.m.instanceColor.needsUpdate = true;
     }
-  }
-  zero(i) {
-    for (const k in this.b) {
-      const m = this.b[k];
-      if (m.count > N + 1) {
-        m.setMatrixAt(i * 2, mZ);
-        m.setMatrixAt(i * 2 + 1, mZ);
-      } else m.setMatrixAt(i, mZ);
-    }
-    for (const [id, slot] of this.at[i]) this.o[id].m.setMatrixAt(slot, mZ);
+    o.m.setMatrixAt(slot, m);
   }
   hold(k, m, tint) {
     const o = this.prop[k];
@@ -188,34 +202,34 @@ export class People {
     this.time += dt;
     for (const k in this.prop) this.prop[k].count = 0;
     for (const o of this.ground) this.hold(o.k, J(mP, mI, o.x, o.y + (FOOT[o.k] || 0) * BIG, o.z, 0, o.a, 0, BIG), 0);
-    for (const q in this.o) this.o[q].on = false;
+    for (const q in this.o) this.o[q].n = 0;
     const k = 1 - Math.exp(-dt * 11);
+    let n = 0;
     for (const p of this.p) {
-      if (p.hide || p.veil) {
-        if (!p.gone) {
-          p.gone = p.snap = true;
-          this.zero(p.i);
-        }
+      if (p.hide || p.veil || p.out) {
+        p.snap = true;
+        if (p.say > 0) p.say -= dt;
         continue;
       }
-      p.gone = false;
-      this.pose(p, dt, p.snap ? 1 : k);
+      if (this.at[n] !== p.i) this.tint(p.i, n);
+      this.pose(p, dt, p.snap ? 1 : k, n++);
       p.snap = false;
     }
-    for (const q in this.b) this.b[q].instanceMatrix.needsUpdate = true;
-    for (const q in this.o) {
-      const { m, on } = this.o[q];
-      m.instanceMatrix.needsUpdate = true;
-      m.visible = on; // không ai mặc thì khỏi vẽ
-    }
+    const show = (m, count) => {
+      m.count = count;
+      m.visible = count > 0; // không ai mặc, không ai cầm thì khỏi vẽ
+      send(m.instanceMatrix, 16, count);
+    };
+    for (const q in this.b) show(this.b[q], PAIR.includes(q) ? n * 2 : n);
+    for (const q in this.o) show(this.o[q].m, this.o[q].n);
     for (const q in this.prop) {
       const m = this.prop[q];
-      m.instanceMatrix.needsUpdate = true;
+      show(m, m.count);
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
-      m.visible = m.count > 0;
     }
   }
-  pose(p, dt, k) {
+  /* slot: người này đang xếp thứ mấy trong hàng */
+  pose(p, dt, k, slot) {
     const { i, P } = p,
       L = this.looks[i],
       t = this.time + p.ph * 3,
@@ -310,7 +324,7 @@ export class People {
     if (p.ride) this.hold('xe', J(mP, m0, 0, 0, 0, 0, 0, 0, 1.08 / z), i);
     J(mH, m0, 0, HY + P[K.y] + (p.ride ? 0.02 : 0), p.ride ? -0.1 : 0, 0, 0, P[K.roll]);
     const b = this.b,
-      put = (o, m) => b[o].setMatrixAt(i, m),
+      put = (o, m) => b[o].setMatrixAt(slot, m),
       fat = L.map;
     put('hong', J(mP, mH, 0, 0, 0, 0, 0, 0, fat, 1, fat));
     J(mR, mH, 0, 0, 0, P[K.lean], P[K.tw], 0);
@@ -340,35 +354,32 @@ export class People {
       ),
     );
     put('may', J(mP, mD, 0, 0.043 + P[K.brow] * -0.005, 0, 0, 0, 0, 1, P[K.brow] * 1.5 + (P[K.brow] >= 0 ? 0.42 : -0.42), 1));
-    for (const [id, slot] of this.at[i]) {
-      const o = this.o[id],
-        on = o.key === 'toc.' ? L.toc === o.k : o.key === 'non.' ? L.non === o.k && !(wet && o.k !== 'la') : L[o.k];
-      let m = mZ;
-      if (on) {
-        o.on = true;
-        if (TALL.includes(id) && COVER[L.non] && !(wet && L.non !== 'la')) m = J(mP, mD, 0, 0, 0, 0, 0, 0, 1, COVER[L.non], 1);
-        else if (o.key || ON_HEAD.includes(o.k)) m = mD;
-        else if (o.k === 'dai')
-          m = J(mP, mH, 0, 0, 0, sit ? -0.5 : s(p.step || 0) * (walk ? 0.12 : 0), 0, 0, fat, sit ? 0.5 : 1, fat);
-        else if (ON_HIP.includes(o.k)) m = J(mP, mH, 0, 0, 0, sit ? -0.95 : 0, 0, 0, fat, sit ? 0.8 : 1, fat);
-        else if (o.k === 'canh' || o.k === 'vien')
-          m = J(mP, mR, 0, 0.13, -0.07 * fat, 0.06, 0, 0, 0.8 + s(t * (walk ? 9 : 2.4)) * 0.2, 1, 1);
-        else m = J(mP, mR, 0, 0, 0, 0, 0, 0, fat, 1, fat);
-      }
-      o.m.setMatrixAt(slot, m);
+    for (const o of this.own[i]) {
+      if (o.key === 'toc.' ? L.toc !== o.k : o.key === 'non.' ? L.non !== o.k || (wet && o.k !== 'la') : !L[o.k]) continue;
+      let m = mD;
+      if (o.key || ON_HEAD.includes(o.k)) {
+        if (o.key === 'toc.' && TALL.includes(o.k) && COVER[L.non] && !(wet && L.non !== 'la'))
+          m = J(mP, mD, 0, 0, 0, 0, 0, 0, 1, COVER[L.non], 1);
+      } else if (o.k === 'dai')
+        m = J(mP, mH, 0, 0, 0, sit ? -0.5 : s(p.step || 0) * (walk ? 0.12 : 0), 0, 0, fat, sit ? 0.5 : 1, fat);
+      else if (ON_HIP.includes(o.k)) m = J(mP, mH, 0, 0, 0, sit ? -0.95 : 0, 0, 0, fat, sit ? 0.8 : 1, fat);
+      else if (o.k === 'canh' || o.k === 'vien')
+        m = J(mP, mR, 0, 0.13, -0.07 * fat, 0.06, 0, 0, 0.8 + s(t * (walk ? 9 : 2.4)) * 0.2, 1, 1);
+      else m = J(mP, mR, 0, 0, 0, 0, 0, 0, fat, 1, fat);
+      this.wear(o, i, m);
     }
     for (const [sd, a, ho, kn, sh, sz, el] of [
       [0, 1, K.hl, K.kl, K.lx, K.lz, K.le],
       [1, -1, K.hr2, K.kr, K.rx, K.rz, K.re],
     ]) {
       J(mA, mH, a * 0.044 * fat, -0.01, 0, P[ho], 0, a * (p.ride ? 0.22 : 0.03));
-      b.dui.setMatrixAt(i * 2 + sd, mA);
+      b.dui.setMatrixAt(slot * 2 + sd, mA);
       J(mB, mA, 0, -0.168, 0, P[kn], 0, 0, L.coc ? 0.88 : 1, 1, L.coc ? 0.94 : 1); // mặc quần lửng thì cẳng chân gọn lại cho lọt trong ống quần
-      b.ong.setMatrixAt(i * 2 + sd, mB);
+      b.ong.setMatrixAt(slot * 2 + sd, mB);
       J(mA, mR, a * 0.098 * fat, 0.2, 0, P[sh], 0, P[sz]);
-      b.bap.setMatrixAt(i * 2 + sd, mA);
+      b.bap.setMatrixAt(slot * 2 + sd, mA);
       J(mB, mA, 0, -0.118, 0, P[el]);
-      b.cang.setMatrixAt(i * 2 + sd, mB);
+      b.cang.setMatrixAt(slot * 2 + sd, mB);
       if (sd) mF.copy(mB);
     }
     /* Đồ cầm trên tay */

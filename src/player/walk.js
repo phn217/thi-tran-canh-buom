@@ -45,7 +45,7 @@ export function createWalker(people) {
     }
     const near = inOldTown(p.x, p.z) && inOldTown(t.x, t.z); // trong Phố Cũ thì đi theo vỉa hè như cũ
     W.path = {
-      pts: (!near && findPath(p, t)) || route(p, t, p.x > 0 ? 1.42 : -1.42, p.z > 0 ? 1.42 : -1.42),
+      pts: near ? route(p, t, p.x > 0 ? 1.42 : -1.42, p.z > 0 ? 1.42 : -1.42) : findPath(p, t) || [t], // không có đường thì cứ bước thẳng tới, vướng thì dừng
       k: 0,
       stop,
       stuck: 0,

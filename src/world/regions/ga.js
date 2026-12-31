@@ -1,4 +1,5 @@
 // Ga Cũ: đường ray chạy dọc, nhà ga tường vàng, đoàn tàu nằm ga, quảng trường, khu tập thể, ruộng mía.
+import * as THREE from 'three';
 import { make } from '../build.js';
 import { ARCH, E } from './kit/shapes.js';
 
@@ -241,16 +242,22 @@ function flats(K) {
 /* Bên kia đường ray */
 function sugarCane(K) {
   const { T, rnd } = K,
-    stalks = make(s => {
-      for (let k = 0; k < 5; k++) {
-        const a = k * 1.26,
-          c = Math.cos(a),
-          d = Math.sin(a);
-        s.box(0.03, 0.95, 0.03, '#b7a85a', c * 0.07, 0, d * 0.07, d * 0.14, 0, -c * 0.14);
-        for (let q = 0; q < 3; q++)
-          s.box(0.045, 0.6, 0.01, q % 2 ? '#8fbf4d' : '#7aa93f', c * 0.13, 0.66, d * 0.13, 0.5 - q * 0.45, a * q, 0.4 - q * 0.35);
-      }
-    }).geometry(),
+    stem = new THREE.CylinderGeometry(0.016, 0.022, 0.95, 4, 1, true),
+    leaf = new THREE.ConeGeometry(0.036, 0.72, 3, 1, true),
+    /* Một bụi mía n cây, mỗi cây m lá */
+    cane = (n, m, wide = 1) =>
+      make(s => {
+        for (let k = 0; k < n; k++) {
+          const a = (k * 6.3) / n,
+            c = Math.cos(a),
+            d = Math.sin(a);
+          s.add(stem, '#b7a85a', c * 0.07, 0.475, d * 0.07, d * 0.14, 0, -c * 0.14, wide, 1, wide);
+          for (let q = 0; q < m; q++) {
+            const green = q % 2 ? '#8fbf4d' : '#7aa93f';
+            s.add(leaf, green, c * 0.13, 0.98, d * 0.13, 0.5 - q * 0.45, a * q, 0.4 - q * 0.35, wide, 1, 0.4 * wide);
+          }
+        }
+      }).geometry(),
     out = [];
   for (let u = -20.6; u < -12; u += 0.62)
     for (let v = 2.6; v < 20.6; v += 0.52)
@@ -264,7 +271,7 @@ function sugarCane(K) {
     ],
     '#a08455',
   );
-  K.many(stalks, out);
+  K.many(cane(5, 3), out, cane(3, 3, 1.5));
   K.block(-20.8, -12, 2.5, 20.7, 0.9);
   for (let k = 0; k < 8; k++) T.round(-19.8 + rnd() * 6.5, -19.8 + rnd() * 2.4, 1 + rnd() * 0.5);
 }

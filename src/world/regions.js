@@ -43,6 +43,7 @@ const PLAN = {
   bien: [buildBien, 801, bienLots],
 };
 const DEEP = 16; // vùng chưa mở thì chìm xuống dưới sa bàn bấy nhiêu
+const NEAR = 20; // dưới phố, vùng nào xa hơn số này thì vẽ đơn giản hơn và khỏi đổ bóng
 
 export function createRegions(scene, garden) {
   const list = {}, // mã vùng: { g: nhóm đồ vật, lots: { cách dùng: nhóm }, homes: [] }
@@ -186,6 +187,19 @@ export function createRegions(scene, garden) {
     const c = centre(key);
     return Math.hypot(Math.max(0, Math.abs(x - c.x) - HALF), Math.max(0, Math.abs(z - c.z) - HALF));
   };
+  /* fine: tre, chè, mía vẽ kỹ hay đơn giản. cast: có đổ bóng không. Công trình đang xem trước thì để yên, xem src/world/regions/ghost.js */
+  function detail(o, fine, cast) {
+    if (o.fine === fine && o.cast === cast) return;
+    Object.assign(o, { fine, cast });
+    for (const g of [o.g, ...(o.also || [])])
+      g.traverse(m => {
+        if (!m.isMesh || (m.userData.real && m.material !== m.userData.real)) return;
+        const { shapes } = m.userData;
+        if (shapes) m.geometry = shapes[+fine];
+        m.userData.shade ??= m.castShadow;
+        m.castShadow = cast && m.userData.shade;
+      });
+  }
   /*
    * street: 1 là đứng dưới phố, 0 là nhìn từ trên. known: những vùng đã mở. x, z: chỗ đang đứng. reach: thấy xa tới đâu.
    * Dưới phố thì vùng nào ở gần cũng thấy. Bay lên cao thì vùng chưa mở chìm dần xuống dưới sa bàn.
@@ -198,6 +212,9 @@ export function createRegions(scene, garden) {
       g.visible = open ? street < 0.5 || dist(k, x, z) < reach : street > 0.02 && dist(k, x, z) < reach;
       g.position.y = open ? 0 : (smooth(Math.min(1, street)) - 1) * DEEP;
       if (g.visible) now += k;
+      const high = street < 0.5,
+        near = dist(k, x, z) < NEAR;
+      detail(list[k], !high && near, high || near);
     }
     if (now === seen) return false;
     seen = now;

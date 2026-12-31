@@ -63,7 +63,7 @@ function che(K) {
       });
     }
   }
-  K.many(BUSH, out);
+  K.many(BUSH[0], out, BUSH[1]);
   K.at(U + 1.7, V - 0.2, 0.2, lift(U + 1.7, V - 0.2) + 0.1, false);
   for (const a of [-0.5, 0.5]) for (const b of [-0.4, 0.4]) S.cyl(0.035, 0.04, 1.3, '#8a6a48', a, 0.5, b, 6);
   S.box(1.2, 0.05, 1, '#a5815c', 0, 0.42, 0);

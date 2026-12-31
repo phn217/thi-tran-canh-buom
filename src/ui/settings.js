@@ -9,6 +9,7 @@ const KEYS = [
   [['V'], 'Lên cao nhìn cả thị trấn, bấm lại để xuống phố'],
   [['F'], 'Nhìn bằng mắt mình'],
   [['Q', 'R'], 'Xoay góc nhìn'],
+  [['+', '-'], 'Lại gần, ra xa. Lăn chuột cũng được'],
   [['N'], 'Sổ tay'],
   [['M'], 'Bản đồ'],
   [['T'], 'Tủ đồ'],
@@ -18,7 +19,8 @@ const KEYS = [
 ];
 const TOUCH = [
   ['Nửa trái', 'Kéo để đi, kéo xa để chạy'],
-  ['Nửa phải', 'Kéo để nhìn quanh, chụm hai ngón để lại gần'],
+  ['Nửa phải', 'Kéo để nhìn quanh'],
+  ['Hai ngón', 'Mở ra để lại gần, chụm vào để ra xa'],
   ['Chạm', 'Chạm một người để tới bắt chuyện, chạm mặt đường để đi tới đó'],
   ['Nhìn từ trên', 'Một ngón để xoay, hai ngón để kéo và phóng'],
 ];

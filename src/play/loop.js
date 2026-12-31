@@ -17,6 +17,9 @@ const LEVELS = [
 export function createLoop(app, canvas) {
   const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }),
     L = { renderer: R, level: 0, mode: 'tu' };
+  const sight = new THREE.Frustum(),
+    lens = new THREE.Matrix4(),
+    round = new THREE.Sphere(new THREE.Vector3(), 3.6);
   let last = 0,
     slow = 0,
     frames = 0,
@@ -84,6 +87,17 @@ export function createLoop(app, canvas) {
     }
   }
 
+  /* Ai đứng ngoài khung hình thì khỏi vẽ. Chừa rộng ra một chút, vì người đứng ngoài vẫn có thể đổ bóng vào trong */
+  function aside() {
+    const { cam } = app.cam;
+    cam.updateMatrixWorld();
+    sight.setFromProjectionMatrix(lens.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    for (const p of app.crowd.p) {
+      round.center.set(p.x, p.y + 0.5, p.z);
+      p.out = app.mode !== 'ket' && !sight.intersectsSphere(round);
+    }
+  }
+
   /* ---------- Một bước ---------- */
   L.step = dt => {
     const { input, cam, walker, crowd, people, town, view, clock } = app,
@@ -106,6 +120,7 @@ export function createLoop(app, canvas) {
     const W = app.mode === 'ket' ? app.finale : app.game,
       low = cam.street > 0.5;
     unblock(app.busy());
+    aside();
     people.rain = ['mua', 'bao'].includes(W.S.w);
     people.step(dt);
     town.setMode(cam.street);
@@ -131,12 +146,12 @@ export function createLoop(app, canvas) {
   };
   L.start = () => {
     const frame = now => {
+      requestAnimationFrame(frame); // hẹn trước, để một khung hình bị lỗi không làm cả thị trấn đứng im
       const dt = Math.min(0.25, (now - last) / 1000 || 0.016);
       last = now;
       watch(dt);
       L.step(Math.min(0.05, dt));
       L.draw();
-      requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
   };
@@ -144,6 +159,8 @@ export function createLoop(app, canvas) {
   /* Chụp thị trấn qua một ống kính, trả về tấm vẽ rộng w cao h. Mượn khung lớn một chút, khung hình kế tiếp sẽ vẽ lại */
   L.shoot = (lens, w, h) => {
     const out = Object.assign(document.createElement('canvas'), { width: w, height: h });
+    for (const p of app.crowd.p) p.out = false; // ống kính này nhìn chỗ khác
+    app.people.step(0);
     R.setPixelRatio(1);
     R.setSize(w, h, false);
     R.render(app.town.scene, lens);

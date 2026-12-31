@@ -140,6 +140,7 @@
     bottom: var(--day);
     translate: none;
     max-height: 58vh;
+    scroll-padding-bottom: 80px; /* món đang chọn không nằm khuất sau hàng nút dưới đáy */
   }
   #phieu form {
     padding: 18px 18px 16px;

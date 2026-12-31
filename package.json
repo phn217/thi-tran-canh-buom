@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node serve.mjs",
-    "test": "node --test test/sim.test.mjs test/text.test.mjs test/story.test.mjs test/tour.test.mjs test/talk.test.mjs"
+    "test": "node --test test/clothes.test.mjs test/jobs.test.mjs test/lots.test.mjs test/path.test.mjs test/property.test.mjs test/regions.test.mjs test/sim.test.mjs test/story.test.mjs test/talk.test.mjs test/text.test.mjs test/tour.test.mjs"
   },
   "devDependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",

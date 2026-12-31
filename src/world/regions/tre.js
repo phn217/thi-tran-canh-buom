@@ -161,41 +161,35 @@ function spring(K) {
 
 function bamboo(K) {
   const { rnd, T, cx, cz } = K,
-    clump = make(s => {
-      const r = mulberry(9);
-      for (let k = 0; k < 7; k++) {
-        const a = k * 0.9 + r(),
-          t = 0.06 + r() * 0.13,
-          h = 3 + r() * 1.3,
-          c = Math.cos(a),
-          d = Math.sin(a);
-        s.add(
-          new THREE.CylinderGeometry(0.028, 0.042, h, 5),
-          ['#8aa84a', '#7a9a3f', '#9db554'][k % 3],
-          c * (0.2 + t * h * 0.5),
-          h / 2,
-          d * (0.2 + t * h * 0.5),
-          d * t,
-          0,
-          -c * t,
-        );
-        for (let q = 0; q < 3; q++) {
-          const y = h * (0.66 + q * 0.17),
-            e = 0.2 + t * y;
-          s.ball(
-            0.42 - q * 0.05,
-            ['#7fb045', '#6aa347', '#93bf58'][(k + q) % 3],
-            c * e + (r() - 0.5) * 0.3,
-            y,
-            d * e + (r() - 0.5) * 0.3,
-            1.1,
-            0.55,
-            1.1,
+    /* Một bụi tre bảy cây. sides: thân mấy cạnh. leaf: hình của một chùm lá */
+    clump = (sides, leaf) =>
+      make(s => {
+        const r = mulberry(9);
+        for (let k = 0; k < 7; k++) {
+          const a = k * 0.9 + r(),
+            t = 0.06 + r() * 0.13,
+            h = 3 + r() * 1.3,
+            c = Math.cos(a),
+            d = Math.sin(a);
+          s.add(
+            new THREE.CylinderGeometry(0.028, 0.042, h, sides, 1, true),
+            ['#8aa84a', '#7a9a3f', '#9db554'][k % 3],
+            c * (0.2 + t * h * 0.5),
+            h / 2,
+            d * (0.2 + t * h * 0.5),
+            d * t,
             0,
+            -c * t,
           );
+          for (let q = 0; q < 3; q++) {
+            const y = h * (0.66 + q * 0.17),
+              e = 0.2 + t * y;
+            const w = 0.42 - q * 0.05,
+              [x, z] = [c * e + (r() - 0.5) * 0.3, d * e + (r() - 0.5) * 0.3];
+            s.add(leaf, ['#7fb045', '#6aa347', '#93bf58'][(k + q) % 3], x, y, z, 0, 0, 0, w * 1.1, w * 0.55, w * 1.1);
+          }
         }
-      }
-    }).geometry(),
+      }).geometry(),
     /* Chỗ phải chừa: đường ray, đường đi, suối, chùa, hồ, nhà */
     free = (u, v) =>
       Math.abs(u + 7) > 2 &&
@@ -219,7 +213,7 @@ function bamboo(K) {
     K.post(u, v, 0.24, 2);
     crown(cx + u, cz + v, 0.8 * s, 1.9 * s, 4.4 * s);
   }
-  K.many(clump, out);
+  K.many(clump(5, new THREE.IcosahedronGeometry(1, 0)), out, clump(3, new THREE.OctahedronGeometry(1.1)));
   for (let k = 0; k < 26; k++) {
     const b = out[(k * 11) % out.length];
     T.bush(b.u + 0.7, b.v + 0.4, 0.9 + rnd() * 0.5);

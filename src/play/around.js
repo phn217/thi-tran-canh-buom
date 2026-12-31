@@ -305,8 +305,14 @@ export function createAround(app) {
     if (!land(ray.ray) || Math.max(Math.abs(hit.x), Math.abs(hit.z)) > WORLD || !seen(hit.x, hit.y + 0.08, hit.z)) return null;
     return collide({ x: hit.x, z: hit.z }, 0.16);
   }
-  A.tap = (x, y) => {
-    if (app.busy() || app.cam.moving || !['choi', 'ngam'].includes(app.mode)) return;
+  A.tap = (x, y, ms = 0) => {
+    if (app.busy()) return;
+    const mark = app.labels.hit(x, y);
+    if (mark) {
+      mark.onclick();
+      return;
+    }
+    if (ms > 450 || app.cam.moving || !['choi', 'ngam'].includes(app.mode)) return;
     const high = app.view.high,
       i = pick(x, y);
     if (hasCat()) {

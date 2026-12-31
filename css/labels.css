@@ -15,7 +15,6 @@
   translate: -50% -100%;
 }
 .dau {
-  pointer-events: auto;
   display: grid;
   justify-items: center;
 }
@@ -80,7 +79,7 @@
   background: var(--hong-nhat);
   color: var(--pink2);
 }
-.dau:hover b {
+.dau.sang b {
   box-shadow: 0 0 0 3px var(--ink);
 }
 .dau.mep {

@@ -1,7 +1,7 @@
 // Vài phép tính nhỏ dùng chung
 import { CAST } from '../../data/residents.js';
 
-export const ME = CAST.length; // số của người chơi, đứng sau 100 cư dân
+export const ME = CAST.length; // số của người chơi, đứng sau hết mọi người dân
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const wrap = d => {
   d %= 6.28319;
