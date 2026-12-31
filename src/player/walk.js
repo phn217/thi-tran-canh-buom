@@ -1,7 +1,10 @@
 // Bước chân của bạn: đi, chạy, đạp xe, ngồi ghế, và tự đi tới chỗ vừa chạm.
-import { groundY } from '../world/map.js';
+import { groundY } from '../world/ground.js';
+import { inOldTown } from '../world/area.js';
+import { findPath } from '../world/path.js';
 import { route } from '../world/route.js';
 import { collide } from '../world/solid.js';
+import { lit } from '../world/tags.js';
 import { BENCHES } from '../world/spots.js';
 import { ME, turn, wrap, clamp } from '../world/util.js';
 import { feel } from './feel.js';
@@ -22,7 +25,13 @@ export function createWalker(people) {
   /* Tự đi tới t, dừng cách đó một khoảng stop, rồi gọi then */
   W.goTo = (t, then, stop = 0) => {
     W.stand();
-    W.path = { pts: route(p, t, p.x > 0 ? 1.42 : -1.42, p.z > 0 ? 1.42 : -1.42), k: 0, stop, stuck: 0 };
+    const near = inOldTown(p.x, p.z) && inOldTown(t.x, t.z); // trong Phố Cũ thì đi theo vỉa hè như cũ
+    W.path = {
+      pts: (!near && findPath(p, t)) || route(p, t, p.x > 0 ? 1.42 : -1.42, p.z > 0 ? 1.42 : -1.42),
+      k: 0,
+      stop,
+      stuck: 0,
+    };
     W.then = then;
   };
   W.halt = () => {
@@ -55,7 +64,7 @@ export function createWalker(people) {
     p.z = b.z + Math.cos(b.a) * 0.34;
     collide(p);
   };
-  W.bench = () => BENCHES.find(b => Math.hypot(b.x - p.x, b.z - p.z) < 0.8);
+  W.bench = () => BENCHES.find(b => Math.hypot(b.x - p.x, b.z - p.z) < 0.8 && lit(b));
 
   /* Bước tới chỗ nói chuyện: đi vòng quanh điểm giữa nhóm người, dừng cách r, lệch mặt trước của họ không quá spread */
   W.faceTo = ({ x, z, a }, r = 0.9, spread = 9) => {

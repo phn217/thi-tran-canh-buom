@@ -13,7 +13,7 @@ const TABS = [
   ['so', 'Nếu bạn không tới'],
   ['hinh', 'Mang về'],
 ];
-const MOST = { quan: 3, doi: 3, ban: 3, viec: 2, tien: 1 }; // mỗi loại kể nhiều nhất mấy chuyện
+const MOST = { xay: 3, quan: 3, doi: 3, ban: 3, viec: 2, tien: 1 }; // mỗi loại kể nhiều nhất mấy chuyện
 const LINES = 5; // thư nhắc lại nhiều nhất mấy việc bạn đã làm
 
 /* Đếm mỗi kiểu lựa chọn có bao nhiêu trong trò chơi, để kiểu ít gặp không bị thiệt */
@@ -51,7 +51,7 @@ export function letterOf(G, before) {
 /* Chọn những chỗ khác nhau đáng kể nhất, mỗi loại vài chuyện */
 export function pickFacts(L) {
   const n = {};
-  return L.filter(f => (n[f.loai] = (n[f.loai] || 0) + 1) <= MOST[f.loai]).slice(0, 9);
+  return L.filter(f => (n[f.loai] = (n[f.loai] || 0) + 1) <= MOST[f.loai]).slice(0, 10);
 }
 
 export function createEnding(app) {

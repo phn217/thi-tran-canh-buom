@@ -6,6 +6,7 @@ import { People } from '../world/people.js';
 import { Crowd } from '../world/crowd.js';
 import { ME, smooth } from '../world/util.js';
 import { news } from '../sim/text.js';
+import { settle as withNewcomers } from '../sim/settle.js';
 import { calm } from '../ui/dom.js';
 import { createStaging } from './staging.js';
 import { lookOf } from './shops.js';
@@ -114,7 +115,7 @@ export function createFinale(app) {
     tl.ensure(d + 1, S => {
       if (S.day === d && S.hour === HOUR + 1) copy = JSON.stringify(S);
     });
-    return copy ? JSON.parse(copy) : tl.world(d, HOUR + 1);
+    return withNewcomers(copy ? JSON.parse(copy) : tl.world(d, HOUR + 1));
   }
   /* Một trăm người thứ hai, sống ở thị trấn không có bạn */
   function twin() {
@@ -159,6 +160,7 @@ export function createFinale(app) {
     app.people.g.visible = k === 'b';
     other.P.g.visible = k === 'a';
     app.town.swap(looks[k], k === 'b');
+    app.town.regions.bare(k === 'a');
   }
   F.draw = (R, wide, tall) => {
     const { scene } = app.town,
@@ -238,6 +240,12 @@ export function createFinale(app) {
   }
   /* Tới tận nơi xem một chỗ khác nhau. f là một mục trong src/sim/compare.js */
   F.visit = f => {
+    if (f.vung) {
+      settle();
+      const at = stage.region(f.vung, f.nha);
+      fly({ a: at, b: at, near: true });
+      return;
+    }
     const { S, SA } = app.game,
       b = stage.place(f, S, false),
       a0 = stage.place(f, SA, true),
@@ -285,6 +293,7 @@ export function createFinale(app) {
     app.people.g.visible = true;
     if (other) other.P.g.visible = false;
     app.town.life.flowers(true);
+    app.town.regions.bare(false);
     app.loop.size();
   };
   return F;

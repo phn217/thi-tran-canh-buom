@@ -35,23 +35,23 @@
   margin-top: 22px;
   min-width: 200px;
 }
-.san {
+#tro .san {
   touch-action: none;
 }
-.thanh {
+#tro .thanh {
   position: relative;
   height: 54px;
   background: var(--mist);
   border-radius: 4px;
   overflow: hidden;
 }
-.thanh .o {
+#tro .thanh .o {
   position: absolute;
   top: 0;
   bottom: 0;
   background: var(--lime);
 }
-.thanh .kim {
+#tro .thanh .kim {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -60,29 +60,25 @@
   margin-left: -3px;
   background: var(--ink);
 }
-.cham b,
-.san .cham {
-  display: block;
-}
-.san .cham {
+#tro .san .cham {
   display: flex;
   justify-content: center;
   gap: 9px;
   margin-top: 16px;
 }
-.san .cham b {
+#tro .san .cham b {
   width: 18px;
   height: 18px;
   border-radius: 50%;
   background: var(--line);
 }
-.san .cham b.trung {
+#tro .san .cham b.trung {
   background: #2f8a57;
 }
-.san .cham b.truot {
+#tro .san .cham b.truot {
   background: var(--roof);
 }
-.vong {
+#tro .vong {
   position: relative;
   width: 190px;
   height: 190px;
@@ -90,28 +86,28 @@
   display: grid;
   place-items: center;
 }
-.vong i {
+#tro .vong i {
   position: absolute;
   inset: 47px;
   border-radius: 50%;
 }
-.vong .dich {
+#tro .vong .dich {
   background: var(--mist);
   border: 6px solid var(--teal);
 }
-.vong[data-r='trung'] .dich {
+#tro .vong[data-r='trung'] .dich {
   background: var(--lime);
 }
-.vong[data-r='truot'] .dich {
+#tro .vong[data-r='truot'] .dich {
   background: #f0c9c0;
 }
-.vong.nay .dich {
+#tro .vong.nay .dich {
   animation: nay 0.2s;
 }
-.vong .not {
+#tro .vong .not {
   border: 5px solid var(--pink);
 }
-.loi-hat {
+#tro .loi-hat {
   font-weight: 800;
   font-size: 19px;
   min-height: 1.5em;
@@ -121,42 +117,42 @@
     scale: 1.12;
   }
 }
-.ban {
+#tro .ban {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
-.khach {
+#tro .khach {
   background: var(--mist);
   border-radius: 4px;
   padding: 12px 10px;
   min-height: 78px;
 }
-.khach b {
+#tro .khach b {
   display: block;
 }
-.khach span {
+#tro .khach span {
   font-size: 15px;
 }
-.khach.up span {
+#tro .khach.up span {
   visibility: hidden;
 }
-.khach.hoi {
+#tro .khach.dang-hoi {
   box-shadow: 0 0 0 3px var(--lime);
 }
-.khach.trung {
+#tro .khach.trung {
   background: #cfe8d6;
 }
-.khach.truot {
+#tro .khach.truot {
   background: #f0c9c0;
 }
-.mon {
+#tro .mon {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 14px;
 }
-.mon button {
+#tro .mon button {
   min-height: 46px;
   padding: 6px 12px;
   background: var(--lime);
@@ -165,7 +161,7 @@
   text-align: center;
   line-height: 1.3;
 }
-.mon button:hover {
+#tro .mon button:hover {
   background: #ffd36b;
 }
 
@@ -189,12 +185,12 @@
   #tro .bam {
     margin-top: 10px;
   }
-  .vong {
+  #tro .vong {
     width: 130px;
     height: 130px;
     margin: 14px auto;
   }
-  .vong i {
+  #tro .vong i {
     inset: 32px;
   }
 }

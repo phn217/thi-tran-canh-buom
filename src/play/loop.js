@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { anchor } from '../story/stage.js';
 import { between } from '../player/camera.js';
+import { warm } from '../world/path.js';
 import { clamp } from '../world/util.js';
 import { PACE } from './clock.js';
 
@@ -68,9 +69,14 @@ export function createLoop(app, canvas) {
   function unblock(busy) {
     const { cam, crowd, story } = app,
       eye = cam.cam.position,
-      scene = busy && story.now;
+      scene = busy && story.now,
+      { regions } = app.town;
     for (const p of crowd.p) {
       if (p.i >= crowd.s.length) continue;
+      if (!regions.shown(p.x, p.z)) {
+        p.veil = true; // đang ở một vùng không hiện ra
+        continue;
+      }
       const d = Math.hypot(p.x - eye.x, p.z - eye.z);
       if (scene) p.veil = !story.now.ids.includes(p.i) && eye.y < 2 && (d < 1.15 || between(p, cam.aim, eye) < 0.3);
       else p.veil = cam.mode === 'pho' && !cam.first && eye.y < 1.6 && d < (p.veil ? 0.5 : 0.4);
@@ -100,7 +106,10 @@ export function createLoop(app, canvas) {
     people.rain = ['mua', 'bao'].includes(W.S.w);
     people.step(dt);
     town.setMode(cam.street);
-    town.focus(low ? clamp(me.x, -16, 16) : 0, low ? clamp(me.z, -16, 16) : 0, low ? 13 : 31);
+    app.explore.step(dt);
+    if (playing) warm(app.touch ? 120 : 260);
+    const at = low || app.explore.known.size > 1 ? cam.centre(me) : { x: 0, z: 0 };
+    town.focus(at.x, at.z, low ? 13 : app.explore.known.size > 1 ? clamp(cam.cam.position.distanceTo(at) * 0.72, 31, 95) : 31);
     town.setHour(W.hour, W.S.w);
     town.step(dt, W.hour, playing ? me : null, cam.cam);
     if (app.mode === 'ket') app.finale.step(dt);
@@ -139,18 +148,40 @@ export function createLoop(app, canvas) {
     apply();
     return out;
   };
-  /* Chụp một tấm ở chỗ vừa xảy ra chuyện, cho bảng tin */
+  /* Chụp một cảnh dưới phố thành ảnh. shot giống như cảnh dựng riêng của máy quay: centre là chỗ đang xem, at(to) đặt máy */
+  L.still = (shot, w, h, hour = 9, weather = 'nang') => {
+    const to = { p: new THREE.Vector3(), t: new THREE.Vector3(), f: 40 },
+      { x, z } = shot.centre,
+      { town } = app;
+    shot.at(to);
+    const lens = new THREE.PerspectiveCamera(to.f, w / h, 0.05, 1600);
+    lens.position.copy(to.p);
+    lens.lookAt(to.t);
+    town.setMode(1);
+    town.view(1, app.explore.known, x, z, 96);
+    town.focus(x, z, 13);
+    town.setHour(hour, weather);
+    town.step(0, hour, null, lens);
+    return L.shoot(lens, w, h).toDataURL('image/jpeg', 0.85);
+  };
+  /* Tấm ảnh ở chỗ vừa xảy ra chuyện, cho bảng tin */
   app.photo = (e, w = 640, h = 360) => {
     const at = anchor(app.game.S, app.story.spotOf(e)) || { x: 0, z: 0, a: 0 },
-      a = at.a + 0.35,
-      shot = new THREE.PerspectiveCamera(38, w / h, 0.05, 600);
-    shot.position.set(at.x + Math.sin(a) * 3.4, 1.35, at.z + Math.cos(a) * 3.4);
-    shot.lookAt(at.x, 0.75, at.z);
-    app.town.setMode(1);
-    app.town.focus(at.x, at.z, 13);
-    app.town.setHour(app.game.hour, app.game.S.w);
-    app.town.step(0, app.game.hour, null, shot);
-    return L.shoot(shot, w, h).toDataURL('image/jpeg', 0.85);
+      a = at.a + 0.35;
+    return L.still(
+      {
+        centre: at,
+        at(to) {
+          to.p.set(at.x + Math.sin(a) * 3.4, 1.35, at.z + Math.cos(a) * 3.4);
+          to.t.set(at.x, 0.75, at.z);
+          to.f = 38;
+        },
+      },
+      w,
+      h,
+      app.game.hour,
+      app.game.S.w,
+    );
   };
   let saved = 'tu';
   try {

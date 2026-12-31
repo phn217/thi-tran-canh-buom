@@ -1,6 +1,7 @@
 // Gà, vịt, cò, trâu và con mèo Mít.
 import { make, MAT } from '../build.js';
-import { POND, groundY } from '../map.js';
+import { POND } from '../map.js';
+import { groundY } from '../ground.js';
 import { collide } from '../solid.js';
 import { turn } from '../util.js';
 import { color as C, inst, put } from './kit.js';

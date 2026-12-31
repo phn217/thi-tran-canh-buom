@@ -1,7 +1,11 @@
 // Ruộng lúa và cây cối quanh rìa thị trấn.
 import * as THREE from 'three';
-import { make } from '../build.js';
+import { Builder, MAT, make } from '../build.js';
 import { rect, disc } from '../solid.js';
+import { trees } from '../street.js';
+import { TAGS, withTag } from '../tags.js';
+
+export const ORCHARD = 'vuon'; // công tắc của vườn cây sau trường
 
 const TUFT = (() => {
   const b = make(s => {
@@ -20,7 +24,7 @@ const TUFT = (() => {
   return b.geometry();
 })();
 
-export function buildFields({ S, rnd, pick, T }) {
+export function buildFields({ S, scene, rnd, pick, T }) {
   const rice = (x0, x1, z0, z1, ripe) => {
     const cx = (x0 + x1) / 2,
       cz = (z0 + z1) / 2;
@@ -70,14 +74,25 @@ export function buildFields({ S, rnd, pick, T }) {
   S.box(0.26, 0.34, 0.08, '#2b6f8f', 0, 0.36, 0);
   S.ball(0.09, '#e8dcc0', 0, 0.82, 0);
   S.cone(0.2, 0.13, '#ecd9a4', 0, 0.93, 0, 12);
+  /* Vườn cây sau trường nằm riêng một nhóm, vì chỗ đó có thể được xây thành thư viện hay trạm xá */
+  const orchard = new Builder(),
+    Q = trees(orchard, rnd);
+  withTag(ORCHARD, () => {
+    for (const [x, z, s] of [
+      [14.8, -14.6, 1.2],
+      [16.6, -15.6, 1.4],
+      [18.6, -14.4, 1.1],
+      [15.6, -17.8, 1.3],
+      [18, -18.4, 1.2],
+      [20, -16.8, 1.3],
+    ])
+      Q.round(x, z, s);
+  });
+  TAGS[ORCHARD] = true;
+  const garden = orchard.mesh(MAT.solid);
+  scene.add(garden);
   /* Vườn quanh rìa */
   for (const [x, z, s] of [
-    [14.8, -14.6, 1.2],
-    [16.6, -15.6, 1.4],
-    [18.6, -14.4, 1.1],
-    [15.6, -17.8, 1.3],
-    [18, -18.4, 1.2],
-    [20, -16.8, 1.3],
     [-19.4, -3, 1.1],
     [-18, -5, 1.3],
     [-19.6, -7.6, 1.2],
@@ -111,4 +126,5 @@ export function buildFields({ S, rnd, pick, T }) {
   for (const s of [-1, 1]) S.box(0.04, 0.6, 0.04, '#8a6a48', s * 0.28, 0.3, 0);
   S.box(0.64, 0.04, 0.04, '#8a6a48', 0, 0.88, 0);
   disc(-3.9, -6.1, 0.34, 0.5);
+  return garden;
 }

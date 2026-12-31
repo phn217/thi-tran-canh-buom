@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SITUATIONS } from '../data/situations/index.js';
 import { LIVE, TOI } from '../data/situations/song.js';
+import { ITEMS as GOODS } from '../data/items.js';
+import { REGION } from '../data/regions.js';
 import { CAST, byName } from '../data/residents.js';
 import { KINDS } from '../data/shops.js';
 import { FX } from '../src/sim/acts.js';
@@ -72,6 +74,7 @@ function checkFx(f, where, extra = []) {
       dochet: [person],
     }[op] || [];
   need.forEach((ok, i) => assert.ok(ok(a[i]), W + ' sai chỗ thứ ' + (i + 1)));
+  if (op === 'do') assert.ok(GOODS[a[0]], W + ' không có món này trong data/items.js');
   if (op === 'don') {
     assert.ok(
       ['ban', 'cai', 'quan', 'dondi', 'nonan', 'trungso', 'bimat', 'tot', 'dong', 'yeu', 'to', 'chia', 'mo'].includes(a[0]),
@@ -88,14 +91,15 @@ test('mỗi tình huống viết đúng khuôn', () => {
   assert.equal(twice.length, 0, 'mã bị trùng: ' + twice.join(', '));
   for (const s of SITUATIONS) {
     const W = s.id;
-    for (const n of [...list(s.ai), ...Object.keys(s.dang || {}), ...Object.keys(s.cam || {})])
+    for (const n of [...list(s.ai), ...list(s.vang), ...Object.keys(s.dang || {}), ...Object.keys(s.cam || {})])
       assert.ok(byName[n] !== undefined, `${W}: không có ai tên ${n}`);
     for (const n of [...Object.keys(s.dang || {}), ...Object.keys(s.cam || {})])
       assert.ok(list(s.ai).includes(n), `${W}: ${n} có dáng mà không có mặt`);
     for (const a of Object.values(s.dang || {})) assert.ok(ACTS.includes(a), `${W}: không có dáng ${a}`);
     for (const a of Object.values(s.cam || {})) assert.ok(ITEMS.includes(a), `${W}: không có đồ ${a}`);
     for (const id of list(s.tu)) assert.ok(ids.includes(id), `${W}: tu trỏ tới ${id} không có`);
-    assert.ok(s.ten && (s.ngay || s.khi) && (!s.gio || s.gio[0] < s.gio[1]), W + ': thiếu tên, ngày hoặc giờ');
+    assert.ok(!s.vung || (REGION[s.vung] && s.noi[0] === s.vung && s.ta), `${W}: chuyện ở vùng cần vung, noi và ta`);
+    assert.ok(s.ten && (s.ngay || s.khi || s.vung) && (!s.gio || s.gio[0] < s.gio[1]), W + ': thiếu tên, ngày hoặc giờ');
     assert.ok(
       Array.isArray(s.noi) || SPOTS[s.noi] || (/^(quan|nha):/.test(s.noi) && byName[s.noi.split(':')[1]] !== undefined),
       W + ': không có chỗ ' + s.noi,

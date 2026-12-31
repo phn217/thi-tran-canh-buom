@@ -1,7 +1,5 @@
 // Cài đặt: tiếng, độ nét, cách điều khiển, và lối ra. Cùng chỗ với bảng "Vào nhà nghỉ".
 import { h, icon } from './dom.js';
-import { bigMap } from './map.js';
-import { collide } from '../world/solid.js';
 import { feel, LIMIT } from '../player/feel.js';
 
 const KEYS = [
@@ -155,38 +153,6 @@ export function createSettings(app) {
     );
   }
   return () => open();
-}
-
-/* Bản đồ lớn: bấm vào đâu thì đi tới đó */
-export function createMap(app) {
-  return function open() {
-    const watch = app.mode === 'ngam',
-      me = watch ? app.cam.orbit.target : app.walker.p;
-    const pick = (x, z, mark) => {
-      app.panel.close();
-      if (watch) {
-        app.cam.focus(x, 0.4, z, 18);
-        return;
-      }
-      if (mark?.c) {
-        app.goScene(mark.c);
-        return;
-      }
-      app.view.down();
-      app.walker.goTo(collide({ x, z }, 0.16));
-    };
-    const box = bigMap({
-      me: { x: me.x, z: me.z, a: me.a || 0 },
-      marks: watch ? [] : app.around.marks(),
-      look: app.town.look,
-      pick,
-    });
-    app.panel.open('ban-do', 'Bản đồ', box, {
-      rong: true,
-      sub: app.touch ? 'Chạm vào đâu thì đi tới đó' : 'Bấm vào đâu thì đi tới đó',
-      hinh: icon('ban', 26),
-    });
-  };
 }
 
 /* Về nhà bà Sáu nghỉ */

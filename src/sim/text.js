@@ -1,7 +1,9 @@
 // Biến dữ liệu mô phỏng thành câu chữ. Câu nằm ở data/words.js và data/talk.js, ở đây chỉ có cách ghép.
 import { R } from './rng.js';
 import { CAST } from '../../data/residents.js';
+import { REGION } from '../../data/regions.js';
 import { KINDS, JOBS } from '../../data/shops.js';
+import { isOut, slotOf } from './outing.js';
 import { bizOf, rel, traits } from './sim.js';
 import * as W from '../../data/words.js';
 import * as D from '../../data/talk.js';
@@ -10,7 +12,7 @@ const at = (a, r) => a[Math.floor(r * a.length) % a.length];
 export const cap = s => s[0].toUpperCase() + s.slice(1);
 export const low = s => s[0].toLowerCase() + s.slice(1);
 export const P = i => `⟦${i}⟧`;
-const TITLE = /^(Bà|Ông|Cô|Chú|Thím|Dì|Dượng|Bác|Thầy|Ngoại|Bé) /;
+const TITLE = /^(Bà|Ông|Cô|Chú|Thím|Dì|Dượng|Bác|Thầy|Sư|Ngoại|Bé|Anh|Chị) /;
 const nameAt = (s, k, i) => {
   const n = CAST[i].short,
     b = s.slice(0, k).replace(/⟦\d+⟧/g, 'x').trimEnd();
@@ -52,6 +54,9 @@ export function placeName(tl, pl) {
     ben: 'bến xe ôm',
   }[pl];
   if (n) return n;
+  if (isOut(pl)) return REGION[slotOf(pl).k].ten;
+  if (pl.startsWith('s|')) return REGION[pl.split('|')[1]].ten;
+  if (pl[0] === 'v') return REGION[CAST[pl.split('|')[1]].vung].ten;
   if (pl[0] === 'l') {
     const b = tl
       .biz()
@@ -108,12 +113,13 @@ const lineKey = e => {
   return e.t === 'hoan' && x.n > 1 ? 'hoan.lai' : e.t;
 };
 export function line(tl, e) {
-  if (e.t === 'ban') return e.x.txt;
+  if (e.t === 'ban' || e.t === 'xay') return e.x.txt;
   const v = vars(tl, e);
   if (e.t === 'doi') return fill(W.ALT[altKey(e)][e.x.alt][2], v);
   return fill(at(W.LINE[lineKey(e)], R(5, e.key)), v);
 }
 export function news(tl, e) {
+  if (e.t === 'xay') return { h: e.x.h, p: e.x.txt };
   if (e.t === 'ban') return { h: e.x.h || 'Khách trọ nhà bà Sáu lại có mặt', p: e.x.txt };
   const v = vars(tl, e),
     k = e.t === 'ram' ? 'ram.x' : e.t === 'to' ? lineKey(e) : e.t,
@@ -152,6 +158,9 @@ export const rumorText = (tl, e) => fill(W.RUMOR[e.x.r], vars(tl, e.t === 'ke' ?
 
 /* Người i xưng gì, gọi bạn là gì, và bạn xưng gì, gọi người đó là gì. Bạn 22 tuổi. */
 export function pron(i, me) {
+  if (CAST[i].job === 'su') return { self: 'thầy', you: 'con', me: 'con', they: 'thầy' };
+  if (CAST[i].job === 'tieu')
+    return { self: 'em', you: me?.g === 'm' ? 'anh' : 'chị', me: me?.g === 'm' ? 'anh' : 'chị', they: 'chú' };
   const c = CAST[i],
     m = /^(Ông|Bà|Bác|Chú|Cô|Dì|Dượng|Thím|Thầy|Ngoại) /.exec(c.short),
     ac = me?.g === 'm' ? 'anh' : 'chị';
@@ -250,7 +259,7 @@ export function bubble(S, tl, t) {
         : u < 0.55
           ? b
             ? T['s_' + b.k]
-            : T['p_' + (pl === 'sap' ? 'cho' : pl)]
+            : T['p_' + (pl === 'sap' ? 'cho' : isOut(pl) ? slotOf(pl).k : CAST[i].vung || pl)]
           : u < 0.8 && tr.length
             ? T['t_' + at(tr, r('tinh'))]
             : T.gen;
@@ -272,6 +281,12 @@ export function doing(S, i, h) {
     r = R(S.seed, S.day, h, i, 'lam'),
     d = D.DOING;
   if (p.sick) return 'Đang nằm nhà vì ốm';
+  if (isOut(pl)) return slotOf(pl).lam;
+  if (pl[0] === 'v') {
+    const plan = CAST[i].lich[pl.split('|')[2]];
+    if (plan) return plan.lam;
+    return at(h >= 21 || h < 5 ? d.ngu : h < 7 ? d.som : h === 11 || h === 12 ? d.trua : h >= 18 ? d.toi : d.nha, r);
+  }
   if (pl === 'ngoai') return D.OUT[p.job] || D.OUT.def;
   if (pl === 'truong') return p.job === 'gv' ? 'Đang đứng lớp' : 'Đang học ở trường';
   if (p.job === 'moc' && pl[0] === 'f') return 'Đang bào gỗ trước nhà';

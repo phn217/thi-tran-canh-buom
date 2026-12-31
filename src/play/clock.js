@@ -132,6 +132,7 @@ export function createClock(app) {
     app.save();
     await app.fade(false);
     app.day.morning();
+    app.lots.morning();
   };
   return T;
 }

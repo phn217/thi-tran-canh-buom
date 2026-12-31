@@ -69,7 +69,7 @@ export default [
     canh: [
       'Ông Cả đứng giữa ngã tư, chân mang hai chiếc dép khác nhau, tay xách một cái giỏ trống.',
       'Ông Cả: Con ơi, bến đò đi hướng nào? Trễ chuyến là má thằng nhỏ chờ.',
-      'Ở thị trấn này không có bến đò. Chỗ ông đang nhìn là một cái ao sen.',
+      'Bến đò bây giờ nằm ngoài sông, qua khỏi mấy dãy phố. Còn chỗ ông đang nhìn là một cái ao sen.',
     ],
     chon: [
       {
@@ -120,7 +120,7 @@ export default [
         },
       },
       {
-        cau: 'Ông ơi, chỗ này làm gì có bến đò. Con đưa ông về.',
+        cau: 'Ông ơi, bến đò dời ra sông lâu rồi. Con đưa ông về.',
         nhan: 'tin',
         thoai: [
           'Ông Cả nhìn quanh. Mắt ông từ từ nhận ra cái chợ, cột cờ, dây điện.',
@@ -132,7 +132,7 @@ export default [
           ['quy', 'Nhàn', 'bạn', 12],
           ['vui', 'Ông Cả', -18],
         ],
-        ke: 'Bạn đưa ông Cả về nhà và nhắc ông là bến đò đã lấp.',
+        ke: 'Bạn đưa ông Cả về nhà và nhắc ông là bến đò cũ đã lấp.',
       },
       {
         cau: 'Chạy đi kêu người nhà ông.',

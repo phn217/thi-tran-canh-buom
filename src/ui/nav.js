@@ -1,6 +1,5 @@
 // Năm nút ở góc phải: sổ tay, bản đồ, nhìn từ trên, nhìn bằng mắt mình, cài đặt.
 import { $, h, icon } from './dom.js';
-import { peopleList } from './person.js';
 
 export function createNav(app) {
   const root = $('#nut'),
@@ -13,10 +12,7 @@ export function createNav(app) {
     ['esc', 'chinh', 'Cài đặt', ''],
   ];
   const RUN = {
-    book: () =>
-      app.mode === 'ngam'
-        ? app.panel.open('moi-nguoi', 'Một trăm người', peopleList(app), { hinh: icon('nhom', 26) })
-        : app.notebook(),
+    book: () => (app.mode === 'ngam' ? app.everyone() : app.notebook()),
     map: () => app.map(),
     view: () => app.view.toggle(),
     eye: () => app.view.eye(),

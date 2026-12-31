@@ -29,17 +29,17 @@
   background: var(--teal);
   color: #fff;
 }
-.truot b {
+.chinh-san .truot b {
   width: 98px;
 }
-.truot input {
+.chinh-san .truot input {
   flex: 1;
   min-width: 0;
   height: 38px;
   accent-color: var(--teal);
   cursor: pointer;
 }
-.truot output {
+.chinh-san .truot output {
   width: 74px;
   text-align: right;
   font-size: 13.5px;

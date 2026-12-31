@@ -5,7 +5,7 @@ import { mulberry } from '../sim/rng.js';
 import { canvasTexture } from './build.js';
 import { CLOTH, houseParts } from './houseparts.js';
 import { HOUSES, heightOf, local, FLOOR0 as F0, DEPTH as D, FLOOR1 as F1 } from './map.js';
-import { SOLID } from './solid.js';
+import { walled } from './solid.js';
 import { GY, REC } from './shopfit.js';
 
 const WALLS = ['#f0c65a', '#7fc4bc', '#f3e3c3', '#e9a77c', '#a8cfe0', '#f5efe2', '#9ccf9f', '#eab8b0', '#d9d2c0', '#e2b04a'];
@@ -18,8 +18,6 @@ const STRIPE = [
   ['#e0a93a', '#fff6de'],
   ['#2f6fa8', '#f5efe2'],
 ];
-
-const inside = (x, z) => SOLID.some(s => !s.r && x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1);
 
 /* Tầng trệt: gian bán hàng, hoặc cửa nhà có bậc thềm, chậu cây, dép */
 function groundFloor(kit, house, plates) {
@@ -293,13 +291,14 @@ function numberPlates(plates, scene) {
   scene.add(new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ map: atlas })));
 }
 
-export function buildHouses(S, G, scene) {
-  const kit = houseParts(S, G, mulberry(21));
+/* list: những căn cần dựng. seed: dãy số ngẫu nhiên cho màu tường, cửa, chậu cây */
+export function buildHouses(S, G, scene, list = HOUSES, seed = 21) {
+  const kit = houseParts(S, G, mulberry(seed));
   const { pick } = kit;
   const plates = [];
   let last = '',
     before = '';
-  for (const h of HOUSES) {
+  for (const h of list) {
     let wall;
     do wall = pick(WALLS);
     while (wall === last || wall === before);
@@ -316,7 +315,7 @@ export function buildHouses(S, G, scene) {
     G.at(h.x, GY, h.z, h.ry, false);
     const open = [-1, 1].map(s => {
       const p = local(h, s * (m + 0.3), -1.2);
-      return !inside(p.x, p.z);
+      return !walled(p.x, p.z);
     }); // mặt bên nào không bị nhà khác che
     const house = { h, w, m, H, floors, shop, sh, trim, iron, wall, open };
     groundFloor(kit, house, plates);

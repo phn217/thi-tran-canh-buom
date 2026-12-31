@@ -3,9 +3,11 @@ import * as THREE from 'three';
 import { mulberry } from '../sim/rng.js';
 import { ROADS, LANE, WALK, HOUSES, DEPTH } from './map.js';
 import { crown, disc, rect } from './solid.js';
+import { lit } from './tags.js';
 import { canvasTexture, drawTile, make, MAT } from './build.js';
 
 export const LAMPS = []; // chỗ có đèn đường, để đặt nguồn sáng ban đêm
+export const lamps = () => LAMPS.filter(lit);
 const SPANS = [
   [-21.5, -12],
   [-12, 0],

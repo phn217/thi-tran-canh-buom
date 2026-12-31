@@ -1,41 +1,208 @@
-/* Bản đồ lớn. Mã ở src/ui/map.js */
+/* Bản đồ lớn: tấm bản đồ phóng to được từng vùng, và cột bên cạnh. Mã ở src/ui/map.js và src/ui/map/ */
+@property --z {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --cx {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --cy {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 
-/* ---------- Bản đồ ---------- */
+/* ---------- Khung ---------- */
 #bang.ban-do .than {
   padding: 0;
 }
+#bang.rong.ban-do {
+  --canh: min(760px, 100vh - 112px, 100vw - 332px);
+  width: calc(var(--canh) + 300px);
+}
 .ban-do-lon {
   display: grid;
-  grid-template-columns: auto minmax(200px, 1fr);
-  --canh: min(620px, 100vh - 130px, 100vw - 260px);
+  grid-template-columns: auto minmax(0, 1fr);
 }
-div.ban-do {
+#bang .mo.nut {
+  background: #ffffff24;
+  color: #fff;
+  min-height: 38px;
+  padding: 0 14px;
+}
+#bang .mo.nut:hover {
+  background: #ffffff3d;
+}
+
+/* ---------- Tấm bản đồ: --z phóng to mấy lần, --cx và --cy là cột và hàng của vùng đang xem ---------- */
+.ban-do-lon .khung {
+  --z: 1;
+  --cx: 0;
+  --cy: 0;
   position: relative;
   width: var(--canh);
   aspect-ratio: 1;
   cursor: pointer;
   overflow: hidden;
+  background: #cbd8cf;
+  transition:
+    --z 0.5s cubic-bezier(0.3, 0.1, 0.2, 1),
+    --cx 0.5s cubic-bezier(0.3, 0.1, 0.2, 1),
+    --cy 0.5s cubic-bezier(0.3, 0.1, 0.2, 1);
 }
-div.ban-do canvas {
-  display: block;
+.ban-do-lon .tam,
+.ban-do-lon .lop {
+  position: absolute;
+  inset: 0;
+}
+.ban-do-lon .tam {
+  transform-origin: 0 0;
+  transform: translate(calc(var(--cx) * -100%), calc(var(--cy) * -100%)) scale(var(--z));
+}
+.ban-do-lon .tam > * {
+  position: absolute;
+}
+.ban-do-lon .dat {
+  left: calc(var(--c) * 100% / 3);
+  top: calc(var(--r) * 100% / 3);
+  width: calc(100% / 3 + 0.4px);
+  height: calc(100% / 3 + 0.4px);
+}
+.ban-do-lon .o {
+  left: calc(var(--c) * 100% / 12);
+  top: calc(var(--r) * 100% / 12);
+  width: calc(100% / 12 + 0.4px);
+  height: calc(100% / 12 + 0.4px);
+  transform-style: preserve-3d;
+}
+.ban-do-lon .o > * {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  backface-visibility: hidden;
 }
-div.ban-do > :not(canvas) {
+.ban-do-lon .o .t {
+  background: var(--gach) center / 100% 100%;
+}
+.ban-do-lon .o.lat {
+  z-index: 2;
+}
+.ban-do-lon .o.lat > * {
+  box-shadow: 0 0 0 0.5px #ffffff80;
+}
+
+/* ---------- Nhãn và dấu nằm trên tấm bản đồ ---------- */
+.ban-do-lon .lop {
+  pointer-events: none;
+}
+.ban-do-lon .lop > * {
   position: absolute;
+  left: calc((var(--x) * var(--z) - var(--cx)) * 100%);
+  top: calc((var(--y) * var(--z) - var(--cy)) * 100%);
   translate: -50% -50%;
   white-space: nowrap;
 }
-.noi-chon {
-  padding: 0 7px;
+.ban-do-lon .lop button {
+  pointer-events: auto;
+}
+.ban-do-lon .dang-dung {
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+.ban-do-lon .dang-dung svg {
+  rotate: var(--a);
+  filter: drop-shadow(0 2px 3px #12353266);
+}
+.ban-do-lon .dang-dung::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #d8377a38;
+}
+.ban-do-lon .nhan {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 9px;
+  background: var(--paper);
+  border-radius: 4px;
+  font-size: 14px;
+  z-index: 3;
+}
+.ban-do-lon .nhan b {
   font-weight: 800;
+}
+.ban-do-lon .nhan:hover {
+  background: var(--lime);
+}
+.ban-do-lon .vao-gan .lon {
+  opacity: 0;
+  visibility: hidden;
+}
+.ban-do-lon :is(.khung, .cot) :is(.viec-so, .dat-so) {
+  margin: 0;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  font:
+    800 12px/1 'Be Vietnam Pro',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.ban-do-lon :is(.khung, .cot) .viec-so {
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+}
+.ban-do-lon :is(.khung, .cot) .dat-so {
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+}
+.ban-do-lon .khung .nhan:hover .viec-so {
+  background: var(--paper);
+}
+.ban-do-lon .gan {
+  animation: ro 0.25s 0.28s both;
+}
+@keyframes ro {
+  from {
+    opacity: 0;
+  }
+}
+.ban-do-lon .noi-chon {
+  padding: 0 7px;
+  font-weight: 600;
   font-size: 14px;
   color: var(--ink);
-  background: #fbfdfcb8;
+  background: #fbfdfcd9;
   border-radius: 4px;
   pointer-events: none;
+  z-index: 1;
 }
-.so-quan {
+.ban-do-lon .noi-chon.da-xay {
+  background: var(--teal);
+  color: #fff;
+  font-weight: 800;
+}
+.ban-do-lon .noi-chon.nep-phai {
+  translate: -85% -50%;
+}
+.ban-do-lon .noi-chon.nep-trai {
+  translate: -15% -50%;
+}
+.ban-do-lon .so-quan {
   width: 21px;
   height: 21px;
   border-radius: 50%;
@@ -45,32 +212,35 @@ div.ban-do > :not(canvas) {
   line-height: 21px;
   text-align: center;
   font-variant-numeric: tabular-nums;
+  z-index: 1;
 }
-.so-quan.nghi {
+.ban-do-lon .so-quan.nghi {
   background: #c9d8d3;
   color: var(--soft);
 }
-.so-quan:hover {
+.ban-do-lon .so-quan:hover {
   background: var(--lime);
   z-index: 2;
 }
-.nha-ban {
+.ban-do-lon .nha-ban {
   padding: 2px 8px;
   background: var(--pink2);
   color: #fff;
   border-radius: 4px;
   font-size: 13px;
   font-weight: 600;
+  z-index: 2;
 }
-.ghim {
+.ban-do-lon .ghim {
   display: grid;
   justify-items: center;
-  translate: -50% -100% !important;
-  z-index: 1;
+  z-index: 4;
 }
-.ghim b {
-  grid-row: 1;
-  max-width: 170px;
+.ban-do-lon .lop .ghim {
+  translate: -50% -100%;
+}
+.ban-do-lon .ghim b {
+  max-width: 230px;
   overflow: hidden;
   text-overflow: ellipsis;
   background: var(--lime);
@@ -79,49 +249,138 @@ div.ban-do > :not(canvas) {
   font-weight: 600;
   font-size: 13.5px;
 }
-.ghim i {
+.ban-do-lon .ghim i {
   width: 14px;
   height: 9px;
   background: var(--lime);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
-.ghim.chinh :is(b, i) {
+.ban-do-lon .ghim.chinh :is(b, i) {
   background: #c22a6a;
   color: #fff;
 }
-.ghim:hover {
-  z-index: 3;
+.ban-do-lon .ghim:is(:hover, .chon) {
+  z-index: 5;
 }
-.ghim:hover b {
+.ban-do-lon .ghim:is(:hover, .chon) b {
   box-shadow: 0 0 0 3px var(--ink);
 }
-.ban-day {
-  margin-top: 24px;
-  font-weight: 800;
-  font-size: 13px;
-  padding: 0 6px;
-  background: #fff;
-  border-radius: 4px;
-  color: var(--pink2);
-  pointer-events: none;
+.ban-do-lon .ghim.nep-phai b {
+  translate: -32% 0;
 }
-.cho-den {
+.ban-do-lon .ghim.nep-trai b {
+  translate: 32% 0;
+}
+.ban-do-lon .lo {
+  min-height: 28px;
+  display: grid;
+  place-items: center;
+  border: 3px dashed #fff;
+  background: #12353259;
+  border-radius: 4px;
+  z-index: 2;
+}
+.ban-do-lon .lo span {
+  padding: 2px 9px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.ban-do-lon .lo:hover span {
+  background: var(--lime);
+  color: var(--ink);
+}
+.ban-do-lon .bao {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 9px 16px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 14.5px;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  z-index: 8;
+}
+.ban-do-lon .vao-gan > .bao {
+  left: calc(50% + 58px);
+  max-width: calc(100% - 140px);
+}
+/* Chín ô nhỏ ở góc: đang xem vùng nào, bấm để sang vùng khác */
+.ban-do-lon .chin {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 32px);
+  gap: 2px;
+  padding: 4px;
+  background: var(--paper);
+  border-radius: 4px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s;
+  z-index: 7;
+}
+.ban-do-lon .vao-gan > .chin {
+  opacity: 1;
+  visibility: visible;
+}
+.ban-do-lon .chin button {
+  position: relative;
+  height: 32px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.ban-do-lon .chin canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ban-do-lon .chin .chua {
+  background: var(--gach) center / cover;
+}
+.ban-do-lon .chin button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.ban-do-lon .chin button:hover::after {
+  box-shadow: inset 0 0 0 2px var(--lime);
+}
+.ban-do-lon .chin .day::after {
+  box-shadow: inset 0 0 0 3px var(--pink);
+}
+
+/* ---------- Cột bên cạnh ---------- */
+.ban-do-lon .cot {
   max-height: var(--canh);
   overflow: auto;
-  padding: 14px 12px;
+  padding: 14px 14px 18px;
   display: grid;
   gap: 14px;
   align-content: start;
   scrollbar-width: thin;
 }
-.cho-den h3 {
+.ban-do-lon .cot h3 {
   font-size: 14.5px;
-  margin: 0 6px 4px;
 }
-.cho-den button {
+.ban-do-lon .cot section {
+  display: grid;
+  gap: 6px;
+}
+.ban-do-lon .cot li button {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   width: 100%;
   min-height: 34px;
   padding: 3px 6px;
@@ -130,10 +389,10 @@ div.ban-do > :not(canvas) {
   font-size: 14.5px;
   line-height: 1.3;
 }
-.cho-den button:hover {
+.ban-do-lon .cot li button:hover {
   background: var(--mist);
 }
-.cho-den i {
+.ban-do-lon .cot li i:not(.viec-so, .dat-so) {
   flex: none;
   width: 21px;
   height: 21px;
@@ -144,92 +403,219 @@ div.ban-do > :not(canvas) {
     sans-serif;
   text-align: center;
 }
-.cho-den i:empty {
-  width: 11px;
-  height: 11px;
-  margin: 0 5px;
+.ban-do-lon .cot li i:empty {
+  background: var(--pink2);
 }
-.cho-den .chinh i {
-  background: #c22a6a;
-}
-.cho-den .viec i {
-  background: var(--lime);
-}
-.cho-den small {
+.ban-do-lon .cot li small {
   margin-left: auto;
   color: var(--soft);
   font-weight: 400;
   font-size: 13px;
   white-space: nowrap;
 }
-.cho-den .nghi span {
+.ban-do-lon .cot li .nghi span {
   color: var(--soft);
 }
-
+.ban-do-lon .cot .nut {
+  justify-content: center;
+  min-height: 44px;
+}
+.ban-do-lon .cot .nut small {
+  font-weight: 400;
+  font-size: 13.5px;
+}
+.ban-do-lon .ds-vung {
+  display: grid;
+  gap: 1px;
+}
+.ban-do-lon .cot .ds-vung button {
+  min-height: 41px;
+}
+.ban-do-lon .ds-vung .chu {
+  flex: 1;
+  min-width: 0;
+}
+.ban-do-lon .ds-vung b {
+  display: block;
+  font-weight: 600;
+}
+.ban-do-lon .ds-vung .chua b {
+  font-weight: 400;
+  color: var(--soft);
+  font-size: 14px;
+}
+.ban-do-lon .giai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.ban-do-lon .giai span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ban-do-lon .giai p {
+  flex-basis: 100%;
+  text-wrap: balance;
+}
+.ban-do-lon .anh-vung {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  background: var(--mist);
+}
+.ban-do-lon .cot :is(.viec, .the-dat) {
+  display: block;
+  width: 100%;
+  padding: 9px 11px;
+  background: var(--mist);
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ban-do-lon .cot :is(.viec, .the-dat):hover {
+  background: var(--line);
+}
+.ban-do-lon .cot :is(.viec, .the-dat) b {
+  display: block;
+  font-weight: 600;
+}
+.ban-do-lon .cot :is(.viec, .the-dat) span {
+  color: var(--soft);
+}
+.ban-do-lon .cot .viec {
+  border-left: 4px solid var(--lime);
+}
+.ban-do-lon .cot .viec.chinh {
+  border-left-color: #c22a6a;
+}
+.ban-do-lon .cot .the-dat {
+  border-left: 4px solid var(--ink);
+}
+.ban-do-lon .cot .the-dat.xong {
+  border-left-color: var(--teal);
+}
+.ban-do-lon .dan-o {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+}
+.ban-do-lon .dan-o .link {
+  margin-left: 4px;
+  min-height: 34px;
+}
 /* ---------- Màn hình nhỏ ---------- */
 @media (max-width: 760px) {
+  #bang.rong.ban-do {
+    --canh: 100%;
+    width: auto;
+    max-height: calc(100% - 16px);
+  }
+  #bang.ban-do > header {
+    padding: 8px 6px 8px 14px;
+  }
+  #bang.ban-do > header > span:first-child {
+    display: none;
+  }
+  #bang .mo.nut {
+    padding: 0 10px;
+    font-size: 14px;
+  }
   .ban-do-lon {
     grid-template-columns: 1fr;
-    --canh: 100%;
   }
-  .cho-den {
+  .ban-do-lon .khung {
+    touch-action: pan-y;
+  }
+  .ban-do-lon .cot {
     max-height: none;
   }
-  .cho-den ul {
+  .ban-do-lon .cot li button {
+    min-height: 42px;
+  }
+  .ban-do-lon .cot section ul {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0 8px;
   }
-  .cho-den button {
-    min-height: 42px;
-  }
-  .cho-den small {
+  .ban-do-lon .cot section li small {
     display: none;
   }
-  .noi-chon {
-    font-size: 11px;
-    padding: 0 4px;
+  .ban-do-lon .nhan {
+    min-height: 26px;
+    padding: 0 6px;
+    font-size: 12px;
+    gap: 3px;
   }
-  .so-quan {
+  .ban-do-lon .khung .nhan :is(.viec-so, .dat-so) {
     width: 17px;
     height: 17px;
-    font-size: 10px;
-    line-height: 17px;
   }
-  .nha-ban {
-    font-size: 11px;
-    padding: 1px 5px;
+  .ban-do-lon .nhan .dat-so svg {
+    width: 11px;
+    height: 11px;
   }
-  .ghim b {
-    font-size: 11.5px;
-    padding: 2px 7px;
+  .ban-do-lon .noi-chon,
+  .ban-do-lon .ghim b,
+  .ban-do-lon .lo span,
+  .ban-do-lon .nha-ban {
+    font-size: 12px;
+    padding: 1px 6px;
+  }
+  .ban-do-lon .so-quan {
+    width: 19px;
+    height: 19px;
+    line-height: 19px;
+  }
+  .ban-do-lon .lo.nep-phai span {
+    translate: -24% 0;
+  }
+  .ban-do-lon .lo.nep-trai span {
+    translate: 24% 0;
+  }
+  .ban-do-lon .chin {
+    left: 8px;
+    bottom: 8px;
+    grid-template-columns: repeat(3, 24px);
+  }
+  .ban-do-lon .chin button {
+    height: 24px;
   }
 }
 @media (max-height: 480px) {
-  .ban-do-lon {
-    --canh: min(100vh - 90px, 52vw);
+  #bang.rong.ban-do {
+    --canh: min(100vh - 82px, 52vw);
   }
-  /* bản đồ nhỏ xíu thì quán chỉ còn là chấm tròn, tên quán đã có ở danh sách bên cạnh */
-  .noi-chon {
-    font-size: 11px;
-    padding: 0 4px;
-    line-height: 1.35;
+  .ban-do-lon .noi-chon,
+  .ban-do-lon .nha-ban,
+  .ban-do-lon .ghim b {
+    font-size: 11.5px;
+    padding: 0 5px;
   }
-  .so-quan {
+  .ban-do-lon .so-quan {
     width: 10px;
     height: 10px;
     font-size: 0;
   }
-  .nha-ban {
-    font-size: 11px;
-    padding: 0 5px;
+  .ban-do-lon .nhan {
+    min-height: 24px;
+    font-size: 12px;
   }
-  .ghim b {
-    max-width: 118px;
-    font-size: 11.5px;
-    padding: 1px 6px;
+  .ban-do-lon .lo.nep-phai span {
+    translate: -24% 0;
   }
-  .ban-day {
-    display: none;
+  .ban-do-lon .chin {
+    left: 6px;
+    bottom: 6px;
+    padding: 3px;
+    grid-template-columns: repeat(3, 17px);
+  }
+  .ban-do-lon .chin button {
+    height: 17px;
   }
 }

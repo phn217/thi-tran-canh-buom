@@ -22,6 +22,6 @@ export function buildPlaces(S, G, L, scene) {
   buildBoard(kit);
   const flag = buildSchool(kit);
   buildPitch(kit, water);
-  buildFields(kit);
-  return { stalls, flag, water };
+  const garden = buildFields(kit);
+  return { stalls, flag, water, garden };
 }

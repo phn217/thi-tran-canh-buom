@@ -1,5 +1,7 @@
 // Dựng cảnh cho màn kết: ai đứng đâu, dáng gì, và máy quay đặt chỗ nào để thấy rõ họ.
+import { REGION } from '../../data/regions.js';
 import { CAST, byName } from '../../data/residents.js';
+import { centre } from '../world/area.js';
 import { HOUSES, STALLS, houseOf, local } from '../world/map.js';
 import { clear, hidden } from '../world/solid.js';
 import { ME } from '../world/util.js';
@@ -42,7 +44,9 @@ export function createStaging(app) {
     const cast = new Set(borrowed.filter(([c]) => c === crowd).map(([, i]) => i)),
       eye = lens.position;
     for (const p of crowd.p)
-      p.veil = !!at && p.i !== ME && !cast.has(p.i) && (Math.hypot(p.x - eye.x, p.z - eye.z) < 2.3 || between(p, at, eye) < 0.4);
+      p.veil =
+        !app.town.regions.shown(p.x, p.z) ||
+        (!!at && p.i !== ME && !cast.has(p.i) && (Math.hypot(p.x - eye.x, p.z - eye.z) < 2.3 || between(p, at, eye) < 0.4));
   };
 
   /* ---------- Bến xe: mọi người ra tiễn ---------- */
@@ -134,6 +138,20 @@ export function createStaging(app) {
     return best.turn;
   };
 
+  /* Bay tới lô đất của vùng k, hoặc nhìn cả vùng nếu đang kể chuyện nhà mới. Trả về chỗ đang nhìn */
+  G.region = (k, homes) => {
+    const { x, z } = centre(k),
+      [p, t] = homes ? REGION[k].mat : REGION[k].dat.may,
+      at = ([a, b, c]) => (homes ? { x: a, y: b, z: c } : { x: x + a, y: c, z: z + b });
+    app.view.auto = false;
+    /* Ống kính lúc này hẹp hơn, mỗi bên lại chỉ được nửa khung hình, nên lùi ra xa và nhấc lên cao thêm */
+    const a = at(p),
+      b = at(t),
+      back = o => b[o] + (a[o] - b[o]) * 1.6;
+    app.cam.go('tren', calm.matches ? 0.01 : 1.5, { t: b, p: { x: back('x'), y: Math.max(back('y'), 2.4) + 1, z: back('z') } });
+    return { ...b, a: 0 };
+  };
+
   /* ---------- Tấm hình chia tay: bạn đứng giữa những người quý bạn, trước nhà bà Sáu ---------- */
   G.group = () => {
     const all = [...new Set([byName['Bà Sáu'], byName['Hạnh'], ...G.friends(10)])].slice(0, 9),
@@ -174,7 +192,7 @@ export function createStaging(app) {
   G.free = () => {
     app.posing = false;
     app.town.life.hush(false);
-    Object.assign(app.cam.orbit, { minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity, maxDistance: 74 });
+    Object.assign(app.cam.orbit, { minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity, maxDistance: app.cam.far });
   };
   return G;
 }

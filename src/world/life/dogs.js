@@ -1,5 +1,6 @@
 // Ba con chó: đi loanh quanh, được vuốt thì chạy theo bạn một lúc.
-import { ROADS, groundY } from '../map.js';
+import { ROADS } from '../map.js';
+import { groundY } from '../ground.js';
 import { collide } from '../solid.js';
 import { route } from '../route.js';
 import { turn } from '../util.js';

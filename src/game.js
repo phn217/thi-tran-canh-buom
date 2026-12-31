@@ -3,6 +3,7 @@ import { Timeline } from './sim/timeline.js';
 import { actKey } from './sim/acts.js';
 import { R } from './sim/rng.js';
 import { alts, line, plain } from './sim/text.js';
+import { leave, settle } from './sim/settle.js';
 import { byName } from '../data/residents.js';
 
 const KEY = 'thi-tran-canh-buom';
@@ -38,8 +39,8 @@ export class Game {
     return this.S.me?.$ ?? 0;
   }
   sync() {
-    this.S = this.B.world(this.day, this.h + 1);
-    this.SA = this.A === this.B ? this.S : this.A.world(this.day, this.h + 1);
+    this.S = settle(this.B.world(this.day, this.h + 1));
+    this.SA = this.A === this.B ? this.S : settle(this.A.world(this.day, this.h + 1));
   }
 
   /* Bạn vừa xuống xe */
@@ -140,9 +141,12 @@ export class Game {
       return;
     }
     this.hour = this.h + 1;
-    this.B.step(this.S);
-    if (this.A !== this.B) this.A.step(this.SA);
-    else this.SA = this.S;
+    this.B.step(leave(this.S));
+    settle(this.S);
+    if (this.A !== this.B) {
+      this.A.step(leave(this.SA));
+      settle(this.SA);
+    } else this.SA = this.S;
   }
   jump(day, hour) {
     this.day = day;

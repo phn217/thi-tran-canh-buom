@@ -1,13 +1,17 @@
-// Xe máy chạy ngang thị trấn, và chiếc xe khách ở bến.
+// Xe máy chạy vòng quanh thung lũng, và chiếc xe khách ở bến.
 import * as THREE from 'three';
 import { make, MAT } from '../build.js';
-import { ROADS } from '../map.js';
+import { mulberry } from '../../sim/rng.js';
 import { bike } from '../street.js';
+import { turn } from '../util.js';
 import { color as C, inst, put } from './kit.js';
+import { TRACKS, spotOn } from './tracks.js';
+
+const FIRST = 9; // chín chiếc đầu dùng chung dãy số ngẫu nhiên với chó, gà, bướm nên không được bớt
 
 export function createTraffic(scene, rnd, pick) {
-  /* Xe máy chạy ngang thị trấn */
-  const NB = 9,
+  const NB = 18,
+    own = mulberry(1207),
     bikes = inst(scene, s => bike(s, '#ffffff'), NB),
     rider = inst(
       scene,
@@ -31,9 +35,13 @@ export function createTraffic(scene, rnd, pick) {
     );
   const cols = ['#c2452d', '#2b6f8f', '#f2c14e', '#4c8c5a', '#e8ecea', '#7b4f8a'];
   const rd = Array.from({ length: NB }, (_, i) => {
-    bikes.setColorAt(i, C.set(pick(cols)));
-    rider.setColorAt(i, C.set(pick(cols)));
-    return { x: i % 2, line: ROADS[i % 3], dir: i % 4 < 2 ? 1 : -1, p: (rnd() - 0.5) * 42, v: 2.4 + rnd() * 1.4, k: 1, on: 1 };
+    const any = i < FIRST ? pick : a => a[Math.floor(own() * a.length)],
+      r = i < FIRST ? rnd : own;
+    bikes.setColorAt(i, C.set(any(cols)));
+    rider.setColorAt(i, C.set(any(cols)));
+    const way = TRACKS[(i * 5) % TRACKS.length],
+      b = { way, s: r() * way.long, v: 2.4 + r() * 1.4, k: 1, on: 1 };
+    return Object.assign(b, spotOn(way, b.s));
   });
 
   /* Xe khách */
@@ -72,28 +80,27 @@ export function createTraffic(scene, rnd, pick) {
     hush(on) {
       for (const m of [bikes, rider, rest]) m.visible = !on;
     },
-    /* Có người đứng trước đầu xe thì xe dừng */
-    step(dt, hour, me) {
+    /* Có người đứng trước đầu xe thì xe dừng. shown cho biết chỗ nào đang hiện ra */
+    step(dt, hour, me, shown = () => true) {
       const busy = hour > 5.2 && hour < 21.5;
       rd.forEach((b, i) => {
-        const o = b.dir * 0.48,
-          x = b.x ? b.p : b.line - o,
-          z = b.x ? b.line + o : b.p;
-        let stop = 0;
-        if (me) {
-          const f = b.dir * ((b.x ? me.x : me.z) - b.p),
-            s = Math.abs((b.x ? me.z : me.x) - (b.x ? z : x));
-          if (f > 0 && f < 1.5 && s < 0.4) stop = 1;
-        }
+        const dx = Math.sin(b.a),
+          dz = Math.cos(b.a),
+          mx = me ? me.x - b.x : 99,
+          mz = me ? me.z - b.z : 99,
+          f = mx * dx + mz * dz,
+          s = Math.abs(mx * dz - mz * dx),
+          stop = f > 0 && f < 1.5 && s < 0.4;
         b.k += ((stop ? 0 : 1) - b.k) * Math.min(1, dt * 5);
-        b.p += b.dir * b.v * b.k * dt;
-        if (Math.abs(b.p) > 21.2) {
-          b.p = -21.2 * b.dir;
-          b.on = busy ? 1 : 0;
-          b.line = pick(ROADS);
-        }
-        const a = b.x ? (b.dir * Math.PI) / 2 : b.dir > 0 ? 0 : Math.PI;
-        for (const m of [bikes, rider, rest]) put(m, i, x, 0.11, z, a, b.on ? 1.12 : 0.0001);
+        b.s = (b.s + b.v * b.k * dt) % b.way.long;
+        const q = spotOn(b.way, b.s);
+        b.x = q.x;
+        b.z = q.z;
+        b.a = turn(b.a, q.a, Math.min(1, dt * 9));
+        /* Khuya thì vắng xe, nhưng chỉ biến mất khi ở xa bạn */
+        if (!me || Math.hypot(mx, mz) > 16) b.on += ((busy ? 1 : 0) - b.on) * Math.min(1, dt * 2);
+        const size = shown(b.x, b.z) ? 1.12 * b.on : 0;
+        for (const m of [bikes, rider, rest]) put(m, i, b.x, 0.11, b.z, b.a, Math.max(0.0001, size));
       });
       for (const m of [bikes, rider, rest]) m.instanceMatrix.needsUpdate = true;
     },

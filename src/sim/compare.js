@@ -1,5 +1,9 @@
 // So hai thị trấn vào cùng một lúc: A không có bạn, B có bạn. Trả về những chỗ khác nhau, đáng kể nhất đứng trước.
-import { CAST } from '../../data/residents.js';
+import { BUILDINGS } from '../../data/buildings.js';
+import { REGION } from '../../data/regions.js';
+import { byName } from '../../data/residents.js';
+import { N } from './base.js';
+import { finished } from './growth.js';
 import { rel } from './sim.js';
 import { P, cap, low, tien, bizName, jobName } from './text.js';
 
@@ -8,22 +12,33 @@ const LOVE = ['cuoi', 'hoan', 'chia', 'to', 'dinh'],
 
 /*
  * Mỗi chỗ khác nhau là một mục:
- *   loai  'quan' quán xá, 'doi' yêu và cưới, 'ban' tình làng nghĩa xóm, 'viec' việc làm, 'tien' tiền bạc
+ *   loai  'xay' công trình bạn chọn xây, 'quan' quán xá, 'doi' yêu và cưới, 'ban' tình làng nghĩa xóm, 'viec' việc làm, 'tien' tiền bạc
  *   ten   nói về ai hoặc quán nào
  *   a, b  ra sao khi không có bạn, và khi có bạn
  *   va,vb vui hay buồn ở mỗi bên, từ -1 tới 1
  *   ia,ib sự kiện gần nhất làm nên chuyện đó ở mỗi bên, 0 nếu không có
  *   who   những người trong chuyện
  *   lot,k số nhà và loại hàng nếu là quán. cho: như vậy nhưng ở bên không có bạn, khi hai bên khác nhau
+ *   vung  mã vùng nếu là công trình. nha: đang kể chuyện nhà mới ở vùng đó
  *   w     đáng kể tới đâu
  */
 export function compare(A, B, SA, SB, near = new Set()) {
-  const L = [...shops(SA, SB), ...couples(A, B, SA, SB), ...pairs(A, B, SA, SB, near), ...jobs(SA, SB), ...money(SA, SB)];
+  const grown = built(SB);
+  [SA, SB] = [SA, SB].map(S => ({ ...S, p: S.p.slice(0, N) })); // chỉ so người Phố Cũ, người vùng khác không đổi đời vì bạn
+  const L = [
+    ...grown,
+    ...shops(SA, SB),
+    ...couples(A, B, SA, SB),
+    ...pairs(A, B, SA, SB, near),
+    ...jobs(SA, SB),
+    ...money(SA, SB),
+  ];
   for (const f of L) if (f.who.every(i => near.has(i))) f.w += 12; // người bạn đã gặp thì đáng kể hơn
   return L.sort((x, y) => y.w - x.w);
 }
 /* Đời của người này có rẽ sang hướng khác không */
 export const changed = (SA, SB, i) => {
+  if (i >= N) return false;
   const p = SA.p[i],
     q = SB.p[i];
   return (
@@ -42,6 +57,43 @@ function latest(tl, S, kinds, i, j) {
 }
 const id = e => e?.id || 0;
 
+/* Đất trống đã thành cái gì, và bao nhiêu người vì vậy mà dọn tới Xóm Mới */
+function built(S) {
+  const done = finished(S),
+    came = S.p.filter((p, i) => i >= N && !p.xa && p.home.includes('|nha|')).length,
+    out = done.map(([k, b]) => {
+      const o = BUILDINGS[k][b.c];
+      return {
+        loai: 'xay',
+        ten: REGION[k].dat.ten,
+        vung: k,
+        who: [byName[o.y[0][0]]],
+        w: b.c === 'yen' ? 58 : 76 + o.gia,
+        a: 'còn là lô đất trống',
+        b: b.c === 'yen' ? low(o.gon) : `có ${low(o.ten)}`,
+        va: 0,
+        vb: 1,
+        ia: 0,
+        ib: b.e,
+      };
+    });
+  if (came)
+    out.push({
+      loai: 'xay',
+      ten: REGION.moi.ten,
+      vung: 'moi',
+      nha: true,
+      who: [S.p.findIndex((p, i) => i >= N && !p.xa && p.home.includes('|nha|'))],
+      w: 81,
+      a: 'chỉ có mấy cái nền nhà',
+      b: `có ${came} người dọn tới ở`,
+      va: 0,
+      vb: 1,
+      ia: 0,
+      ib: done[0][1].e,
+    });
+  return out;
+}
 function shops(SA, SB) {
   const out = [],
     index = S => Object.fromEntries(S.b.map(b => [b.owner + b.k, b])),
@@ -145,8 +197,8 @@ function pairs(A, B, SA, SB, near) {
   const out = [],
     mean = (S, i, j) => (rel(S, i, j).a + rel(S, j, i).a) / 2,
     word = v => WORDS.find(([max]) => v < max)[1];
-  for (let i = 0; i < CAST.length; i++)
-    for (let j = i + 1; j < CAST.length; j++) {
+  for (let i = 0; i < N; i++)
+    for (let j = i + 1; j < N; j++) {
       if (SA.p[i].love === j || SB.p[i].love === j) continue;
       const x = mean(SA, i, j),
         y = mean(SB, i, j),

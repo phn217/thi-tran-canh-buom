@@ -1,6 +1,7 @@
 // Đường đi của một ván chơi: màn mở đầu, điền phiếu, xuống xe, chơi tiếp, quay lại lựa chọn cũ, màn kết. Và xem thử một tình huống.
 import { Game } from '../game.js';
-import { ME } from '../world/util.js';
+import { SIZE, WORLD } from '../world/area.js';
+import { ME, turn } from '../world/util.js';
 import { START } from '../ui/form.js';
 import { SITUATIONS } from '../../data/situations/index.js';
 import { TOWNS } from '../../data/towns.js';
@@ -15,11 +16,11 @@ export function createFlow(app) {
     drive = null,
     wait = 0,
     seen = false;
-  bus.rotation.y = Math.PI / 2;
   const park = () => {
     drive = null;
     app.busOut = false;
     bus.position.set(PARK.x, 0.1, PARK.z);
+    bus.rotation.y = Math.PI / 2;
   };
   park();
 
@@ -61,6 +62,7 @@ export function createFlow(app) {
     app.day.hush();
     app.input.enabled = true;
     app.use(new Game(raw?.seed ?? app.game.seed));
+    app.explore.load(raw?.mo);
     app.game.jump(app.game.day0, 7);
     F.place();
     app.view.up(0, true);
@@ -109,6 +111,7 @@ export function createFlow(app) {
   };
   F.arrive = async me => {
     app.use(new Game(app.game.seed));
+    app.explore.load();
     app.game.arrive(me);
     app.people.dress(ME, me);
     await app.fade(true, 'Sáu giờ sáng');
@@ -118,13 +121,14 @@ export function createFlow(app) {
     begin();
     app.cam.yaw = Math.PI * 0.47;
     app.busOut = true;
-    drive = { v: 0 };
+    drive = { v: 0, k: 0 };
     hints = guide();
     seen = false;
     await app.fade(false);
   };
   F.resume = async raw => {
     app.use(Game.load(raw));
+    app.explore.load(raw.mo);
     app.people.dress(ME, app.game.me);
     app.walker.bike = !!app.game.flags.xe;
     await app.fade(true);
@@ -240,15 +244,11 @@ export function createFlow(app) {
   }
   F.step = dt => {
     if (drive) {
-      drive.v = Math.min(4.2, drive.v + dt * 1.1);
-      bus.position.x += drive.v * dt;
-      if (bus.position.x > 24) {
+      drive.v = Math.min(drive.k ? 6.5 : 4.2, drive.v + dt * 1.1);
+      if (roll(drive.v * dt)) {
         park();
-        if (app.mode === 'ket') {
-          app.busOut = true;
-          bus.position.x = 99;
-        }
-      } // ở màn kết thì xe đi luôn
+        if (app.mode === 'ket') vanish(); // ở màn kết thì xe đi luôn
+      }
     }
     seen ||= app.mode === 'choi' && app.view.high;
     const now = app.mode === 'choi' && !app.busy() && !app.view.high ? hints[0] : null;
@@ -258,11 +258,36 @@ export function createFlow(app) {
     }
     app.hud.hint(now ? now.cau : '');
   };
+  /* Đường xe chạy: ra Bến Sông, rẽ trái, đi thẳng lên phía bắc tới khi khuất. Trả về true khi hết đường */
+  const WAY = [
+    { x: SIZE - 1.6, z: PARK.z },
+    { x: SIZE + 0.55, z: -1.7 },
+    { x: SIZE + 0.55, z: -WORLD - 46 },
+  ];
+  function roll(d) {
+    const to = WAY[drive.k],
+      dx = to.x - bus.position.x,
+      dz = to.z - bus.position.z,
+      l = Math.hypot(dx, dz);
+    bus.position.x += (dx / l) * Math.min(d, l);
+    bus.position.z += (dz / l) * Math.min(d, l);
+    bus.rotation.y = turn(bus.rotation.y, Math.atan2(dx, dz), Math.min(1, d * 1.6));
+    if (l <= d) drive.k++;
+    return drive.k >= WAY.length;
+  }
+  function vanish() {
+    app.busOut = false;
+    bus.position.set(PARK.x, -9, PARK.z);
+  }
   /* Xe rời bến. gone: đi mất luôn, khỏi xem nó chạy */
   F.driveOff = gone => {
+    park();
+    if (gone) {
+      vanish();
+      return bus;
+    }
     app.busOut = true;
-    bus.position.set(gone ? 99 : PARK.x, 0.1, PARK.z);
-    drive = gone ? null : { v: 0 };
+    drive = { v: 0, k: 0 };
     return bus;
   };
   F.hintless = () => {

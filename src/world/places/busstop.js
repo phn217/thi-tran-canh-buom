@@ -1,6 +1,7 @@
 // Bến xe ở ngã tư giữa.
 import * as THREE from 'three';
-import { STOP, XE_OM, groundY } from '../map.js';
+import { STOP, XE_OM } from '../map.js';
+import { groundY } from '../ground.js';
 import { disc, rect, roof } from '../solid.js';
 import { signMat } from '../signs.js';
 import { bike } from '../street.js';

@@ -1,6 +1,7 @@
 // Bắt chuyện với bất kỳ ai ngoài đường. Lời thoại nằm ở data/chat.js, ở đây chỉ có cách chọn câu và hậu quả.
 import * as C from '../../data/chat.js';
 import { ITEMS } from '../../data/items.js';
+import { VILLAGES } from '../../data/newcomers.js';
 import { CAST } from '../../data/residents.js';
 import { KINDS } from '../../data/shops.js';
 import { R } from '../sim/rng.js';
@@ -372,6 +373,12 @@ export class Talk {
     this.fx.push(['biet', rumorKey(r)]);
   }
   async news() {
+    const V = VILLAGES[CAST[this.i].vung];
+    if (V) {
+      this.did('tin');
+      await this.say(this.pick(V.tin, 'tin'));
+      return;
+    }
     const { S, i, T, a } = this,
       know = S.p[i].know,
       hot = r => Math.abs(r.neg) + r.day * 0.15;

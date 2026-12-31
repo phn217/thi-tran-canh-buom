@@ -9,6 +9,8 @@ import { buildSky } from './sky.js';
 import { buildLife } from './life.js';
 import { POND, local, HOUSES } from './map.js';
 import { TAGS, rect, roof } from './solid.js';
+import { createRegions } from './regions.js';
+import { buildEdges } from './regions/edges.js';
 
 export function createTown() {
   const scene = new THREE.Scene(),
@@ -24,7 +26,10 @@ export function createTown() {
     shops = buildLots(scene),
     life = buildLife(scene);
   scene.add(S.meshes(MAT.solid), G.meshes(MAT.glow, false), L.meshes(MAT.lamp, false));
-  const sky = buildSky(scene);
+  buildEdges(scene);
+  const sky = buildSky(scene),
+    regions = createRegions(scene, places.garden);
+  regions.build('pho');
 
   /* Rạp cưới và đêm hội, chỉ hiện khi tới ngày */
   const extra = (fn, m = MAT.solid) => {
@@ -121,12 +126,17 @@ export function createTown() {
     get look() {
       return look;
     },
+    regions,
     setHour: (h, w) => sky.setHour(h, w),
     setMode: sky.setMode,
     focus: sky.focus,
+    /* Vùng nào hiện, vùng nào ẩn. Có thay đổi thì xếp lại đèn đường */
+    view(...o) {
+      if (regions.view(...o)) sky.relight(regions.lamps());
+    },
     step(dt, hour, me, cam) {
       time += dt;
-      life.step(dt, hour, me);
+      life.step(dt, hour, me, regions.shown);
       sky.step(dt, cam);
       places.flag.rotation.y = Math.sin(time * 1.4) * 0.18;
     },

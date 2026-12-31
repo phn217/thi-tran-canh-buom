@@ -1,21 +1,24 @@
 // Những gì ở quanh bạn: dấu chỉ đường, tên người, lời nói trên đầu, nút hành động, và chạm một chỗ để đi tới.
 import * as THREE from 'three';
+import { REGION } from '../../data/regions.js';
 import { CAST } from '../../data/residents.js';
 import { bubble, jobName, low } from '../sim/text.js';
 import { rumorKey } from '../sim/acts.js';
-import { make, MAT } from '../world/build.js';
-import { BOARD, EDGE, HOUSES, houseOf, local, heightOf, groundY } from '../world/map.js';
+import { BOARD, HOUSES, houseOf, local, heightOf } from '../world/map.js';
+import { groundY } from '../world/ground.js';
+import { WORLD, place } from '../world/area.js';
 import { collide, clear } from '../world/solid.js';
+import { createProps } from './props.js';
 
 const NAMES = 5.5,
-  HEAR = 8; // thấy tên người và nghe được lời nói trong bấy nhiêu ô
+  HEAR = 8, // thấy tên người và nghe được lời nói trong bấy nhiêu ô
+  CALL = 46; // chuyện ở vùng khác thì tới gần cỡ này mới có dấu chỉ đường, còn không thì coi trên bản đồ
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export function createAround(app) {
-  const A = {},
+  const A = { prop: createProps(app) },
     ray = new THREE.Raycaster(),
     mouse = new THREE.Vector2(),
-    floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.12),
     hit = new THREE.Vector3(),
     dir = new THREE.Vector3();
   const door = local(houseOf('h1'), 0, 0.55),
@@ -81,7 +84,7 @@ export function createAround(app) {
     return flat(p, q) < 1.1 && Math.cos(Math.atan2(q.x - p.x, q.z - p.z) - p.a) > 0.7;
   }
   function action() {
-    const { walker, story, join } = app,
+    const { walker, story, join, lots } = app,
       p = walker.p;
     focus = -1;
     if (join.on) return { cau: 'Thôi, đi tiếp', run: join.stop };
@@ -98,6 +101,8 @@ export function createAround(app) {
     }
     if (flat(p, BOARD) < 1.35) return { cau: 'Đọc bảng tin', run: () => app.board.open() };
     if (flat(p, door) < 0.8) return { cau: 'Vào nhà nghỉ', run: app.rest };
+    const lot = lots.near(p);
+    if (lot) return { cau: lots.act(lot), run: () => lots.visit(lot) };
     if (j) return { cau: j.cau, run: () => join.start(j) };
     const b = walker.bench();
     return b ? { cau: 'Ngồi xuống ghế', run: () => walker.sit(b) } : null;
@@ -122,11 +127,13 @@ export function createAround(app) {
   const pull = c => ((c.s?.uu ?? 3) > 12 ? 0.1 : (c.s?.uu ?? 3) >= 8 ? 0.6 : 1); // chuyện lớn thì coi như ở gần hơn
   function marks() {
     const high = app.view.high,
-      L = app.story.on.map(c => {
-        const { x, z } = app.story.spot(c),
-          at = { x, y: groundY(x, z) + (high ? 1.7 : 1.35), z };
-        return { c, at, d: app.far(at), out: app.labels.out(app.labels.at(at.x, at.y, at.z)) };
-      });
+      L = app.story.on
+        .filter(c => high || !c.s?.vung || app.far(app.story.spot(c)) < CALL)
+        .map(c => {
+          const { x, z } = app.story.spot(c),
+            at = { x, y: groundY(x, z) + (high ? 1.7 : 1.35), z };
+          return { c, at, d: app.far(at), out: app.labels.out(app.labels.at(at.x, at.y, at.z)) };
+        });
     L.sort((a, b) => a.out - b.out || a.d * pull(a.c) - b.d * pull(b.c)); // đặt những dấu đang thấy trước, rồi tới dấu ở mép
     let side = 0;
     for (const { c, at, d, out } of L) {
@@ -140,6 +147,27 @@ export function createAround(app) {
         main,
         edge: !high && out && side++ < SIDE,
         onclick: () => app.goScene(c),
+      });
+      if (box) boxes.push(box);
+    }
+    if (!high) plots();
+  }
+  /* Dấu sẫm trên lô đất trống ở gần */
+  function plots() {
+    for (const k of app.explore.known) {
+      if (!app.lots.free(k)) continue;
+      const { u, v, xem } = REGION[k].dat,
+        q = place(k, u, v),
+        at = { x: q.x, y: groundY(q.x, q.z) + 1.5, z: q.z },
+        d = app.far(at),
+        door = place(k, ...xem);
+      if (d > 20 || app.labels.out(app.labels.at(at.x, at.y, at.z)) || near?.cau === app.lots.act(k)) continue;
+      const box = app.labels.mark('dat.' + k, {
+        ...at,
+        title: 'Đất trống',
+        dist: d,
+        kind: 'dat',
+        onclick: () => app.walker.goTo(collide(door, 0.16), () => app.lots.visit(k)),
       });
       if (box) boxes.push(box);
     }
@@ -180,7 +208,7 @@ export function createAround(app) {
       reach = high ? 14 : HEAR;
     turn += dt / 4.6;
     const L = [];
-    for (const t of G.S.talk) {
+    for (const t of [...G.S.talk, ...crowd.chat]) {
       const a = crowd.p[t.a],
         b = crowd.p[t.b];
       if (!a || !b || a.hide || b.hide || crowd.s[t.a].path || crowd.s[t.b].path || crowd.s[t.a].held || crowd.s[t.b].held)
@@ -242,11 +270,30 @@ export function createAround(app) {
     }
     return best;
   }
+  /* Dò theo tia nhìn từng bước ngắn cho tới lúc chạm đất: có đồi, có cầu nên không thể coi đất là phẳng */
+  function land(r) {
+    const under = t => {
+      r.at(t, hit);
+      return hit.y < groundY(hit.x, hit.z);
+    };
+    for (let t = 0.3; t < 90; t += 0.3)
+      if (under(t)) {
+        let a = t - 0.3,
+          b = t;
+        for (let k = 0; k < 8; k++) {
+          const m = (a + b) / 2;
+          if (under(m)) b = m;
+          else a = m;
+        }
+        under(b);
+        return true;
+      }
+    return false;
+  }
   function ground(x, y) {
     mouse.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2);
     ray.setFromCamera(mouse, app.cam.cam);
-    if (!ray.ray.intersectPlane(floor, hit) || Math.max(Math.abs(hit.x), Math.abs(hit.z)) > EDGE || !seen(hit.x, 0.2, hit.z))
-      return null;
+    if (!land(ray.ray) || Math.max(Math.abs(hit.x), Math.abs(hit.z)) > WORLD || !seen(hit.x, hit.y + 0.08, hit.z)) return null;
     return collide({ x: hit.x, z: hit.z }, 0.16);
   }
   A.tap = (x, y) => {
@@ -324,44 +371,6 @@ export function createAround(app) {
       chase();
     }
   }
-
-  /* ---------- Món đồ nằm chờ bạn dưới đất ---------- */
-  const props = {
-    vi: make(s => {
-      // cái ví da, ló ra tờ tiền và góc tấm hình
-      s.box(0.15, 0.03, 0.1, '#7a4a2c', 0, 0.005, 0);
-      s.box(0.15, 0.012, 0.1, '#5e3620', 0, 0.026, 0.004, 0.16);
-      s.box(0.11, 0.006, 0.05, '#3f8f6a', 0.01, 0.02, -0.055, 0, 0.12);
-      s.box(0.045, 0.006, 0.05, '#fbfdfc', -0.045, 0.022, -0.058, 0, -0.2);
-    }),
-    vong: make(s => {
-      // cái võng ngoài hiên, mắc giữa hai cọc gỗ
-      for (const x of [-0.74, 0.74]) {
-        s.cyl(0.03, 0.035, 0.82, '#8a5f3c', x, 0.41, 0, 8);
-        s.cyl(0.09, 0.1, 0.05, '#6b4a33', x, 0.025, 0, 8);
-      }
-      const N = 14,
-        y = u => 0.17 + u * u * 0.42; // võng trũng ở giữa
-      for (let k = 0; k < N; k++) {
-        const u = ((k + 0.5) / N) * 2 - 1,
-          slope = Math.atan((u * 0.84) / 0.58);
-        s.box(0.092, 0.012, 0.34 - Math.abs(u) * 0.2, k % 3 === 1 ? '#f2c14e' : '#c2452d', u * 0.58, y(u), 0, 0, 0, slope);
-      }
-      for (const q of [-1, 1]) s.box(0.2, 0.012, 0.02, '#e8dcc0', q * 0.655, 0.63, 0, 0, 0, q * 0.72);
-    }),
-  };
-  for (const k in props) {
-    props[k] = props[k].mesh(MAT.solid);
-    props[k].visible = false;
-    app.town.scene.add(props[k]);
-  }
-  A.prop = (c, on) => {
-    const m = props[c.vat];
-    if (!m) return;
-    m.visible = on;
-    m.position.set(c.x, groundY(c.x, c.z) + 0.01, c.z);
-    m.rotation.y = c.ids.length ? c.a : 0.7;
-  };
 
   /* ---------- Mỗi khung hình ---------- */
   A.step = dt => {

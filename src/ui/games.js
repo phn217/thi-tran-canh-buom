@@ -193,7 +193,7 @@ export function createGames(app) {
       3,
     ).entries()) {
       hint.textContent = `${set.goi} thứ ${q + 1}: ${who[i]} gọi gì?`;
-      cards.forEach((c, k) => c.classList.toggle('hoi', k === i));
+      cards.forEach((c, k) => c.classList.toggle('dang-hoi', k === i));
       const k = await new Promise(r => {
         const btns = take(what, n, 4 + q).map(w => h('button', { type: 'button', onclick: () => r(w) }, w));
         $('.mon', stage)?.remove();

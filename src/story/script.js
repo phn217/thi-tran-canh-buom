@@ -27,7 +27,7 @@ const MOOD = {
   im: ['dung', -0.2, 0],
   'thở dài': ['tay', -0.5, -0.7],
 };
-const LINE = /^([^:()\n]{1,16}?)(?:\s*\(([^)]+)\))?:\s+([\s\S]+)$/,
+const LINE = /^([^:()\n]{1,20}?)(?:\s*\(([^)]+)\))?:\s+([\s\S]+)$/,
   OTHER = ['Bạn', 'Loa phường', 'Mít', 'Điện thoại', 'Cả xóm', 'Tụi nhỏ'];
 export function parse(s) {
   const m = LINE.exec(s);

@@ -29,4 +29,9 @@ export const ITEMS = {
   trau: { ten: 'Miếng trầu têm sẵn', tang: 1, hop: c => gia(c) && c.g === 'f' },
   dau: { ten: 'Chai dầu gió', tang: 1, hop: gia },
   khan: { ten: 'Khăn tay thêu hoa', tang: 1, hop: mong },
+  /* đồ ở các vùng quanh Phố Cũ */
+  coi: { ten: 'Cái còi của ông Rạng' },
+  chelua: { ten: 'Gói chè Lụa', tang: 1, hop: c => c.age > 24 },
+  chenmen: { ten: 'Cái chén men vàng', tang: 1, hop: c => gia(c) || mong(c) },
+  chesen: { ten: 'Gói chè ướp sen', tang: 1, hop: c => gia(c) || mong(c) },
 };

@@ -5,7 +5,7 @@ import { Timeline } from '../src/sim/timeline.js';
 import { stepHour } from '../src/sim/sim.js';
 import * as T from '../src/sim/text.js';
 import { compare } from '../src/sim/compare.js';
-import { CAST } from '../data/residents.js';
+import { CAST, NATIVES } from '../data/residents.js';
 const bad = s => typeof s !== 'string' || !s.length || /[{}⟦⟧]|undefined|NaN|null|  /.test(s);
 for (const seed of [58, 4, 77])
   test('mọi câu chữ đều đủ chỗ trống, thị trấn ' + seed, () => {
@@ -34,7 +34,7 @@ for (const seed of [58, 4, 77])
         assert.ok(!bad(s), t.k + ' ' + s);
       }
       if (S.hour % 3 === 0)
-        CAST.forEach((c, i) => {
+        CAST.slice(0, NATIVES).forEach((c, i) => {
           for (const s of [T.doing(S, i, (S.hour + 23) % 24), T.jobName(S, i), T.moodWord(S.p[i])])
             assert.ok(!bad(T.plain(s)), c.short + ' ' + s);
           const m = T.mind(S, i);

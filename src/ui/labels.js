@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { $, h } from './dom.js';
 
 const v = new THREE.Vector3();
-const FIXED = ['.lich', '.vi', '.thiep', '.ban-nho', '#nut', '#tin']; // những khung luôn hiện, dấu và lời nói không nằm đè lên
+const FIXED = ['.lich', '.hai-the', '.thiep', '.ban-nho', '#nut', '#tin']; // những khung luôn hiện, dấu và lời nói không nằm đè lên
 
 export function createLabels(app) {
   const root = $('#noi'),
@@ -81,7 +81,7 @@ export function createLabels(app) {
     return walls.some(o => over({ x: p.x, y: p.y - 29, w: 130, h: 58 }, o));
   };
   /* Dấu chỉ đường: ở ngoài màn hình thì bám mép và chỉ hướng. Dấu đặt sau tránh các dấu đặt trước. Trả về khung chữ */
-  L.mark = (id, { x, y, z, title, dist, main, edge = true, onclick }) => {
+  L.mark = (id, { x, y, z, title, dist, main, kind = '', edge = true, onclick }) => {
     const p = L.at(x, y, z),
       off = L.out(p),
       { slim, pad, top, bot } = inner(),
@@ -93,6 +93,7 @@ export function createLabels(app) {
     e.style.display = '';
     e.classList.toggle('mep', off);
     e.classList.toggle('chinh', !!main);
+    e.classList.toggle('dat', kind === 'dat');
     if (e.dataset.t !== title) {
       e.dataset.t = title;
       e.children[1].textContent = title;

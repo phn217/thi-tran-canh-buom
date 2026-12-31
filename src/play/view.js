@@ -1,5 +1,6 @@
 // Hai cách nhìn: từ trên cao xoay tròn 360 độ, và đi dưới phố (sau lưng hoặc bằng mắt mình).
 import { $, $$, show, icon } from '../ui/dom.js';
+import { inOldTown } from '../world/area.js';
 import { clamp } from '../world/util.js';
 import { feel } from '../player/feel.js';
 
@@ -30,7 +31,7 @@ export function createView(app) {
   /* ---------- Đổi cách nhìn ---------- */
   V.up = (sec = 1.6, wide = false) => {
     const p = app.walker.p,
-      k = wide ? 0 : 0.6,
+      k = wide ? 0 : inOldTown(p.x, p.z) ? 0.6 : 0.92, // ở Phố Cũ thì nhìn vào giữa thị trấn, ở vùng khác thì nhìn chỗ đang đứng
       t = { x: p.x * k, y: 0, z: p.z * k },
       a = wide ? -2.5 : C.yaw,
       d = C.tall ? 58 : 42;
@@ -139,8 +140,9 @@ export function createView(app) {
         fx = -off.x / L,
         fz = -off.z / L,
         s = off.length() * 0.55 * dt;
-      O.target.x = clamp(O.target.x + (fx * I.y - fz * I.x) * s, -20, 20);
-      O.target.z = clamp(O.target.z + (fz * I.y + fx * I.x) * s, -20, 20);
+      O.target.x += (fx * I.y - fz * I.x) * s;
+      O.target.z += (fz * I.y + fx * I.x) * s;
+      C.keep(O.target);
     }
     cam.position.copy(O.target).add(off);
     O.autoRotate = V.auto;

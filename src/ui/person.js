@@ -1,8 +1,9 @@
 // Hồ sơ một người: đang làm gì, nghĩ gì, quý bạn tới đâu, thân với ai, nhớ chuyện gì.
-import { h } from './dom.js';
+import { h, icon } from './dom.js';
 import { portrait } from './face.js';
 import { reasons } from './why.js';
-import { CAST } from '../../data/residents.js';
+import { CAST, NATIVES } from '../../data/residents.js';
+import { REGION } from '../../data/regions.js';
 import { line, rich, plain, P, low, jobName, doing, mind, moodWord, traitWords, relWord, topRels, dong } from '../sim/text.js';
 
 /* Người này coi bạn là gì */
@@ -11,7 +12,7 @@ export function bond(m) {
   const a = m.a;
   if (a < -40) return ['Không muốn thấy mặt bạn', a];
   if (a < -8) return ['Đang giận bạn', a];
-  if (a < 6) return ['Biết bạn là khách nhà bà Sáu', a];
+  if (a < 6) return ['Biết mặt bạn', a];
   if (a < 18) return ['Thấy mến bạn', a];
   if (a < 36) return ['Quý bạn', a];
   if (a < 60) return ['Coi bạn là bạn thân', a];
@@ -32,7 +33,8 @@ export function createPerson(app) {
       me = S.me?.rel[i],
       look = !S.me,
       open = look || (me?.a || 0) >= 8;
-    const events = p.mem.map(m => tl.ev(m[0])).filter(e => e && (e.d < G.day || e.h <= G.h));
+    const past = i < NATIVES ? p.mem.map(m => tl.ev(m[0])) : tl.log.filter(e => e.t === 'ban' && e.who.includes(i)),
+      events = past.filter(e => e && (e.d < G.day || (e.d === G.day && e.h <= G.h)));
     const last = events
       .filter(e => e.who[0] === i && e.why?.length && G.day - e.d < 9)
       .sort((x, y) => y.w - (G.day - y.d) * 2 - x.w + (G.day - x.d) * 2)[0];
@@ -80,12 +82,12 @@ export function createPerson(app) {
         ),
       );
     app.panel.open('nguoi', c.name, body, {
-      sub: `${c.age} tuổi, ${low(jobName(S, i))}`,
+      sub: `${c.age} tuổi, ${low(jobName(S, i))}${c.vung ? ', ở ' + REGION[c.vung].ten : ''}`,
       hinh: portrait(app.looks(i), { vui: p.mood / 45, size: 64 }),
     });
   };
 }
-/* Danh sách 100 người, gõ để tìm */
+/* Danh sách mọi người, gõ để tìm */
 const bare = s =>
   s
     .normalize('NFD')
@@ -94,11 +96,11 @@ const bare = s =>
     .toLowerCase();
 export function peopleList(app) {
   const S = app.game.S,
-    input = h('input', { type: 'search', placeholder: 'Tìm theo tên hoặc nghề', 'aria-label': 'Tìm người' }),
+    input = h('input', { type: 'search', placeholder: 'Tìm theo tên, nghề hoặc vùng', 'aria-label': 'Tìm người' }),
     box = h('div', { class: 'nguoi-ds' });
   const score = (i, q) => {
     const n = bare(CAST[i].name),
-      all = n + ' ' + bare(CAST[i].short + ' ' + jobName(S, i));
+      all = n + ' ' + bare(CAST[i].short + ' ' + jobName(S, i) + ' ' + REGION[app.folk.region(i)].ten);
     return !q
       ? 0
       : n.split(' ').pop() === q
@@ -114,7 +116,9 @@ export function peopleList(app) {
   const fill = () => {
     const q = bare(input.value.trim()),
       rel = i => S.me?.rel[i]?.a || 0;
-    const L = CAST.map((_, i) => [i, score(i, q)])
+    const L = app.folk
+      .all()
+      .map(i => [i, score(i, q)])
       .filter(x => x[1] < 9)
       .sort((a, b) => a[1] - b[1] || rel(b[0]) - rel(a[0]) || a[0] - b[0]);
     box.innerHTML =
@@ -127,3 +131,9 @@ export function peopleList(app) {
   fill();
   return h('div', { class: 'giay' }, input, box);
 }
+/* Tờ giấy ghi tên mọi người */
+export const createEveryone = app => () =>
+  app.panel.open('moi-nguoi', 'Mọi người', peopleList(app), {
+    sub: `${app.folk.total()} người đang sống ở đây`,
+    hinh: icon('nhom', 26),
+  });

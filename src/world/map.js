@@ -72,15 +72,3 @@ export const local = (h, x, z) => {
     s = Math.sin(h.ry);
   return { x: h.x + x * c + z * s, z: h.z - x * s + z * c };
 };
-
-const roadGap = v => Math.min(Math.abs(v + 12), Math.abs(v), Math.abs(v - 12));
-
-export function groundY(x, z) {
-  if (x > PIER.x0 && x < PIER.x1 && z > PIER.z0 && z < PIER.z1) return 0.24;
-  if (Math.abs(x) > EDGE + 0.4 || Math.abs(z) > EDGE + 0.4) return 0.1;
-  const a = roadGap(x),
-    b = roadGap(z);
-  if (a < LANE || b < LANE) return 0.105;
-  if (a < WALK || b < WALK) return 0.15;
-  return Math.abs(x) < 10.2 && Math.abs(z) < 10.2 ? 0.15 : 0.11;
-}

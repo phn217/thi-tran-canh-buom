@@ -442,6 +442,55 @@ export const PHU = {
   noitro: ['Bạn phụ {a} lặt rau. Lặt hết rổ rau là biết hết chuyện của ba nhà kế bên.|A (cười): Ở lại ăn cơm luôn không?'],
   that: ['Bạn ngồi coi giùm {a} tờ đơn xin việc, gạch bớt một nửa.|A (cười): Ngắn vầy mà nghe giống {as} hơn.'],
   dinh: ['Bạn quét lá sân đình với {a}. Quét xong thì gió đổ xuống một lớp lá mới.|A (cười): Mai còn việc để làm. Vậy là tốt.'],
+  /* người ở các vùng quanh Phố Cũ */
+  do: [
+    'Bạn tát nước trong đò với {a}. Tát tới gáo thứ bốn mươi thì {a} bắt đầu kể chuyện hồi đó.|A (cười): Đò khô rồi. Chuyện thì chưa hết đâu.',
+  ],
+  bun: [
+    'Bạn rửa giùm {a} hai mươi cái tô. Tô thứ mười chín mới sạch bằng tô thứ nhất của {a}.|A (vui): Ngồi xuống ăn một tô đã rồi đi.',
+  ],
+  ghe: ['Bạn trét chai vô mấy kẽ ván với {a}. Tay bạn dính chai, tóc bạn cũng dính chai.|A: Ghe này nổi được là có phần {ay}.'],
+  chup: [
+    'Bạn cầm giùm {a} tấm giấy bạc hắt nắng, đứng yên mười phút.|A (nghĩ): … Con cò bay mất rồi. Mà hình {ay} cầm giấy bạc cũng đẹp.',
+  ],
+  truongga: [
+    'Bạn lau chùm chìa khóa với {a}. Hai mươi mốt chìa, {a} nhớ hết chìa nào mở cửa nào.|A (vui): Chìa số bảy là phòng chờ. Mà phòng chờ có khóa bao giờ đâu.',
+  ],
+  giat: ['Bạn vắt giùm {a} cái mền, mỗi người một đầu, vặn ngược nhau.|A (cười): Vặn cùng chiều thì có mà vắt tới tối.'],
+  mia: ['Bạn ôm mía ra đường với {a}, mỗi chuyến mười cây. Lá mía cắt nhẹ mà nhớ lâu.|A: Bữa sau mặc áo tay dài nghen.'],
+  gac: ['Bạn lau cái chuông báo tàu với {a}. Chuông sáng tới mức soi được mặt.|A (nghĩ): Lỡ mai có tàu thì sao. Phải sạch chớ.'],
+  nuocmia: ['Bạn quay máy ép giùm {a}. Quay nhanh thì văng, quay chậm thì tắt.|A (vui): Ly này của {ay}. Ép hai lần luôn!'],
+  sao: ['Bạn đảo chè trong chảo với {a}, bằng tay không, nóng vừa đủ để không dám dừng.|A: Ngửi tay đi. Mùi đó ba ngày mới hết.'],
+  hai: [
+    'Bạn hái chè cạnh {a}. {a} được một gùi, bạn được một nắm.|A (cười): Nắm của {ay} hái đúng hai lá một tôm. Vậy là biết hái rồi.',
+  ],
+  sen: ['Bạn xếp sen vô thúng giùm {a}, bông quay ra ngoài, lá lót bên dưới.|A (vui): Khéo vậy thì mai xuống đầm luôn đi!'],
+  vit: ['Bạn lùa vịt về chuồng với {a}. Bạn đi đằng này thì vịt đi đằng kia.|A (cười): Đừng rượt. Đứng im là tụi nó tự lại.'],
+  su: ['Bạn quét sân chùa. Thầy không nói gì, chỉ đem ra cho bạn một ly nước.|A: Quét được một nửa cũng là sạch.'],
+  tieu: [
+    'Bạn xếp dép trước thềm chùa với {a}. Có một chiếc không thành đôi.|A (nhỏ): Của em đó. Chiếc kia em giấu để khỏi phải đi hái củi.',
+  ],
+  dan: ['Bạn chuốt nan với {a}. Nan của {a} đều như kẻ, nan của bạn thì có cá tính.|A (cười): Để đan cái rổ xài trong nhà.'],
+  lo: [
+    'Bạn chụm củi cho lò với {a}, mười phút một thanh, không được nói chuyện lớn tiếng.|A (nghiêm): Lửa mà giật mình là gốm nứt.',
+  ],
+  men: ['Bạn khuấy men giùm {a}, một chiều, không được đổi tay.|A (vui): Khuấy tới mỏi vậy là màu lên đẹp lắm.'],
+  gom: ['Bạn nhồi đất với {a}. Đất nguội, nặng, rồi mềm ra lúc nào không hay.|A: Đất chịu tay {ay} rồi đó.'],
+  hang: ['Bạn khiêng hàng, xếp lại sạp giùm {a}. Trái lớn để trước, trái ngọt để trong.|A (cười): Người ta mua bằng mắt mà.'],
+  den: [
+    'Bạn lau tấm kính trên ngọn đèn với {a}. Bên ngoài là biển, bên trong là hai người thở hụt hơi.|A: Sạch một tấc là sáng thêm một dặm.',
+  ],
+  bien: ['Bạn cuốn dây neo với {a}, vòng nào chồng vòng đó.|A (vui): Đêm ra khơi mà dây rối là có chuyện liền. Cảm ơn nghen.'],
+  luoi: [
+    'Bạn vá lưới cạnh {a}. {a} vá mười mắt thì bạn vá một mắt, mà mắt đó rất chắc.|A (cười): Con cá nào dính mắt đó là hết đường về.',
+  ],
+  mam: ['Bạn khuấy chum mắm với {a}, nín thở được tới vòng thứ ba.|A (cười): Tháng sau hết hôi, qua năm là thơm.'],
+  dien: ['Bạn giữ thang cho {a}. Bóng đèn đường chớp hai cái rồi sáng.|A (vui): Đó, tối nay cả khúc này khỏi vấp.'],
+  ysi: [
+    'Bạn ghi sổ giùm {a} đi đo huyết áp ba nhà. Nhà nào cũng nói tại mới leo cầu thang.|A (nghĩ): Mà xóm này đâu có nhà nào có lầu.',
+  ],
+  mg: ['Bạn cắt giùm {a} ba chục con cá giấy. Có con có chân, con nít nói vậy mới lạ.|A (cười): Vậy là đủ một cái biển.'],
+  tuxa: ['Bạn ngồi canh cuộc họp giùm {a} để {a} chạy đi tắt nồi cơm.|A: Có ai hỏi gì hông? … Hông hả. Vậy là họp tốt.'],
   lam: ['Bạn lau bàn, xếp ghế phụ {a}. Ghế nhựa đỏ, xếp mười cái một chồng.|A (vui): Đỡ ghê! Để {as} rót cho {ay} ly trà đá.'],
 };
 

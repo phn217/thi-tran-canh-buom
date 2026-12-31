@@ -7,8 +7,8 @@ export function createPanel(app) {
   let back = null,
     onclose = null;
 
-  /* P.open('ban-do', 'Bản đồ', nội dung, { rong: true, xong: hàm gọi khi đóng }) */
-  P.open = (id, title, body, { rong = false, sub = '', xong = null, hinh = '', khoa = false } = {}) => {
+  /* P.open('ban-do', 'Bản đồ', nội dung, { rong: true, xong: hàm gọi khi đóng, them: nút đặt thêm cạnh nút đóng, chan: phần nằm yên ở đáy }) */
+  P.open = (id, title, body, { rong = false, sub = '', xong = null, hinh = '', khoa = false, them = null, chan = null } = {}) => {
     const again = P.active && P.id === id,
       y = again ? $('.than', box)?.scrollTop : 0;
     if (!P.active) back = document.activeElement;
@@ -22,16 +22,25 @@ export function createPanel(app) {
         'header',
         {},
         hinh && h('span', { html: hinh }),
-        h('div', {}, h('h2', { tabIndex: -1 }, title), sub && h('p', {}, sub)),
+        h('div', {}, h('h2', { tabIndex: -1 }, title), h('p', { hidden: !sub }, sub)),
+        them,
         !khoa && h('button', { type: 'button', class: 'x', 'aria-label': 'Đóng', html: icon('dong', 20), onclick: P.close }),
       ),
       h('div', { class: 'than' }, body),
+      chan || '',
     );
     show(box);
     P.locked = khoa;
     $('.than', box).scrollTop = y;
     if (!again) $('h2', box).focus({ preventScroll: true });
     app.input?.clear();
+  };
+  /* Đổi tựa mà giữ nguyên nội dung */
+  P.head = (title, sub = '') => {
+    $('h2', box).textContent = title;
+    const p = $('header p', box);
+    p.textContent = sub;
+    p.hidden = !sub;
   };
   P.close = () => {
     if (!P.active) return;

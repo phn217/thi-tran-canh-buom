@@ -1,7 +1,10 @@
 // Việc bạn làm tác động vào thị trấn ra sao. Mỗi lệnh ở đây là một lệnh dùng được trong data/situations.
+import { BUILDINGS } from '../../data/buildings.js';
+import { REGION } from '../../data/regions.js';
 import { CAST, byName } from '../../data/residents.js';
 import { KINDS } from '../../data/shops.js';
-import { bizOf, clamp, like, mood, mrel, record, rel, rep } from './base.js';
+import { N, bizOf, clamp, like, mood, mrel, record, rel, rep } from './base.js';
+import { finished } from './growth.js';
 import { hear, rumor } from './rumor.js';
 import { lots, start } from './work.js';
 
@@ -9,7 +12,8 @@ export const YOU = 'bạn';
 export const START_MONEY = 2000; // tiền mang theo, nghìn đồng
 export const WEDDING = 15600; // tiền cưới cần có, nghìn đồng
 const no = n => (typeof n === 'number' ? n : byName[n]),
-  you = n => n === YOU;
+  you = n => n === YOU,
+  far = n => !you(n) && no(n) >= N; // người ở các vùng quanh Phố Cũ: chỉ nhớ chuyện với bạn, không vay nợ, cãi nhau hay yêu đương ở đây
 let io = null; // sổ ghi sự kiện của lượt chạy hiện tại
 /* Mỗi tin đồn có một tên ổn định, để chạy lại vẫn tìm đúng tin đó */
 export const rumorKey = r => `${r.kind}|${r.about.join(',')}|${r.day}`;
@@ -40,20 +44,25 @@ export const FX = {
       const m = mine(S, no(a));
       m.a = more(m.a, d);
       m.k = Math.min(100, m.k + 8);
-    } else like(S, no(a), no(b), d, e);
+    } else if (!far(a) && !far(b)) like(S, no(a), no(b), d, e);
   },
   hai(S, e, a, b, d) {
     FX.quy(S, e, a, b, d);
     FX.quy(S, e, b, a, d);
   },
   vui(S, e, a, d) {
-    if (!you(a)) mood(S, no(a), d, e);
+    if (you(a)) return;
+    if (far(a)) {
+      const [v = 0, day = S.day] = (S.me.tam ??= {})[no(a)] || [];
+      S.me.tam[no(a)] = [clamp(v * Math.max(0, 1 - (S.day - day) / 4) + d, -100, 100), S.day];
+    } else mood(S, no(a), d, e);
   },
   tien(S, e, a, d) {
     if (you(a)) {
       S.me.$ = Math.max(0, S.me.$ + d);
       return;
     }
+    if (far(a)) return;
     const p = S.p[no(a)];
     p.$ = Math.max(0, p.$ + d);
     p.dc = e;
@@ -65,9 +74,14 @@ export const FX = {
   },
   /* Tin đồn: loại, về ai, tốt hay xấu từ -1 tới 1, ai biết trước, lời đồn (nếu là chuyện về bạn) */
   don(S, e, kind, about, neg, nghe, txt) {
-    rumor(S, about.map(no), kind, neg, e, nghe.map(no), txt ? { txt } : {});
+    if (about.some(far)) return;
+    rumor(S, about.map(no), kind, neg, e, nghe.filter(i => !far(i)).map(no), txt ? { txt } : {});
   },
   hoa(S, e, a, b) {
+    if (far(a) || far(b)) {
+      for (const x of [a, b]) FX.vui(S, e, x, 14);
+      return;
+    }
     a = no(a);
     b = no(b);
     for (const [x, y] of [
@@ -83,6 +97,10 @@ export const FX = {
     S.talk.push({ a, b, k: 'hoa', big: 1 });
   },
   gian(S, e, a, b, d = 26) {
+    if (far(a) || far(b)) {
+      for (const x of [a, b]) FX.vui(S, e, x, -10);
+      return;
+    }
     a = no(a);
     b = no(b);
     for (const [x, y] of [
@@ -95,6 +113,7 @@ export const FX = {
     }
   },
   thuong(S, e, a, b, d) {
+    if (far(a) || far(b)) return;
     const m = mrel(S, no(a), no(b));
     m.r = clamp(m.r + d, 0, 100);
     m.c = e;
@@ -189,7 +208,7 @@ export const FX = {
       t = byName['Tuấn'],
       L = Object.entries(S.me.rel)
         .map(([i, m]) => [+i, m.a])
-        .filter(([i, a]) => a >= 9 && i !== h && i !== t && CAST[i].age >= 16)
+        .filter(([i, a]) => a >= 9 && i !== h && i !== t && i < N && CAST[i].age >= 16)
         .sort((x, y) => y[1] - x[1]),
       n = Math.round(L.length * Math.min(1, k + 0.1));
     let sum = 0;
@@ -217,7 +236,7 @@ export const FX = {
   ke(S, e, key, a) {
     const r = rumorOf(S, key),
       i = no(a);
-    if (!r || S.p[i].know[r.id]) return;
+    if (!r || far(i) || S.p[i].know[r.id]) return;
     r.told = 1;
     r.c = e;
     hear(S, io, i, r, -1);
@@ -226,7 +245,7 @@ export const FX = {
     const r = rumorOf(S, key);
     if (!r) return;
     for (const i of r.about) {
-      like(S, no(a), i, 7, e);
+      FX.quy(S, e, a, i, 7);
       const m = mine(S, i),
         b = bizOf(S, i);
       m.a = more(m.a, 5);
@@ -243,6 +262,15 @@ export const FX = {
   xoano(S, e, a, b) {
     S.debts = S.debts.filter(d => !(d.t === no(a) && d.f === no(b)));
   },
+  /* Góp tiền làm một công trình trên lô đất trống của vùng k. Chiều ý ai thì người đó quý bạn hơn, trái ý ai thì họ phật lòng */
+  xay(S, e, k, c) {
+    const o = BUILDINGS[k][c],
+      L = (S.me.xay ??= {});
+    if (L[k]) return;
+    S.me.$ = Math.max(0, S.me.$ - o.gia * 1000);
+    L[k] = { c, d: S.day + o.lau, o: Object.keys(L).length, e };
+    for (const [who, , v] of o.y) FX.quy(S, e, who, YOU, v * 10);
+  },
   ngan() {}, // việc này do ván chơi lo, xem Game.prevent
   nho(S, e, f, v = 1) {
     S.me.f[f] = v;
@@ -255,10 +283,22 @@ export const FX = {
     if (!S.me.it[it]) delete S.me.it[it];
   },
 };
+/* Công trình tới ngày thì xong lúc tờ mờ sáng, kéo theo những gì ghi trong mục lam của nó */
+const DAWN = 5;
+function complete(S, log) {
+  for (const [k, b] of finished(S)) {
+    if (b.d !== S.day) continue;
+    const o = BUILDINGS[k][b.c],
+      txt = b.c === 'yen' ? `${o.xong}.` : `${o.ten} ở ${REGION[k].ten} đã làm xong.`,
+      e = record(S, log, 'xay', [], { w: 46, k, c: [b.e], x: { h: o.xong, txt } });
+    for (const [f, ...a] of o.lam || []) FX[f](S, e.id, ...a);
+  }
+}
 /* Chạy mọi việc bạn đã làm trong giờ này. Khóa là @|ngày|giờ|thứ tự */
 export const actKey = (day, hour, n) => `@|${day}|${hour}|${n}`;
 export function runActs(S, log) {
   io = log;
+  if (S.hour === DAWN && S.me?.xay) complete(S, log);
   for (let n = 0, a; (a = io.over[actKey(S.day, S.hour, n)]); n++) {
     if (!S.me && a.fx[0]?.[0] !== 'den') continue;
     const who = (a.who || []).map(no),

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../../vendor/OrbitControls.js';
 import { clear, fenced, leafy, lid } from '../world/solid.js';
+import { HALF } from '../world/area.js';
 import { clamp, wrap, smooth } from '../world/util.js';
 import { feel } from './feel.js';
 
@@ -15,7 +16,7 @@ const NEAR = 1.1,
   FAR = 6.5; // đứng sau lưng gần nhất và xa nhất
 
 export function createCamera(el) {
-  const cam = new THREE.PerspectiveCamera(32, 1, 0.05, 600),
+  const cam = new THREE.PerspectiveCamera(32, 1, 0.05, 1600),
     orbit = new OrbitControls(cam, el);
   Object.assign(orbit, {
     enableDamping: true,
@@ -49,6 +50,7 @@ export function createCamera(el) {
     tall: false,
     flat: false,
     aside: 0,
+    lift: 0,
   };
   /* p: chỗ đặt máy, t: điểm nhìn vào, f: góc mở. Máy bay dần từ from tới to */
   const now = { p: V().set(26, 25, 34), t: V(), f: 32 },
@@ -62,6 +64,7 @@ export function createCamera(el) {
     wide = 1,
     high = 1;
   C.aim = now.t;
+  C.room = { x: 0, y: 0 }; // tờ giấy đang mở che mất bao nhiêu phần màn hình, cảnh dạt đi bấy nhiêu
   cam.position.copy(now.p);
   orbit.update();
 
@@ -73,13 +76,16 @@ export function createCamera(el) {
     C.flat = h <= 480 && w > h; // điện thoại xoay ngang
     cam.updateProjectionMatrix();
   };
-  /* Điện thoại xoay ngang thì khung chữ nằm bên phải, nên lúc nói chuyện cả cảnh dạt qua trái */
+  /* Điện thoại xoay ngang thì khung chữ nằm bên phải, nên lúc nói chuyện cả cảnh dạt qua trái. Đang mở giấy cũng vậy */
   function lean(dt) {
-    const to = C.flat && C.mode === 'noi' ? 0.27 : 0;
-    C.aside += (to - C.aside) * Math.min(1, dt * 6);
-    if (C.aside > 0.004) cam.setViewOffset(wide, high, wide * C.aside, 0, wide, high);
+    const e = Math.min(1, dt * 6);
+    C.aside += ((C.flat && C.mode === 'noi' ? 0.27 : C.room.x) - C.aside) * e;
+    C.lift += (C.room.y - C.lift) * e;
+    if (Math.max(C.aside, C.lift) > 0.004) cam.setViewOffset(wide, high, wide * C.aside, high * C.lift, wide, high);
     else if (cam.view?.enabled) cam.clearViewOffset();
   }
+  /* Đang nhìn vào chỗ nào: cảnh dựng riêng thì tùy cảnh, dưới phố là quanh bạn (p), trên cao là chỗ máy quay ngắm */
+  C.centre = p => (C.mode === 'canh' && shot.centre) || (C.street > 0.5 ? p : orbit.target);
   C.go = (mode, sec = 1, o = {}) => {
     from.p.copy(cam.position);
     from.t.copy(now.t);
@@ -219,6 +225,20 @@ export function createCamera(el) {
     to.t.y += (Math.max(to.t.y, eye - 0.06) - to.t.y) * e;
   }
 
+  /* ---------- Nhìn từ trên ---------- */
+  /* Những vùng đã mở nằm gọn trong khung nào thì máy quay đi trong khung đó, và mở càng nhiều thì lùi ra được càng xa */
+  const box = { x0: -HALF, x1: HALF, z0: -HALF, z1: HALF };
+  C.far = 74;
+  C.bound = list => {
+    box.x0 = Math.min(...list.map(c => c.x)) - HALF;
+    box.x1 = Math.max(...list.map(c => c.x)) + HALF;
+    box.z0 = Math.min(...list.map(c => c.z)) - HALF;
+    box.z1 = Math.max(...list.map(c => c.z)) + HALF;
+    C.far = 74 + (Math.max(box.x1 - box.x0, box.z1 - box.z0) - HALF * 2) * 1.5;
+    orbit.maxDistance = C.far;
+  };
+  C.keep = t => t.set(clamp(t.x, box.x0 + 1.5, box.x1 - 1.5), clamp(t.y, 0, 3), clamp(t.z, box.z0 + 1.5, box.z1 - 1.5));
+
   /* ---------- Mỗi khung hình ---------- */
   function above(dt) {
     // đã ở trên cao: để người chơi tự xoay
@@ -226,7 +246,7 @@ export function createCamera(el) {
     orbit.enabled = true;
     orbit.rotateSpeed = feel.orbit;
     orbit.update(dt);
-    t.set(clamp(t.x, -20, 20), clamp(t.y, 0, 3), clamp(t.z, -20, 20));
+    C.keep(t);
     now.t.copy(t);
     C.street += (0 - C.street) * Math.min(1, dt * 5);
   }

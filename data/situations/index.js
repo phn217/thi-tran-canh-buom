@@ -2,9 +2,13 @@
 //
 // Một tình huống gồm:
 //   id     mã riêng, không trùng           ten   tên hiện trên dấu chỉ đường và trong sổ tay
+//   ta     một câu giới thiệu, hiện trên bản đồ
 //   ngay   ngày ở thị trấn, 1 hoặc [1, 3]  gio   khung giờ, [7, 11] là từ 7 giờ tới trước 11 giờ
-//   ai     những người có mặt              noi   chỗ diễn (tên điểm trong src/story/stage.js, 'quan:Lan', 'nha:Yến')
-//   dang   dáng của từng người, cam: đồ cầm tay, ngoi: ngồi cao bao nhiêu, vat: đồ vật bày ở đó (vi, vong)
+//   vung   chuyện ở vùng nào quanh Phố Cũ (mã vùng trong data/regions.js), chỉ có khi bạn đã tới vùng đó
+//   ai     những người có mặt              vang  người phải khuất mặt trong lúc đó, ví dụ ghe còn ngoài khơi
+//   noi    chỗ diễn: tên điểm trong src/story/stage.js, 'quan:Lan', 'nha:Yến', [x, z, hướng],
+//          hoặc ['song', u, v, hướng] là một điểm trong vùng đó
+//   dang   dáng của từng người, cam: đồ cầm tay, ngoi: ngồi cao bao nhiêu, vat: đồ vật bày ở đó (src/play/props.js, src/world/regions/props.js)
 //   uu     độ ưu tiên, từ 8 trở lên thì được xếp chỗ trước, thấp hơn thì có hôm gặp có hôm không
 //   can    cần có dấu nào trước đó         tru   không được có dấu nào
 //   khi    điều kiện riêng (S là thị trấn lúc này, G là ván chơi)
@@ -26,6 +30,14 @@ import nguoiGia from './nguoi-gia.js';
 import cho from './cho.js';
 import dem from './dem.js';
 import ve from './ve.js';
+import benSong from './ben-song.js';
+import gaCu from './ga-cu.js';
+import doiChe from './doi-che.js';
+import damSen from './dam-sen.js';
+import rungTre from './rung-tre.js';
+import xomMoi from './xom-moi.js';
+import langGom from './lang-gom.js';
+import xomChai from './xom-chai.js';
 
 export const SITUATIONS = [
   ...den,
@@ -41,4 +53,12 @@ export const SITUATIONS = [
   ...cho,
   ...dem,
   ...ve,
+  ...benSong,
+  ...gaCu,
+  ...doiChe,
+  ...damSen,
+  ...rungTre,
+  ...xomMoi,
+  ...langGom,
+  ...xomChai,
 ];

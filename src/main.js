@@ -4,6 +4,7 @@ import { createTown } from './world/town.js';
 import { People } from './world/people.js';
 import { Crowd } from './world/crowd.js';
 import { houseOf } from './world/map.js';
+import { NATIVES } from '../data/residents.js';
 import { ME } from './world/util.js';
 import { createInput, isTouch } from './player/input.js';
 import { createWalker } from './player/walk.js';
@@ -18,11 +19,14 @@ import { createNav } from './ui/nav.js';
 import { createDialog } from './ui/dialog.js';
 import { createGames } from './ui/games.js';
 import { createPanel } from './ui/panel.js';
-import { createSettings, createMap, createRest } from './ui/settings.js';
-import { createPerson } from './ui/person.js';
+import { createSettings, createRest } from './ui/settings.js';
+import { createMap } from './ui/map.js';
+import { createPictures } from './ui/map/pictures.js';
+import { createPerson, createEveryone } from './ui/person.js';
 import { createWhy } from './ui/why.js';
 import { createNotebook } from './ui/notebook.js';
 import { createBoard } from './ui/board.js';
+import { createBuild } from './ui/build.js';
 import { createDay } from './ui/day.js';
 import { createForm, skinOf, START } from './ui/form.js';
 import { createTitle } from './ui/title.js';
@@ -32,6 +36,12 @@ import { createClock } from './play/clock.js';
 import { createJoin } from './play/join.js';
 import { createView } from './play/view.js';
 import { createAround } from './play/around.js';
+import { createExplore } from './play/explore.js';
+import { createFolk } from './play/folk.js';
+import { createFrame } from './play/frame.js';
+import { createLots } from './play/lots.js';
+import { createTravel } from './play/travel.js';
+import { createNews } from './play/news.js';
 import { createFlow } from './play/flow.js';
 import { createFinale } from './play/finale.js';
 import { createLoop } from './play/loop.js';
@@ -58,6 +68,7 @@ await Promise.all([
 app.town = createTown();
 app.people = new People(app.town.scene, START);
 app.crowd = new Crowd(app.people);
+app.crowd.shown = app.town.regions.shown;
 app.walker = createWalker(app.people);
 app.cam = createCamera(canvas);
 
@@ -73,9 +84,11 @@ app.settings = createSettings(app);
 app.map = createMap(app);
 app.rest = createRest(app);
 app.person = createPerson(app);
+app.everyone = createEveryone(app);
 app.why = createWhy(app);
 app.notebook = createNotebook(app);
 app.board = createBoard(app);
+app.build = createBuild(app);
 app.day = createDay(app);
 app.form = createForm(app);
 app.title = createTitle(app);
@@ -90,6 +103,7 @@ const ui = {
     if (!c.play) app.clock.pass(20);
   }, // một cảnh tốn hai mươi phút, trò chuyện thì tự tính giờ
   pass: min => app.clock.pass(min),
+  known: k => app.explore.known.has(k),
   prop: (c, on) => {
     if (c.vat) app.around.prop(c, on);
   },
@@ -116,7 +130,7 @@ app.looks = i => (i === 'ban' ? skinOf(app.game.me) : app.people.looks[i]);
 app.save = () => {
   if (app.mode === 'choi' && app.game.me && !app.trial) {
     const { x, z, a } = app.walker.p;
-    app.game.save({ x, z, a });
+    app.game.save({ x, z, a, mo: app.explore.save() });
   }
 };
 /* Đang bận thì đồng hồ đứng lại và phím đi không có tác dụng */
@@ -139,13 +153,15 @@ app.fade = (on, text = '') =>
       calm.matches ? 60 : on && text ? 900 : 420,
     );
   });
-/* Bày lại quán xá, và hoa giấy trước nhà những người quý bạn */
+/* Bày lại quán xá, công trình trên các lô đất, và hoa giấy trước nhà những người quý bạn */
 app.refresh = () => {
   const { S, B, day, h } = app.game,
     { life } = app.town,
     best = {};
   app.town.apply(lookOf(S, B, day, h));
+  app.lots.show();
   for (const [i, m] of Object.entries(S.me?.rel || {})) {
+    if (i >= NATIVES) continue;
     const { id } = houseOf(S.p[i].home);
     best[id] = Math.max(best[id] || 0, m.a);
   }
@@ -156,6 +172,13 @@ app.refresh = () => {
 /* ---------- Luật chơi từng khung hình ---------- */
 app.clock = createClock(app);
 app.view = createView(app);
+app.frame = createFrame(app);
+app.explore = createExplore(app);
+app.folk = createFolk(app);
+app.lots = createLots(app);
+app.travel = createTravel(app);
+app.pictures = createPictures(app);
+createNews(app);
 app.around = createAround(app);
 app.join = createJoin(app);
 app.flow = createFlow(app);
@@ -178,6 +201,7 @@ $('#loa').insertAdjacentHTML('afterbegin', icon('loa', 26));
 
 addEventListener('resize', () => {
   app.loop.size();
+  app.frame.size();
   if (app.mode === 'ket') app.ending.size();
 });
 addEventListener('pagehide', app.save);

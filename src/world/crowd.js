@@ -1,9 +1,14 @@
 // Đám đông: ai đứng ở đâu, đi đường nào, đang làm gì, nói chuyện với ai.
-import { CAST, byName } from '../../data/residents.js';
+import { CAST, NATIVES, byName } from '../../data/residents.js';
 import { KINDS } from '../../data/shops.js';
 import { HABITS } from '../../data/habits.js';
+import { isOut } from '../sim/outing.js';
 import { R } from '../sim/rng.js';
-import { groundY, PIER } from './map.js';
+import { inOldTown } from './area.js';
+import { PIER } from './map.js';
+import { groundY } from './ground.js';
+import { findPath } from './path.js';
+import { villageKey } from './villages.js';
 import { route } from './route.js';
 import { shaded } from './solid.js';
 import { spot, SITTING } from './spots.js';
@@ -15,6 +20,9 @@ export const working = (S, i) => {
   const b = bossOf(S, i);
   return !!b && b.open && (b.lot >= 0 ? S.p[i].pl === 'l' + b.lot : S.p[i].pl === 'sap');
 };
+const FREE = ['dung', 'tay', 'khoanh', 'gio']; // những dáng rảnh tay
+/* Đi ở đây thì theo đường phố là tới. Ra ngoài Phố Cũ, khỏi hai con đường lớn thì phải dò lối */
+const onStreets = p => inOldTown(p.x, p.z) || Math.min(Math.abs(p.x), Math.abs(p.z)) < 1.6;
 
 export class Crowd {
   constructor(people) {
@@ -23,6 +31,9 @@ export class Crowd {
     this.time = 0;
     this.pace = 20;
     this.onArrive = null;
+    this.shown = () => true; // chỗ này có đang hiện ra trên màn hình không
+    this.lost = []; // những người đang chờ dò lối, mỗi khung hình dò cho một người
+    this.chat = []; // các cặp người vùng khác đang đứng nói chuyện với nhau
     this.s = CAST.map((_, i) => ({
       i,
       pl: '',
@@ -43,7 +54,7 @@ export class Crowd {
     const used = {},
       h = (S.hour + 23) % 24,
       role = S.p.map((p, i) => (working(S, i) ? (bossOf(S, i).owner === i ? 'chu' : 'lam') : '')),
-      key = i => S.p[i].pl + role[i],
+      key = i => (i < NATIVES ? S.p[i].pl + role[i] : villageKey(S.p[i].pl)),
       take = (k, s) => {
         const u = (used[k] ??= new Set());
         if (u.has(s)) return false;
@@ -98,25 +109,28 @@ export class Crowd {
     const s = this.s[i];
     let act = this.habit(S, i, g),
       item = null;
-    if (act === 'cau') {
+    if (act === 'cau' && i < NATIVES && !isOut(g.pl)) {
       Object.assign(g, { x: PIER.x1 - 0.12, z: 6.62, a: Math.PI / 2, sit: 0 });
     }
     if (Array.isArray(act)) [act, item] = act;
     Object.assign(s, { pl: g.pl, slot: g.slot, role: g.role, goal: g, act, item, mate: -1 });
   }
-  pairs(S) {
-    // hai người cùng chỗ, đang rảnh thì quay vào nhau trò chuyện
+  /* Hai người ở gần nhau thì trò chuyện. Ai rảnh tay thì quay vào nhau, ai đang làm thì vừa làm vừa nói */
+  pairs() {
     const by = {};
+    this.chat = [];
     this.s.forEach(s => {
-      if (s.goal && !s.goal.hide && !s.goal.sit && !s.role && ['dung', 'tay', 'khoanh', 'gio'].includes(s.act))
-        (by[s.pl] ??= []).push(s);
+      if (!s.goal || s.goal.hide) return;
+      const vung = isOut(s.pl) ? s.pl.split('|')[1] : CAST[s.i].vung,
+        free = !s.goal.sit && !s.role && FREE.includes(s.act);
+      if (vung || free) (by[vung || s.pl] ??= []).push({ ...s, vung, free, s });
     });
     for (const pl in by) {
       const L = by[pl];
       while (L.length > 1) {
         const a = L.shift();
         let best = -1,
-          d = 1.5;
+          d = a.vung ? 2.4 : 1.5;
         L.forEach((b, k) => {
           const q = Math.hypot(a.goal.x - b.goal.x, a.goal.z - b.goal.z);
           if (q < d) {
@@ -126,33 +140,39 @@ export class Crowd {
         });
         if (best < 0) continue;
         const b = L.splice(best, 1)[0];
-        a.mate = b.i;
-        b.mate = a.i;
+        if (a.free && b.free && d < 1.5) {
+          a.s.mate = b.i;
+          b.s.mate = a.i;
+        }
+        if (a.vung) this.chat.push({ a: a.i, b: b.i, k: CAST[a.i].age < 18 && CAST[b.i].age < 18 ? 'tre' : 'chuyen' });
       }
     }
   }
   /* Đặt mọi người vào chỗ ngay lập tức */
   snap(S) {
+    this.lost = [];
     this.seats(S).forEach((g, i) => {
       if (this.s[i].held) return;
       this.settle(S, i, g);
-      const p = this.p[i],
-        s = this.s[i];
-      s.path = null;
-      Object.assign(p, {
-        x: s.goal.x,
-        z: s.goal.z,
-        a: s.goal.a,
-        y: groundY(s.goal.x, s.goal.z),
-        hide: !!g.hide,
-        v: 0,
-        ride: false,
-        sit: s.goal.sit || 0,
-        snap: true,
-      });
+      this.drop(i, this.s[i].goal);
     });
-    this.pairs(S);
+    this.pairs();
     this.moods(S);
+  }
+  /* Đặt một người vào chỗ g ngay, khỏi đi */
+  drop(i, g) {
+    this.s[i].path = null;
+    Object.assign(this.p[i], {
+      x: g.x,
+      z: g.z,
+      a: g.a,
+      y: g.y ?? groundY(g.x, g.z),
+      hide: !!g.hide,
+      v: 0,
+      ride: false,
+      sit: g.sit || 0,
+      snap: true,
+    });
   }
   /* Sang giờ mới: ai đổi chỗ thì bắt đầu đi */
   go(S) {
@@ -171,9 +191,12 @@ export class Crowd {
           return;
         }
       }
-      this.walk(i, s.goal, { wait: R(S.seed, S.day, S.hour, i, 'cho') * Math.min(4, this.pace * 0.25) });
+      const wait = R(S.seed, S.day, S.hour, i, 'cho') * Math.min(4, this.pace * 0.25);
+      if (i < NATIVES && onStreets(this.p[i]) && onStreets(s.goal) && !isOut(s.pl)) this.walk(i, s.goal, { wait });
+      else if (this.shown(this.p[i].x, this.p[i].z) || this.shown(s.goal.x, s.goal.z)) this.seek(i, s.goal, wait);
+      else this.drop(i, s.goal); // không ai thấy thì tới luôn
     });
-    this.pairs(S);
+    this.pairs();
     this.moods(S);
   }
   moods(S) {
@@ -183,6 +206,12 @@ export class Crowd {
       p.brow = q.mood < -35 ? -0.7 : 0;
     });
   }
+  /* Xếp hàng chờ dò lối. Trong lúc chờ thì đứng yên chỗ cũ */
+  seek(i, to, wait) {
+    this.s[i].path = { wait: Infinity };
+    this.lost = this.lost.filter(o => o.i !== i);
+    this.lost.push({ i, to, wait });
+  }
   walk(i, to, { wait = 0, run = false } = {}) {
     const p = this.p[i],
       s = this.s[i],
@@ -191,7 +220,13 @@ export class Crowd {
       age = CAST[i].age,
       ride = age >= 18 && age < 62 && far > 15 && !run,
       o = ride ? 0.45 : 1.42,
-      pts = [from, ...route(from, to, s.side * o, (i >> 1) % 2 ? o : -o)];
+      streets = i < NATIVES && onStreets(p) && onStreets(to) && !isOut(s.pl),
+      way = streets ? route(from, to, s.side * o, (i >> 1) % 2 ? o : -o) : findPath(p, to);
+    if (!way) {
+      this.drop(i, to);
+      return;
+    }
+    const pts = [from, ...way];
     let len = 0;
     for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z);
     s.from = to.via;
@@ -253,6 +288,8 @@ export class Crowd {
   }
   step(dt, me, quick) {
     this.time += dt;
+    const o = this.lost.shift();
+    if (o && !this.s[o.i].held) this.walk(o.i, o.to, { wait: o.wait });
     const M = this.p[ME];
     for (const s of this.s) {
       const p = this.p[s.i],
@@ -331,7 +368,7 @@ export class Crowd {
       const g = s.goal;
       if (!s.held && g) {
         p.sit = g.sit || 0;
-        p.y = groundY(p.x, p.z);
+        p.y = g.y ?? groundY(p.x, p.z);
       }
       let a = s.held ? (s.face ?? p.a) : g ? g.a : p.a,
         act = s.act;

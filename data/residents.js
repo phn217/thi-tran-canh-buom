@@ -1,7 +1,9 @@
-// 100 cư dân. Cột: tên gọi | họ tên | giới | tuổi | việc | nhà | tính cách | vài nét | mong muốn
+// 100 người gốc Phố Cũ, rồi tới 60 người ở các vùng chung quanh (viết trong data/newcomers.js). Cột: tên gọi | họ tên | giới | tuổi | việc | nhà | tính cách | vài nét | mong muốn
 // Việc: "pho!" là chủ quán phở, "pho" là người làm ở quán phở. Nhà: tên quán hoặc số nhà.
 // Dấu * hoặc # trước tên gọi: hai người cùng dấu trong một nhà là vợ chồng.
 // Tính cách: n nóng, s siêng, r rộng rãi, h hóng chuyện, t tham vọng, d sĩ diện, m lãng mạn, c cẩn thận, x hòa đồng
+import { VILLAGES } from './newcomers.js';
+
 const RAW = `
 Lan|Phạm Ngọc Lan|f|34|pho!|pho|s+d+x-n+|Nấu phở theo công thức của mẹ, dậy từ ba giờ sáng để hầm xương.|Giữ quán phở của mẹ thật lâu
 Bé Na|Phạm An Na|f|9|hs|pho|x+m+|Con gái Lan, thích ngồi vẽ bên thùng nước lèo.|Được nuôi một con mèo
@@ -105,17 +107,32 @@ Lài|Đổng Thị Lài|f|24|taphoa|26|s+m+d-|Con chú Lực, bán hàng ở t�
 Tâm|Diệp Thiện Tâm|m|30|dinh|28|r+n-h-c+|Trông coi đình làng, ai buồn cũng tới ngồi cạnh.|Đình làng luôn có người ghé
 `;
 export const TRAITS = ['n', 's', 'r', 'h', 't', 'd', 'm', 'c', 'x'];
-export const CAST = RAW.trim()
-  .split('\n')
-  .map((line, id) => {
-    const [short, name, g, age, job, home, tr, bio, goal] = line.split('|'),
-      mark = /^[*#]/.test(short) ? short[0] : '';
-    const t = {};
-    tr.replace(/([a-z])([+-])/g, (_, k, s) => {
-      t[k] = s === '+' ? 0.85 : 0.15;
-    });
-    return { id, short: short.replace(/^[*#]/, ''), name, g, age: +age, job, home, t, bio, goal, mark };
+const person = (line, id) => {
+  const [short, name, g, age, job, home, tr, bio, goal] = line.split('|'),
+    mark = /^[*#]/.test(short) ? short[0] : '';
+  const t = {};
+  tr.replace(/([a-z])([+-])/g, (_, k, s) => {
+    t[k] = s === '+' ? 0.85 : 0.15;
   });
+  return { id, short: short.replace(/^[*#]/, ''), name, g, age: +age, job, home, t, bio, goal, mark };
+};
+export const CAST = RAW.trim().split('\n').map(person);
+export const NATIVES = CAST.length; // từ số này trở đi là người ở các vùng chung quanh
+
+/* '5 do Đang tát nước; 21 nha' thành [{ h: 5, cho: 'do', lam: 'Đang tát nước' }, { h: 21, cho: 'nha', lam: '' }] */
+const routine = line =>
+  line.split(';').map(s => {
+    const [, h, cho, lam] = s.trim().match(/^(\d+) (\S+) ?(.*)$/);
+    return { h: +h, cho, lam };
+  });
+for (const vung in VILLAGES) {
+  const L = VILLAGES[vung].nguoi.trim().split('\n');
+  for (let k = 0; k < L.length; k += 2) {
+    const c = person(L[k], CAST.length);
+    /* vung: ở vùng nào. nha: mã căn nhà trong vùng. lich: giờ giấc trong ngày */
+    CAST.push({ ...c, vung, nha: c.home, home: vung + '.' + c.home, lich: routine(L[k + 1]) });
+  }
+}
 export const byName = Object.fromEntries(CAST.map(c => [c.short, c.id]));
 
 // Quan hệ dựng sẵn: người, người, thiện cảm, thân quen, thương thầm (nếu có)

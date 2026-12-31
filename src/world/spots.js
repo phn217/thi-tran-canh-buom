@@ -1,5 +1,8 @@
 // Ở mỗi nơi thì đứng, ngồi chỗ nào, quay mặt về đâu.
 import { POND, houseOf, local, STALLS, GATE, XE_OM } from './map.js';
+import { place } from './area.js';
+import { outingSpot, villageSpot } from './villages.js';
+import { isOut } from '../sim/outing.js';
 
 // Trả về { x, z, a: hướng nhìn, sit: độ cao ghế, act: dáng, hide: đã vào trong nhà, via: các điểm phải đi qua }
 const h01 = (a, b) => {
@@ -9,6 +12,14 @@ const h01 = (a, b) => {
 
 const face = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
 const OWNER = { pho: [-0.18, -0.24], com: [-0.12, -0.36] }; // chủ quán đứng né tủ kính ra cho thấy mặt
+/* Đi làm ngoài thị trấn: vô ga, ra bến sông, lên xưởng chè, xuống hai xóm giữa đồng */
+const OUT = [
+  [-41.2, 0.7],
+  [41.2, -0.7],
+  [0.7, -41.4],
+  [-0.7, 30.4],
+  [0.7, 34.6],
+];
 export const SITTING = ['pho', 'com', 'caphe', 'che', 'trasua'];
 
 export const TABLES = [
@@ -36,6 +47,13 @@ export const BENCHES = BENCH.map(t => ({
 export function spot(pl, slot = 0, { role = '', kind = '', inside = false } = {}) {
   const j = (k, s) => (h01(slot + 1, k) - 0.5) * s,
     c = pl[0];
+  if (c === 'v') return villageSpot(pl, slot);
+  if (isOut(pl)) return outingSpot(pl);
+  if (pl.startsWith('s|')) {
+    // chỗ vừa diễn một tình huống trong vùng: 's|song|5.2|14.7|-1.57'
+    const [, k, u, v, a] = pl.split('|');
+    return { ...place(k, +u, +v), a: +a };
+  }
   if (/^[hlf]\d/.test(pl)) {
     const H = c === 'f' ? houseOf(pl.slice(1)) : houseOf(pl),
       at = (x, z, a, o) => ({ ...local(H, x, z), a: H.ry + a, ...o }),
@@ -152,12 +170,6 @@ export function spot(pl, slot = 0, { role = '', kind = '', inside = false } = {}
     return slot < 3
       ? { ...XE_OM[slot], sit: 0.3 }
       : { x: 2.9 + (slot % 3) * 0.5, z: 2.42 + (slot % 2) * 0.3, a: Math.PI + j(1, 1) };
-  const e = [
-    [-20.8, 0.6],
-    [20.8, -0.6],
-    [0.6, -20.8],
-    [-12.6, 20.8],
-    [12.6, 20.8],
-  ][slot % 5];
+  const e = OUT[slot % 5];
   return { x: e[0], z: e[1], a: 0, hide: true }; // 'ngoai'
 }

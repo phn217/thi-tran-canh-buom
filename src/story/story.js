@@ -5,6 +5,7 @@ import { CAST, byName } from '../../data/residents.js';
 import { R } from '../sim/rng.js';
 import { missing, daysLeft } from '../sim/acts.js';
 import { line, plain, cap, tien, P, pron, xung, topicOf } from '../sim/text.js';
+import { spot } from '../world/spots.js';
 import { anchor, arrange } from './stage.js';
 import { parse, words } from './script.js';
 
@@ -12,8 +13,9 @@ const list = v => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
 const call = (v, ...a) => (typeof v === 'function' ? v(...a) : v);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const nameOf = i => (i === undefined ? '' : plain('x ' + P(i)).slice(2)); // tên giữa câu: "bà Sáu", "Lan"
-const MAX = 4,
-  FORCE = 8; // số cảnh cùng lúc, và mức ưu tiên chắc chắn xuất hiện
+const MAX = 4, // số cảnh cùng lúc ở Phố Cũ
+  EACH = 2, // và ở mỗi vùng chung quanh
+  FORCE = 8; // mức ưu tiên chắc chắn xuất hiện
 
 export class Story {
   /* o gồm: game, crowd, walker, cam, ui */
@@ -38,11 +40,13 @@ export class Story {
     if ((d.length === 1 && G.stay !== d[0]) || (d.length > 1 && (G.stay < d[0] || G.stay > d[1]))) return false;
     if (s.gio && (h < s.gio[0] || h >= s.gio[1])) return false;
     if (list(s.can).some(k => !f[k]) || list(s.tru).some(k => f[k])) return false;
+    if (s.vung && !this.ui.known?.(s.vung)) return false;
     if (s.khi && !s.khi(this.S, G)) return false;
+    if (list(s.vang).some(n => this.crowd.s[byName[n]].held)) return false;
     return list(s.ai).every(n => {
       const i = byName[n],
         p = this.S.p[i];
-      return !p.sick && !this.crowd.s[i].held && (s.ep || p.pl !== 'ngoai');
+      return !p.sick && !p.xa && !this.crowd.s[i].held && (s.ep || p.pl !== 'ngoai');
     });
   }
   /* Gọi khi sang giờ mới */
@@ -67,8 +71,8 @@ export class Story {
       .sort((a, b) => b[1] - a[1]);
     for (const [s] of pool) {
       const must = (s.uu ?? 3) >= FORCE,
-        n = this.on.filter(c => c.s && !c.s.lap).length;
-      if (must ? n >= MAX + 2 : !full || n >= MAX) continue;
+        n = this.on.filter(c => c.s && !c.s.lap && c.s.vung === s.vung).length;
+      if (s.vung ? n >= EACH : must ? n >= MAX + 2 : !full || n >= MAX) continue;
       if (this.fits(s)) this.stage(s);
     }
     this.ui.marks?.();
@@ -101,7 +105,9 @@ export class Story {
       Object.assign(pos[k], { act, item: s.cam?.[name], sit: s.ngoi?.[name] });
       this.enter(i, pos[k]);
     });
-    const c = { s, ids, pos, x: at.x, z: at.z, a: at.a, noi: at.ten, vat: s.vat };
+    const away = list(s.vang).map(n => byName[n]);
+    for (const i of away) this.crowd.take(i).hide = true;
+    const c = { s, ids, away, pos, x: at.x, z: at.z, a: at.a, noi: at.ten, vat: s.vat };
     this.on.push(c);
     this.ui.prop?.(c, true);
     return c;
@@ -127,6 +133,10 @@ export class Story {
       return b ? 'quan:' + CAST[b.owner].short : 'ngaba';
     }
     if (/^[hf]/.test(pl)) return 'nha:' + CAST[e.who[0]].short;
+    if (/^[vds]\|/.test(pl)) {
+      const { x, z, a } = spot(pl);
+      return [x, z, a];
+    }
     return (
       { cho: half('cho', 'cho2'), sap: 'cho', ao: half('ao', 'ao2'), dinh: 'dinh', truong: 'truong', ruong: 'ruong', ben: 'ben' }[
         pl
@@ -152,7 +162,7 @@ export class Story {
   }
   drop(c) {
     this.on = this.on.filter(o => o !== c);
-    for (const i of c.ids) if (!this.on.some(o => o.ids.includes(i))) this.crowd.give(i);
+    for (const i of [...c.ids, ...(c.away || [])]) if (!this.on.some(o => o.ids.includes(i))) this.crowd.give(i);
     this.ui.prop?.(c, false);
     this.ui.marks?.();
   }
@@ -476,7 +486,8 @@ export class Story {
     };
   }
   apply(c, o) {
-    this.game.act({ ...o, pl: c.ids.length ? this.S.p[c.ids[0]].pl : '' });
+    const pl = c.s?.vung ? ['s', ...c.s.noi].join('|') : c.ids.length ? this.S.p[c.ids[0]].pl : '';
+    this.game.act({ ...o, pl });
     this.ui.result?.(o);
     this.crowd.moods(this.S);
   }

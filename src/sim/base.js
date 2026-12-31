@@ -1,8 +1,8 @@
 // Những phép tính và thao tác dùng chung của bộ mô phỏng: quan hệ, tâm trạng, uy tín, và cách ghi một sự kiện.
 import { R } from './rng.js';
-import { CAST } from '../../data/residents.js';
+import { CAST, NATIVES } from '../../data/residents.js';
 
-export const N = CAST.length;
+export const N = NATIVES; // người Phố Cũ sống bằng luật ở đây, người vùng khác sống theo giờ giấc riêng, xem settle.js
 
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 
@@ -87,6 +87,7 @@ export function record(S, io, t, who, o) {
   if (o.pl) e.pl = o.pl;
   if (o.why) e.why = o.why.filter(f => Math.abs(f[1]) >= 3).map(f => [f[0], Math.round(f[1]), f[3]]);
   for (const i of who) {
+    if (i >= N) continue;
     const m = S.p[i].mem;
     m.push([e.id, e.w]);
     if (m.length > 12) {

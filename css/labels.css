@@ -56,6 +56,14 @@
   background: #c22a6a;
   color: #fff;
 }
+.dau.dat b,
+.dau.dat i {
+  background: var(--ink);
+  color: #fff;
+}
+.dau.dat small {
+  background: var(--teal);
+}
 .dau:hover b {
   box-shadow: 0 0 0 3px var(--ink);
 }

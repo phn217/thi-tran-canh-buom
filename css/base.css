@@ -99,6 +99,24 @@ kbd {
   display: block;
   flex: none;
 }
+/* Khung chân dung nhỏ, bấm được */
+.chan-dung {
+  flex: none;
+  display: block;
+  width: 40px;
+  height: 40px;
+  background: var(--wall);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.chan-dung svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+button.chan-dung:hover {
+  box-shadow: 0 0 0 3px var(--lime);
+}
 
 #c {
   position: fixed;
@@ -149,6 +167,11 @@ kbd {
 }
 .nut.rong {
   width: 100%;
+}
+.nut:disabled {
+  background: var(--mist);
+  color: var(--soft);
+  cursor: not-allowed;
 }
 .nut-nhom {
   display: flex;

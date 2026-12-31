@@ -1,6 +1,8 @@
 // Chỗ diễn: mỗi địa danh có vài điểm đứng thoáng, và cách xếp hai ba người quay vào nhau.
+import { REGION } from '../../data/regions.js';
 import { CAST, byName } from '../../data/residents.js';
 import { bizOf } from '../sim/sim.js';
+import { place } from '../world/area.js';
 import { local, houseOf } from '../world/map.js';
 import { blocked, collide } from '../world/solid.js';
 
@@ -56,8 +58,9 @@ const PLACE = {
   vuon: 'Vườn cây',
 };
 
-/* noi: tên điểm, 'quan:Lan' là trước quán của Lan, 'nha:Yến' là trước nhà Yến, [x, z] là tọa độ */
+/* noi: tên điểm, 'quan:Lan' là trước quán của Lan, 'nha:Yến' là trước nhà Yến, [x, z] là tọa độ, ['song', u, v] là trong một vùng */
 export function anchor(S, noi) {
+  if (REGION[noi[0]]) return { ...place(noi[0], noi[1], noi[2]), a: noi[3] || 0, ten: REGION[noi[0]].ten };
   if (Array.isArray(noi)) return { x: noi[0], z: noi[1], a: noi[2] || 0, ten: 'Trên đường' };
   const [k, who] = noi.split(':');
   if (k === 'quan' && who) {

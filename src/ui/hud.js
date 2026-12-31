@@ -1,7 +1,9 @@
 // Phần luôn hiện khi đi trong thị trấn: tờ lịch, thiệp cưới, nút, lời nhắc bấm và các mẩu tin nhỏ.
-import { $, h, show, icon, skyIcon, SKY_NAME, clock } from './dom.js';
+import { $, calm, h, show, icon, skyIcon, SKY_NAME, clock } from './dom.js';
 import { portrait } from './face.js';
-import { drawMini } from './map.js';
+import { drawMini } from './map/mini.js';
+import { REGION } from '../../data/regions.js';
+import { regionAt } from '../world/area.js';
 import { missing, daysLeft, WEDDING } from '../sim/acts.js';
 import { tien, bizName } from '../sim/text.js';
 import { CAST, byName } from '../../data/residents.js';
@@ -11,7 +13,8 @@ export function createHud(app) {
     day = $('.lich b', root),
     time = $('.lich strong', root),
     sky = $('.lich span', root),
-    purse = $('.vi', root);
+    purse = $('.vi.tien', root),
+    folk = $('.vi.dan', root);
   const goal = $('.thiep', root),
     act = $('.lam', root),
     stick = $('#can'),
@@ -19,8 +22,10 @@ export function createHud(app) {
     news = $('#tin');
   const H = {};
   const hint = $('#meo'),
-    mini = $('.ban-nho canvas', root);
+    mini = $('.ban-nho canvas', root),
+    where = $('.ban-nho span', root);
   let last = '',
+    crowd = 0, // con số người đang hiện
     lastAct = '',
     rest = 0;
 
@@ -37,12 +42,14 @@ export function createHud(app) {
     rest -= dt;
     if (rest > 0 || app.view.high) return;
     rest = 0.1;
-    drawMini(mini, { me: app.walker.p, marks: app.around.marks(), people: app.crowd.p });
+    drawMini(mini, app);
+    const { ten } = REGION[regionAt(app.walker.p.x, app.walker.p.z)];
+    if (where.textContent !== ten) where.textContent = ten;
   };
   H.update = () => {
     const { game: G } = app,
       S = G.S,
-      key = `${G.stay}|${clock(G.hour)}|${S.w}|${G.money}`;
+      key = `${G.stay}|${clock(G.hour)}|${S.w}|${G.money}|${app.folk.total()}`;
     if (key === last) return;
     last = key;
     day.textContent = 'Ngày ' + (S.me ? G.stay : G.day);
@@ -53,8 +60,27 @@ export function createHud(app) {
     }
     if (!S.me) return;
     purse.textContent = tien(G.money);
+    count(app.folk.total());
     H.goal();
   };
+  /* Số người ở thị trấn chạy dần tới con số mới */
+  function count(n) {
+    const from = crowd;
+    if (n === from) return;
+    crowd = n;
+    if (!from || calm.matches) {
+      folk.textContent = n + ' người';
+      return;
+    }
+    const t0 = performance.now(),
+      run = now => {
+        if (crowd !== n) return;
+        const t = Math.min(1, Math.max(0, (now - t0) / 900));
+        folk.textContent = Math.round(from + (n - from) * (1 - (1 - t) ** 3)) + ' người';
+        if (t < 1) requestAnimationFrame(run);
+      };
+    requestAnimationFrame(run);
+  }
   /* Tấm thiệp: đám cưới của Hạnh còn thiếu bao nhiêu, còn mấy ngày */
   H.goal = () => {
     const { game: G } = app,
@@ -98,18 +124,20 @@ export function createHud(app) {
     },
   };
 
-  /* Mẩu tin: { text, face, icon, kind, sec } */
-  H.toast = ({ text, face, icon: ic, kind = '', sec = 4.5, onclick }) => {
+  /* Mẩu tin: { text, face, icon, hinh (một tấm ảnh nhỏ), kind, sec } */
+  H.toast = ({ text, face, icon: ic, hinh, kind = '', sec = 4.5, onclick }) => {
     const e = h(
       onclick ? 'button' : 'div',
       { class: 'mau ' + kind, onclick },
-      h('span', {
-        class: 'hinh',
-        html:
-          face !== undefined
-            ? portrait(app.looks(face), { size: 34, vui: kind === 'xuong' ? -0.8 : 0.9, may: kind === 'xuong' ? 1 : 0 })
-            : icon(ic || 'nhom', 22),
-      }),
+      hinh
+        ? h('span', { class: 'hinh' }, hinh)
+        : h('span', {
+            class: 'hinh',
+            html:
+              face !== undefined
+                ? portrait(app.looks(face), { size: 34, vui: kind === 'xuong' ? -0.8 : 0.9, may: kind === 'xuong' ? 1 : 0 })
+                : icon(ic || 'nhom', 22),
+          }),
       h('p', {}, text),
     );
     news.append(e);

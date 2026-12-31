@@ -101,7 +101,7 @@ export function newWorld(seed) {
       ce: 0,
     });
   });
-  for (const c of CAST) {
+  for (const c of CAST.slice(0, N)) {
     const own = S.b.find(b => b.owner === c.id),
       at = own || S.b.find(b => b.k === c.job),
       shop = S.b.find(b => b.k === c.home);
