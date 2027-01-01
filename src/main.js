@@ -11,9 +11,9 @@ import { createWalker } from './player/walk.js';
 import { createCamera } from './player/camera.js';
 import { Story } from './story/story.js';
 import { Talk } from './story/talk.js';
+import { createSound } from './sound/index.js';
 import { $, calm, show, icon } from './ui/dom.js';
 import { createLabels } from './ui/labels.js';
-import { createSound } from './ui/sound.js';
 import { createHud } from './ui/hud.js';
 import { createNav } from './ui/nav.js';
 import { createDialog } from './ui/dialog.js';
@@ -45,6 +45,7 @@ import { createAround } from './play/around.js';
 import { createExplore } from './play/explore.js';
 import { createFolk } from './play/folk.js';
 import { createFrame } from './play/frame.js';
+import { createHear } from './play/hear.js';
 import { createLots } from './play/lots.js';
 import { createProperty } from './play/property.js';
 import { outfit } from './play/outfit.js';
@@ -53,6 +54,7 @@ import { createTravel } from './play/travel.js';
 import { createNews } from './play/news.js';
 import { createFlow } from './play/flow.js';
 import { createFinale } from './play/finale.js';
+import { createVoices } from './play/voices.js';
 import { createLoop } from './play/loop.js';
 
 const canvas = $('#c'),
@@ -84,6 +86,7 @@ app.cam = createCamera(canvas);
 /* ---------- Giao diện ---------- */
 app.labels = createLabels(app, canvas);
 app.sound = createSound();
+app.voices = createVoices(app);
 app.hud = createHud(app);
 app.input = createInput(canvas, app.hud.stick);
 app.dialog = createDialog(app);
@@ -202,11 +205,17 @@ app.join = createJoin(app);
 app.flow = createFlow(app);
 app.finale = createFinale(app);
 app.ending = createEnding(app);
+app.hear = createHear(app);
 app.loop = createLoop(app, canvas);
 
 /* ---------- Phím và chạm: phần nào đang mở thì phần đó nhận. Trả về false thì trình duyệt tự xử lý ---------- */
 app.input.busy = app.busy;
 app.input.on('key', k => {
+  if (k === 'mute') {
+    app.sound.set(!app.sound.on);
+    app.hud.toast({ icon: 'loa', text: app.sound.on ? 'Đã bật tiếng' : 'Đã tắt tiếng', sec: 1.6 });
+    return true;
+  }
   if (app.games.active) return app.games.key(k);
   if (app.dialog.key(k)) return true;
   if (app.day.active || app.panel.key(k) || app.board.key(k)) return k !== 'act';
@@ -214,6 +223,15 @@ app.input.on('key', k => {
   return app.nav.key(k);
 });
 app.input.on('tap', app.around.tap).on('hover', app.labels.hover);
+/* Nút nào bấm cũng có tiếng. Trong các trò nhỏ thì bấm trúng, bấm hụt đã có tiếng riêng */
+addEventListener(
+  'click',
+  e => {
+    const b = e.target.closest?.('button, a, summary');
+    if (b && !b.closest('#tro')) app.sound.play(b.closest('.chon') ? 'chon' : 'nut');
+  },
+  true,
+);
 $('.ban-nho').onclick = () => app.map();
 $('#loa').insertAdjacentHTML('afterbegin', icon('loa', 26));
 

@@ -1,7 +1,7 @@
 // Nền đất, bãi cát, ruộng, mặt nước.
 import * as THREE from 'three';
 import { SIZE } from '../../area.js';
-import { water } from '../../ground.js';
+import { soil, water } from '../../ground.js';
 import { slab } from './shapes.js';
 
 export const WATER = new THREE.MeshPhongMaterial({ color: '#5aa6ab', shininess: 60, specular: '#25484a' });
@@ -30,10 +30,17 @@ export function landKit(K) {
     S.add(slab(pts, 1.05), EARTH, 0, -1.1, 0);
     S.add(slab(pts, 0.15), grass, 0, -0.05, 0);
   };
+  /* Bước lên chỗ này thì kêu như 'dat', 'cat' hay 'gach'. Chỉ ghi lại thôi, không vẽ gì */
+  K.soil = (pts, kind = 'dat') =>
+    soil(
+      pts.map(([u, v]) => [cx + u, cz + v]),
+      kind,
+    );
   /* Mảng màu trên mặt đất: sân đất, bãi cát, ruộng */
-  K.patch = (pts, c, y = 0.1, h = 0.01) => {
+  K.patch = (pts, c, y = 0.1, h = 0.01, kind) => {
     flat();
     S.add(slab(pts, h), c, 0, y, 0);
+    K.soil(pts, kind);
   };
   /* Cả vùng là nước, đất thì đặt lên trên bằng K.land */
   K.sea = (c = '#4b8f94') => {
@@ -42,11 +49,15 @@ export function landKit(K) {
     S.box(SIZE, 0.17, SIZE, c, 0, -0.35, 0);
     pond(new THREE.PlaneGeometry(SIZE, SIZE), -0.165, WATER);
   };
-  /* Người không đi xuống chỗ này được */
-  K.wet = pts => water(pts.map(([u, v]) => [cx + u, cz + v]));
+  /* Người không đi xuống chỗ này được. kind: nước 'ao', 'suoi', 'song' hay 'bien' */
+  K.wet = (pts, kind) =>
+    water(
+      pts.map(([u, v]) => [cx + u, cz + v]),
+      kind,
+    );
   /* Ao, suối, đầm */
-  K.pool = (pts, y = 0.115, mat = WATER) => {
-    K.wet(pts);
+  K.pool = (pts, y = 0.115, mat = WATER, kind = 'ao') => {
+    K.wet(pts, kind);
     return pond(new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)))), y, mat);
   };
   /* Dải dốc nối hai đường cong, ví dụ bãi cát thoải xuống nước */

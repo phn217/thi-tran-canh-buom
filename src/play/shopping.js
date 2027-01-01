@@ -50,6 +50,7 @@ export function createShops(app) {
   };
   function set(on) {
     app.game.me.mac = on;
+    app.sound.play('ao');
     app.dress();
     app.save();
   }
@@ -161,7 +162,7 @@ export function createShops(app) {
         ['quy', i, 'bạn', 3],
       ],
     });
-    app.sound.play('duoc');
+    app.sound.play('mua');
     app.crowd.moods(app.game.S);
   }
   const who = i => (/^(Bà|Ông|Cô|Chú|Thím|Dì|Bác|Chị|Anh) /.test(CAST[i].short) ? low(CAST[i].short) : CAST[i].short);

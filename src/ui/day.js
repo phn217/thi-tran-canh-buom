@@ -117,7 +117,14 @@ export function createDay(app) {
         show(loa, false);
         return;
       }
-      $('p', loa).textContent = lines[k++];
+      const line = lines[k];
+      $('p', loa).textContent = line;
+      /* Chuông reo xong mới đọc, và đọc vừa kịp trước khi qua câu sau */
+      app.sound?.speak(line, app.voices({ who: 'Loa phường' }), {
+        speed: Math.max(26, line.length / 2.9),
+        gain: 0.8,
+        wait: k++ ? 0 : 1.5,
+      });
     };
     show(loa);
     step();
@@ -129,6 +136,7 @@ export function createDay(app) {
     say,
     hush() {
       clearInterval(timer);
+      app.sound?.hush();
       show(loa, false);
     },
     get active() {

@@ -30,11 +30,12 @@ export function createKit(parent, key, seed) {
   K.block = (u0, u1, v0, v1, h) => rect(cx + u0, cx + u1, cz + v0, cz + v1, h);
   K.post = (u, v, r, h = 2) => disc(cx + u, cz + v, r, h);
   K.cover = (u0, u1, v0, v1, lo, hi) => roof(cx + u0, cx + u1, cz + v0, cz + v1, lo, hi);
-  K.floor = (u0, u1, v0, v1, y) => floor(cx + u0, cx + u1, cz + v0, cz + v1, y);
-  K.plate = (u, v, r, y, over) => plate(cx + u, cz + v, r, y, over);
+  /* kind: dưới chân là gạch, là gỗ hay là gì khác, xem đầu tệp ground.js */
+  K.floor = (u0, u1, v0, v1, y, kind) => floor(cx + u0, cx + u1, cz + v0, cz + v1, y, kind);
+  K.plate = (u, v, r, y, over, kind) => plate(cx + u, cz + v, r, y, over, kind);
   /* Cầu, bậc thang từ a tới b, nửa bề ngang w. Hàm y nhận (t, u, v) */
-  K.deck = ([a, b], [c, d], w, y, over) =>
-    deck([cx + a, cz + b], [cx + c, cz + d], w, typeof y === 'number' ? y : (t, x, z) => y(t, x - cx, z - cz), over);
+  K.deck = ([a, b], [c, d], w, y, over, kind) =>
+    deck([cx + a, cz + b], [cx + c, cz + d], w, typeof y === 'number' ? y : (t, x, z) => y(t, x - cx, z - cz), over, kind);
 
   landKit(K);
   const paving = roadKit(K),

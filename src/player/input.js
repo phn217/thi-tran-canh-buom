@@ -29,6 +29,7 @@ const PRESS = {
   KeyN: 'book',
   KeyB: 'purse',
   KeyT: 'dress',
+  KeyL: 'mute',
   Escape: 'esc',
 };
 for (let k = 1; k < 10; k++) PRESS['Digit' + k] = PRESS['Numpad' + k] = 'c' + k;

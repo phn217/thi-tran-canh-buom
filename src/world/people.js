@@ -5,6 +5,7 @@ import { R } from '../sim/rng.js';
 import { PROP, FORM, HAIR, W, TINT, HY } from './bodies.js';
 import { MAT, make } from './build.js';
 import { HAT, WEAR } from './clothing.js';
+import { running, stride, walking } from './gait.js';
 import { looks } from './looks.js';
 import { NK, UP, K, HOLD } from './poses.js';
 import { wrap, clamp } from './util.js';
@@ -206,6 +207,7 @@ export class People {
     const k = 1 - Math.exp(-dt * 11);
     let n = 0;
     for (const p of this.p) {
+      p.step = stride(p, dt, this.looks[p.i].cao);
       if (p.hide || p.veil || p.out) {
         p.snap = true;
         if (p.say > 0) p.say -= dt;
@@ -233,8 +235,8 @@ export class People {
     const { i, P } = p,
       L = this.looks[i],
       t = this.time + p.ph * 3,
-      walk = !p.ride && p.v > 0.06,
-      run = Math.min(1, Math.max(0, (p.v - 2.1) / 1.1)),
+      walk = walking(p),
+      run = running(p.v),
       z = L.cao;
     T.fill(0);
     T[K.lean] = L.gia * 0.16;
@@ -243,7 +245,6 @@ export class People {
     /* Phần dưới: đi, ngồi, đứng */
     const sit = p.ride ? 0.29 : p.sit;
     if (walk) {
-      p.step = (p.step || 0) + ((p.v * dt) / (0.58 * z * (1 + run * 0.5))) * 6.2832;
       const f = p.step,
         A = Math.min(1, 0.35 + p.v * 0.42) * (0.56 + run * 0.4);
       T[K.hl] = -s(f) * A;
@@ -360,8 +361,7 @@ export class People {
       if (o.key || ON_HEAD.includes(o.k)) {
         if (o.key === 'toc.' && TALL.includes(o.k) && COVER[L.non] && !(wet && L.non !== 'la'))
           m = J(mP, mD, 0, 0, 0, 0, 0, 0, 1, COVER[L.non], 1);
-      } else if (o.k === 'dai')
-        m = J(mP, mH, 0, 0, 0, sit ? -0.5 : s(p.step || 0) * (walk ? 0.12 : 0), 0, 0, fat, sit ? 0.5 : 1, fat);
+      } else if (o.k === 'dai') m = J(mP, mH, 0, 0, 0, sit ? -0.5 : s(p.step) * 0.12, 0, 0, fat, sit ? 0.5 : 1, fat);
       else if (ON_HIP.includes(o.k)) m = J(mP, mH, 0, 0, 0, sit ? -0.95 : 0, 0, 0, fat, sit ? 0.8 : 1, fat);
       else if (o.k === 'canh' || o.k === 'vien')
         m = J(mP, mR, 0, 0.13, -0.07 * fat, 0.06, 0, 0, 0.8 + s(t * (walk ? 9 : 2.4)) * 0.2, 1, 1);

@@ -11,7 +11,10 @@ export function createPanel(app) {
   P.open = (id, title, body, { rong = false, sub = '', xong = null, hinh = '', khoa = false, them = null, chan = null } = {}) => {
     const again = P.active && P.id === id,
       y = again ? $('.than', box)?.scrollTop : 0;
-    if (!P.active) back = document.activeElement;
+    if (!P.active) {
+      back = document.activeElement;
+      app.sound.play('mo');
+    }
     if (P.active && !again) onclose?.();
     P.active = true;
     P.id = id;
@@ -44,6 +47,7 @@ export function createPanel(app) {
   };
   P.close = () => {
     if (!P.active) return;
+    app.sound.play('dong');
     P.active = false;
     P.id = '';
     show(box, false);

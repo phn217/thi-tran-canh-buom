@@ -135,7 +135,7 @@ export function createLoop(app, canvas) {
     app.around.step(dt);
     app.dialog.tick(dt);
     app.games.tick(dt);
-    app.sound.tick(dt, { hour: W.hour, speed: me.ride ? 0 : me.v, rain: people.rain });
+    app.hear.step(dt);
     if (playing || app.mode === 'ngam') app.hud.update();
     if (playing) app.hud.map(dt);
     app.nav.update();

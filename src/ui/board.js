@@ -127,13 +127,17 @@ export function createBoard(app) {
         ),
       ),
     );
-    if (box.hidden) back = document.activeElement;
+    if (box.hidden) {
+      back = document.activeElement;
+      app.sound.play('mo');
+    }
     show(box);
     box.scrollTop = 0;
     app.input?.clear();
     $('.nut.chinh', box).focus({ preventScroll: true });
   }
   function close() {
+    app.sound.play('dong');
     show(box, false);
     back?.focus?.({ preventScroll: true });
   }

@@ -46,7 +46,7 @@ export function buildTre(K) {
   stream(K);
   K.dirt('x', 0, E, 0, 1.7);
   K.dirt('z', 0, E, 0, 1.7);
-  K.patch(ribbon(TO_TEMPLE, 0.55), '#cfc8b6', 0.1, 0.016);
+  K.patch(ribbon(TO_TEMPLE, 0.55), '#cfc8b6', 0.1, 0.016, 'gach');
   K.patch(ribbon(TO_SPRING, 0.5), '#d2bd8f', 0.1, 0.012);
   K.trail(TO_TEMPLE, 0.55);
   K.trail(TO_SPRING, 0.5);
@@ -62,8 +62,8 @@ export function buildTre(K) {
 
 function stream(K) {
   const { S } = K;
-  K.patch(ribbon(STREAM, 0.95), '#8f8a6a', 0.1, 0.004);
-  K.pool(ribbon(STREAM, 0.68), 0.112);
+  K.patch(ribbon(STREAM, 0.95), '#8f8a6a', 0.1, 0.004, 'soi');
+  K.pool(ribbon(STREAM, 0.68), 0.112, undefined, 'suoi');
   K.rocks(offset(STREAM, 0.86), 1);
   K.rocks(offset(STREAM, -0.86), 1, ['#b5ae9c', '#a39c8a']);
   /* Cầu gỗ */
@@ -156,7 +156,7 @@ function spring(K) {
     );
   }
   K.pool(ring(u, v, 1.85, 1.7), 0.235);
-  K.wet(ring(u, v, 2.35, 2.2));
+  K.wet(ring(u, v, 2.35, 2.2), 'suoi');
 }
 
 function bamboo(K) {

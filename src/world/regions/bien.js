@@ -1,6 +1,6 @@
 // Xóm Chài: bãi cát cong, thuyền cá, nhà mái tôn, nhà thùng nước mắm, ngọn hải đăng ngoài mỏm đá.
 import * as THREE from 'three';
-import { E, JAR, along, bank, offset, smooth } from './kit/shapes.js';
+import { E, JAR, along, bank, offset, ring, smooth } from './kit/shapes.js';
 
 export const ROCK = { u: 15.4, v: -8.6 };
 const clampRow = P => P.map(([u, v]) => [Math.max(-E, u), Math.min(E, v)]);
@@ -14,7 +14,7 @@ export function buildBien(K) {
   K.sea();
   K.land([[-E, -E], ...coast]);
   K.land([[E, -E], ...east, [E, -10]], '#a9c587');
-  K.wet([...coast, [E, E], [E, -10], ...east.slice().reverse()]);
+  K.wet([...coast, [E, E], [E, -10], ...east.slice().reverse()], 'bien');
   const dry = shore(K, coast);
   along(east.slice(0, -2), 1.2, (u, v) => K.nipa(u + 0.4, v, 0.9, -0.05));
   lanes(K);
@@ -32,7 +32,7 @@ function shore(K, coast) {
     dist = P => Math.hypot(P[8][0] + E, P[8][1] + E),
     side = dist(offset(line, 4.2)) > dist(line) ? -1 : 1, // phía nào của đường cong là đất
     dry = offset(line, side * 4.2);
-  K.patch(clampRow([...line, ...dry.slice().reverse()]), '#ecdcae', 0.1, 0.014);
+  K.patch(clampRow([...line, ...dry.slice().reverse()]), '#ecdcae', 0.1, 0.014, 'cat');
   K.skirt(line, clampRow(offset(line, -side * 1.7)), 0.112, -0.26, '#dcc791');
   K.skirt(clampRow(offset(line, -side * 1.25)), clampRow(offset(line, -side * 1.5)), -0.15, -0.158, '#f4faf8');
   return dry;
@@ -45,6 +45,7 @@ function lanes(K) {
   K.dirt('x', -E, 1, 0, 1.8);
   K.at(0.4, 0);
   S.cyl(2, 2, 0.02, '#d9c696', 0, 0.01, 0, 20);
+  K.soil(ring(0.4, 0, 2, 2, 12));
   K.T.round(0.4, 0, 1.7);
   K.at(0.4, 0);
   S.cyl(0.8, 0.84, 0.18, '#cfc9b8', 0, 0.1, 0, 16);
@@ -200,7 +201,7 @@ function lighthouse(K) {
     if (k % 5 === 0) for (const s of [-0.42, 0.42]) S.cyl(0.05, 0.05, 1.1, '#6b4a33', 0, rise(t) - 0.45, s, 6);
   }
   K.deck([from - 0.3, -8.8], [to, -8.8], 0.46, t => rise(t) + 0.05);
-  K.plate(u, v, 2.05, 0.8, true);
+  K.plate(u, v, 2.05, 0.8, true, 'gach');
   K.at(u, v, 0, 0.8, false);
   for (let k = 0; k < 6; k++) {
     const r = 0.92 - k * 0.075;

@@ -195,6 +195,10 @@ export function buildSky(scene) {
     get night() {
       return night;
     },
+    /* Tia chớp đang sáng cỡ nào, vừa loé lên là 1 */
+    get flash() {
+      return flash;
+    },
     /* mode 0: sa bàn nhìn từ trên. mode 1: đứng dưới phố */
     setMode(k) {
       mode = k;

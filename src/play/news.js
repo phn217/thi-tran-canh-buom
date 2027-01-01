@@ -26,7 +26,7 @@ export function createNews(app) {
       ten,
       n ? `Vùng thứ ${app.explore.known.size}, có ${n} người ở đây` : `Vùng thứ ${app.explore.known.size}, đất còn trống`,
     );
-    app.sound.play('duoc');
+    app.sound.play('vung');
     app.hud.toast({ hinh: app.pictures.crop(k, 76), text: ta, sec: 7, onclick: () => app.map(k) });
     app.story.refill();
     app.save();
@@ -48,7 +48,7 @@ export function createNews(app) {
       w: 92,
     });
     app.sign('Thị xã Cánh Bướm', `9 vùng, ${n} người. Giấy huyện gởi về sáng nay`);
-    app.sound.play('trung');
+    app.sound.play('thixa');
     app.save();
     const say = () =>
       app.hud.toast({

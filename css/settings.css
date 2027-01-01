@@ -39,6 +39,10 @@
   accent-color: var(--teal);
   cursor: pointer;
 }
+.chinh-san .truot input:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 .chinh-san .truot output {
   width: 74px;
   text-align: right;

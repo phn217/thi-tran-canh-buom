@@ -38,10 +38,12 @@ export function createNav(app) {
   /* Phím bấm khi đang đi dạo */
   N.key = k => {
     if (k === 'act') {
+      if (app.hud.now) app.sound.play('nut');
       app.hud.now?.run();
       return true;
     }
     if (!RUN[k]) return false;
+    app.sound.play('nut');
     RUN[k]();
     return true;
   };

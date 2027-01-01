@@ -58,6 +58,20 @@
   font-size: 16px;
 }
 
+#mo-dau .duoi-giay {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#mo-dau .duoi-giay .link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font-size: 14.5px;
+}
+
 /* ---------- Màn hình nhỏ ---------- */
 @media (max-width: 760px) {
   #mo-dau {

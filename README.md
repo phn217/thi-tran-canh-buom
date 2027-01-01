@@ -33,6 +33,7 @@ Trò chơi chạy hoàn toàn trong trình duyệt. Không cần tài khoản, k
 | `1` đến `4` | Chọn nhanh câu trả lời |
 | `N`, `M` | Sổ tay, bản đồ |
 | `B`, `T` | Ví tiền, tủ đồ |
+| `L` | Tắt tiếng, bật tiếng |
 | Lăn chuột, hoặc `+` `-` | Lại gần, ra xa |
 | `Esc` | Đóng, hoặc mở cài đặt |
 
@@ -46,7 +47,7 @@ Trò chơi chạy hoàn toàn trong trình duyệt. Không cần tài khoản, k
 
 Ván chơi tự lưu trong trình duyệt của máy đang dùng. Xóa dữ liệu trình duyệt thì mất ván đang chơi.
 
-Máy chạy chậm thì vào Cài đặt, chọn mức "Nhẹ máy". Xoay hay đi nhanh quá cũng chỉnh ở đó.
+Máy chạy chậm thì vào Cài đặt, chọn mức "Nhẹ máy". Xoay hay đi nhanh quá cũng chỉnh ở đó. Tiếng bước chân, giọng nói, cảnh vật, nút bấm thì mỗi thứ có một thanh to nhỏ riêng.
 
 Cần trình duyệt còn mới: Chrome hoặc Edge từ bản 105, Firefox từ bản 121, Safari từ bản 16.4.
 
@@ -158,6 +159,24 @@ Màu và kiểu chữ dùng chung cho cả trang nằm ở đầu `css/base.css`
 
 Thêm vật mới vào thị trấn thì khai báo luôn trong cùng tệp đó, như các tệp trong `places/` đang làm: `rect` hoặc `disc` để người đi không xuyên qua, `roof` cho mái che và `crown` cho tán cây để máy quay biết mà né.
 
+### Âm thanh
+
+Tiếng nào cũng vẽ bằng công thức lúc đang chơi, không có tệp ghi âm nào.
+
+| Muốn sửa | Mở |
+|---|---|
+| Bước chân trên gạch, nhựa đường, đất, cỏ, cát, gỗ, sỏi | `src/sound/steps.js` |
+| Chỗ nào là gạch, chỗ nào là cát | `kind` lúc khai báo mặt đất, xem đầu `src/world/ground.js` |
+| Giọng nói: cao thấp theo tuổi, lên xuống theo dấu của chữ | `src/sound/voice.js` |
+| Ai nói giọng nào | `src/play/voices.js` |
+| Chữ trong khung nói chuyện chạy nhanh hay chậm | `SPEED` trong `src/ui/dialog.js` |
+| Nút bấm, trò nhỏ, tiền bạc, chuông loa phường | `src/sound/chimes.js` |
+| Chim, dế, ếch, ve, giọt mưa, sấm | `src/sound/nature.js` |
+| Xe máy, xe đạp, tiếng đám đông | `src/sound/street.js` |
+| Gió, lá, suối, sóng biển | `src/sound/air.js` |
+| Đứng ở đâu thì nghe gì, xa gần ra sao | `src/play/hear.js` |
+| Lúc chưa chỉnh gì thì đường tiếng nào to, đường nào nhỏ | `BASE` trong `src/sound/mixer.js` |
+
 ### Luật của thị trấn
 
 | Muốn sửa | Mở trong `src/sim/` |
@@ -226,7 +245,7 @@ Viết xong chạy `npm test`. Gõ sai tên người, chỗ hay lệnh thì máy
 npm test
 ```
 
-Máy kiểm tra câu chữ, tình huống, người ở, việc làm, đồ mặc, nhà đất, đường đi, rồi tự chơi thử vài thị trấn từ đầu tới cuối. Mất chưa tới nửa phút.
+Máy kiểm tra câu chữ, tình huống, người ở, việc làm, đồ mặc, nhà đất, đường đi, âm thanh, rồi tự chơi thử vài thị trấn từ đầu tới cuối. Mất chưa tới nửa phút.
 
 ```
 node tools/thu-thi-tran.mjs 58 77

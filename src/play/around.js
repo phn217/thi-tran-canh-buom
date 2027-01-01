@@ -16,7 +16,7 @@ const NAMES = 5.5,
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export function createAround(app) {
-  const A = { prop: createProps(app) },
+  const A = { prop: createProps(app), saying: null }, // saying: người gần nhất đang nói, và lời của người đó
     signs = createSigns(app),
     ray = new THREE.Raycaster(),
     mouse = new THREE.Vector2(),
@@ -229,6 +229,7 @@ export function createAround(app) {
     let k = 0,
       listening = false;
     talking.clear();
+    A.saying = null;
     for (const { t, d } of L) {
       if (k > (high ? 3 : 1)) break;
       const flip = Math.floor(turn + k * 0.5) % 2 && t.k !== 'tin' && t.k !== 'cai',
@@ -240,13 +241,9 @@ export function createAround(app) {
       talking.add(i);
       k++;
       q.say = 0.3;
-      app.labels.bubble(t.a + '-' + t.b, {
-        x: q.x,
-        y,
-        z: q.z,
-        who: high ? '' : CAST[i].short,
-        text: bubble(G.S, G.B, flip ? { ...t, a: t.b, b: t.a } : t),
-      });
+      const text = bubble(G.S, G.B, flip ? { ...t, a: t.b, b: t.a } : t);
+      A.saying ??= { i, text };
+      app.labels.bubble(t.a + '-' + t.b, { x: q.x, y, z: q.z, who: high ? '' : CAST[i].short, text });
       if (!high && d < 3 && t.k === 'tin') {
         listening = true;
         eavesdrop(G.S.ru[t.r], dt);

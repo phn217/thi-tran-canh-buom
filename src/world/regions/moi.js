@@ -1,5 +1,5 @@
 // Xóm Mới: đất đã chia lô, sân chơi, bờ sông. Nhà mọc dần khi có người dọn tới.
-import { along, offset, E } from './kit/shapes.js';
+import { along, offset, square, E } from './kit/shapes.js';
 import { PLOTS } from './plots.js';
 import { banksOf } from './song.js';
 
@@ -9,7 +9,7 @@ export function buildMoi(K) {
   K.sea();
   K.land([[-E, -E], ...west, [-E, E]]);
   K.land([[E, -E], ...east.map(p => [Math.min(p[0], E - 0.4), p[1]]), [E, E]], '#a9c587');
-  K.wet([...west, ...east.map(p => [Math.min(p[0], E - 0.4), p[1]]).reverse()]);
+  K.wet([...west, ...east.map(p => [Math.min(p[0], E - 0.4), p[1]]).reverse()], 'song');
   K.skirt(west, offset(west, 1.1), 0.1, -0.24, '#c8b582');
   K.road('x', -E, 8);
   K.road('z', -E, E);
@@ -64,6 +64,7 @@ function foundation(K, { u, v, axis }) {
     [w, d] = axis === 'x' ? [1.85, 2.7] : [2.7, 1.85];
   K.at(u, v);
   S.box(w, 0.05, d, '#cfc8b6', 0, 0, 0);
+  K.soil(square(u, v, w, d), 'nhua');
   S.box(w - 0.3, 0.03, d - 0.3, '#bdb5a2', 0, 0.04, 0);
   for (const a of [-1, 1]) for (const b of [-1, 1]) S.box(0.07, 0.5, 0.07, '#c2452d', a * (w / 2 - 0.15), 0, b * (d / 2 - 0.15));
 }

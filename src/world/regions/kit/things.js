@@ -5,7 +5,7 @@ import { signMat } from '../../signs.js';
 import { BENCHES } from '../../spots.js';
 import { LAMPS, bike } from '../../street.js';
 import { tagNow } from '../../tags.js';
-import { ARCH, HULL } from './shapes.js';
+import { ARCH, HULL, square } from './shapes.js';
 
 export function thingKit(K) {
   const { S, L, rnd, pick, cx, cz, scene, key } = K;
@@ -96,7 +96,10 @@ export function thingKit(K) {
   /* Miếng đất trống rộng w sâu d: cọc gỗ và dây. afloat: nằm trên mặt nước */
   K.lot = (u, v, w, d, a = 0, y = 0.1, afloat = false) => {
     K.at(u, v, a, y);
-    if (!afloat) S.box(w, 0.008, d, '#d8c79a', 0, 0, 0);
+    if (!afloat) {
+      S.box(w, 0.008, d, '#d8c79a', 0, 0, 0);
+      K.soil(square(u, v, w, d));
+    }
     for (const x of [-w / 2, w / 2]) for (const z of [-d / 2, d / 2]) S.box(0.07, 0.42, 0.07, '#c2452d', x, 0, z);
     for (const s of [-1, 1]) {
       S.box(w, 0.012, 0.012, '#fbfdfc', 0, 0.34, (s * d) / 2);

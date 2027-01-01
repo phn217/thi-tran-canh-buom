@@ -8,7 +8,7 @@ export function buildSong(K) {
   K.sea();
   K.land([[-E, -E], ...west, [-E, E]]);
   K.land([[E, -E], ...east, [E, E]], '#a9c587');
-  K.wet([...west, ...east.slice().reverse()]);
+  K.wet([...west, ...east.slice().reverse()], 'song');
   streets(K);
   park(K, west);
   ferry(K);

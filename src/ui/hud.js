@@ -144,6 +144,7 @@ export function createHud(app) {
       h('p', {}, text),
     );
     news.append(e);
+    app.sound.play(['len', 'xuong', 'tien'].includes(kind) ? kind : 'tin');
     while (news.children.length > 4) news.firstChild.remove();
     setTimeout(() => {
       e.classList.add('di');

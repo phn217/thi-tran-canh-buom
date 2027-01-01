@@ -1,8 +1,8 @@
-// Khung nói chuyện: chữ hiện dần, bấm để qua câu, rồi chọn một trong các câu trả lời.
+// Khung nói chuyện: chữ hiện dần kèm tiếng nói, bấm để qua câu, rồi chọn một trong các câu trả lời.
 import { $, h, show, calm } from './dom.js';
 import { portrait, badge } from './face.js';
 
-const SPEED = 58; // số chữ hiện ra mỗi giây
+const SPEED = 45; // số ký tự hiện ra mỗi giây, tới dấu câu thì nghỉ một chút
 
 export function createDialog(app) {
   const box = $('#thoai'),
@@ -15,6 +15,7 @@ export function createDialog(app) {
   const D = { active: false };
   let full = '',
     shown = 0,
+    reading = null, // câu đang đọc, xem src/sound/reader.js
     resolve = null,
     pick = null,
     fast = false,
@@ -30,7 +31,7 @@ export function createDialog(app) {
   };
   D.close = () => {
     D.active = false;
-    resolve = pick = null;
+    resolve = pick = reading = null;
     show(box, false);
     document.body.classList.remove('noi-chuyen');
   };
@@ -47,7 +48,16 @@ export function createDialog(app) {
         own || i >= 0 ? portrait(app.looks(own ? 'ban' : i), { vui: mood?.smile, may: mood?.brow, size: 96 }) : badge(who, 44);
     }
     full = line;
-    shown = calm.matches ? line.length : 0;
+    shown = 0;
+    reading = null;
+    if (!fast) {
+      reading = app.sound.read(line, app.voices({ who, i }), { speed: SPEED, mood: mood?.brow > 0.5 ? 0.6 : mood?.smile });
+      if (calm.matches) {
+        // ai không muốn thấy chữ chạy thì hiện cả câu, chỉ nghe một tiếng đầu câu
+        reading.tick(0);
+        finish();
+      }
+    }
     draw();
     show(list, false);
     show(next);
@@ -57,8 +67,13 @@ export function createDialog(app) {
       resolve = r;
     });
   };
+  /* Hiện hết câu, thôi đọc */
+  function finish() {
+    shown = full.length;
+    reading?.stop();
+  }
   function draw() {
-    const n = Math.min(full.length, Math.floor(shown));
+    const n = Math.min(full.length, shown);
     if (+text.dataset.n === n && text.dataset.of === full) return;
     text.dataset.n = n;
     text.dataset.of = full;
@@ -66,8 +81,8 @@ export function createDialog(app) {
     next.classList.toggle('xong', n >= full.length);
   }
   D.tick = dt => {
-    if (D.active && shown < full.length) {
-      shown += dt * SPEED;
+    if (D.active && reading && shown < full.length) {
+      shown = reading.tick(dt);
       draw();
     }
   };
@@ -76,7 +91,7 @@ export function createDialog(app) {
   D.next = () => {
     if (pick) return;
     if (shown < full.length) {
-      shown = full.length;
+      finish();
       draw();
       return;
     }
@@ -88,7 +103,7 @@ export function createDialog(app) {
   D.skip = () => {
     if (pick) return;
     fast = true;
-    shown = full.length;
+    finish();
     draw();
     D.next();
   };
@@ -97,7 +112,7 @@ export function createDialog(app) {
     new Promise(r => {
       fast = false;
       opened = performance.now();
-      shown = full.length;
+      finish();
       draw();
       show(next, false);
       show(hush, false);
@@ -127,7 +142,7 @@ export function createDialog(app) {
   D.key = k => {
     if (!D.active) return false;
     if (pick) {
-      if (/^c\d$/.test(k)) pick(+k[1] - 1);
+      if (/^c\d$/.test(k)) list.querySelectorAll('button')[+k[1] - 1]?.click();
       else if (k === 'act' && performance.now() - opened > 280) {
         const b = document.activeElement;
         if (list.contains(b)) b.click();

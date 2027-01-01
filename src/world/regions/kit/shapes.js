@@ -20,6 +20,13 @@ export const offset = (P, d) =>
 /* Dải có bề ngang 2w chạy theo đường cong */
 export const ribbon = (P, w) => [...offset(P, w), ...offset(P, -w).reverse()];
 export const distance = (P, u, v) => Math.min(...P.map(p => Math.hypot(p[0] - u, p[1] - v)));
+/* Hình chữ nhật rộng w sâu d, giữa là [u, v] */
+export const square = (u, v, w, d) => [
+  [u - w / 2, v - d / 2],
+  [u + w / 2, v - d / 2],
+  [u + w / 2, v + d / 2],
+  [u - w / 2, v + d / 2],
+];
 export const ring = (u, v, a, b, n = 24) =>
   Array.from({ length: n }, (_, k) => [u + Math.cos((k / n) * 6.2832) * a, v + Math.sin((k / n) * 6.2832) * b]);
 

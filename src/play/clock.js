@@ -125,6 +125,7 @@ export function createClock(app) {
     app.walker.locked = true;
     await app.fade(true);
     await app.day.night(fond);
+    app.sound.play('ngu');
     G.B.ensure(today + 2);
     for (let h = SLEEP + 1; h < 24; h++) echo(today, h, true);
     for (let h = 0; h <= WAKE; h++) echo(today + 1, h, true);

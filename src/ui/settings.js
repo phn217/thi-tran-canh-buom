@@ -1,6 +1,7 @@
 // Cài đặt: tiếng, độ nét, cách điều khiển, và lối ra. Cùng chỗ với bảng "Vào nhà nghỉ".
 import { h, icon } from './dom.js';
 import { feel, LIMIT } from '../player/feel.js';
+import { byName } from '../../data/residents.js';
 
 const KEYS = [
   [['W', 'A', 'S', 'D'], 'Đi. Phím mũi tên cũng được'],
@@ -14,6 +15,7 @@ const KEYS = [
   [['M'], 'Bản đồ'],
   [['T'], 'Tủ đồ'],
   [['B'], 'Ví của bạn: việc làm, chở đồ, mua sắm, tiền ra vào'],
+  [['L'], 'Tắt tiếng, bật tiếng'],
   [['1', '4'], 'Chọn nhanh câu trả lời'],
   [['Esc'], 'Đóng, hoặc mở cài đặt'],
 ];
@@ -26,21 +28,38 @@ const TOUCH = [
 ];
 
 const PACE_NAME = v => (v < 0.65 ? 'Rất chậm' : v < 0.95 ? 'Chậm' : v < 1.05 ? 'Vừa' : v < 1.45 ? 'Nhanh' : 'Rất nhanh');
+const LOUD_NAME = v => (v < 0.02 ? 'Tắt' : v < 0.35 ? 'Rất nhỏ' : v < 0.6 ? 'Nhỏ' : v < 0.8 ? 'Vừa' : v < 0.95 ? 'To' : 'Rất to');
 
 export function createSettings(app) {
-  /* Thanh trượt nhanh chậm */
-  function slide(label, k) {
-    const now = h('output', {}, PACE_NAME(feel[k])),
-      bar = h('input', { type: 'range', min: LIMIT[k][0], max: LIMIT[k][1], step: 0.1, 'aria-label': label });
-    bar.value = feel[k];
-    bar.setAttribute('aria-valuetext', PACE_NAME(feel[k]));
+  /* Thanh trượt từ min tới max. say: số đó đọc là gì, move: đang kéo, drop: kéo xong */
+  function slide(label, { min, max, step, value, say, move, drop, off = false }) {
+    const now = h('output', {}, say(value)),
+      bar = h('input', { type: 'range', min, max, step, disabled: off, 'aria-label': label });
+    bar.value = value;
+    bar.setAttribute('aria-valuetext', say(value));
     bar.oninput = () => {
-      feel.set(k, +bar.value);
-      now.textContent = PACE_NAME(feel[k]);
+      move(+bar.value);
+      now.textContent = say(+bar.value);
       bar.setAttribute('aria-valuetext', now.textContent);
     };
+    if (drop) bar.onchange = drop;
     return h('div', { class: 'gat truot' }, h('b', {}, label), bar, now);
   }
+  /* Nhanh hay chậm */
+  const pace = (label, k) =>
+    slide(label, { min: LIMIT[k][0], max: LIMIT[k][1], step: 0.1, value: feel[k], say: PACE_NAME, move: v => feel.set(k, v) });
+  /* To hay nhỏ, kéo xong thì nghe thử */
+  const volume = (label, k) =>
+    slide(label, {
+      min: 0,
+      max: 1,
+      step: 0.05,
+      value: app.sound.level[k],
+      say: LOUD_NAME,
+      move: v => app.sound.turn(k, v),
+      drop: () => app.sound.sample(k, app.voices({ i: byName['Bà Sáu'] })),
+      off: !app.sound.on,
+    });
   const three = (label, now, items, pick) =>
     h(
       'div',
@@ -97,6 +116,7 @@ export function createSettings(app) {
         h(
           'section',
           { class: 'chinh-san' },
+          h('h3', {}, 'Âm thanh'),
           three(
             'Tiếng',
             sound.on,
@@ -106,6 +126,15 @@ export function createSettings(app) {
             ],
             on => sound.set(on),
           ),
+          volume('Bước chân', 'buoc'),
+          volume('Giọng nói', 'noi'),
+          volume('Cảnh vật', 'canh'),
+          volume('Nút, trò nhỏ', 'nut'),
+        ),
+        h(
+          'section',
+          { class: 'chinh-san' },
+          h('h3', {}, 'Hình và tốc độ'),
           three(
             'Hình',
             loop.mode,
@@ -116,8 +145,8 @@ export function createSettings(app) {
             ],
             loop.set,
           ),
-          slide('Tốc độ xoay', 'turn'),
-          slide('Tốc độ đi', 'walk'),
+          pace('Tốc độ xoay', 'turn'),
+          pace('Tốc độ đi', 'walk'),
         ),
         h(
           'section',
@@ -156,6 +185,8 @@ export function createSettings(app) {
       { hinh: icon('chinh', 26) },
     );
   }
+  /* Bấm phím L lúc đang mở tờ này thì vẽ lại cho đúng */
+  app.sound.watch(() => app.panel.id === 'cai-dat' && open());
   return () => open();
 }
 

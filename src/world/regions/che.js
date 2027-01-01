@@ -99,7 +99,7 @@ function steps(K) {
     K.at(0.5, v, 0, lift(0.5, v) + 0.09, false);
     K.S.box(1.15, 0.12, 0.36, k % 2 ? '#cfc8b6' : '#c2baa6', 0, 0, 0);
   }
-  K.deck([0.5, -2], [0.5, -11.4], 0.58, (t, u, v) => lift(0.5, v) + 0.21, false);
+  K.deck([0.5, -2], [0.5, -11.4], 0.58, (t, u, v) => lift(0.5, v) + 0.21, false, 'gach');
   K.trail(
     Array.from({ length: 10 }, (_, k) => [0.5, -1.4 - k]),
     0.6,

@@ -8,7 +8,7 @@ const U = 0.5,
 function trong(K) {
   K.lot(U, V, 2.4, 2.4, 0, TOP + 0.17);
   K.S.cyl(2, 2.7, 0.42, '#b9cf8a', 0, -0.215, 0, 18);
-  K.plate(U, V, 1.9, TOP + 0.17);
+  K.plate(U, V, 1.9, TOP + 0.17, false, 'co');
 }
 
 /* Lầu tám cạnh hai tầng mái, đứng đây thấy cả thung lũng */

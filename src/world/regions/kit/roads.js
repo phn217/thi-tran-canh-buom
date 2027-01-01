@@ -20,9 +20,9 @@ export function roadKit(K) {
     floor(...s, y);
   };
   /* Trục 'x' thì chạy ngang từ a tới b ở v = c, trục 'z' thì chạy dọc ở u = c */
-  const strip = (axis, a, b, c, w) => {
+  const strip = (axis, a, b, c, w, kind) => {
     const X = axis === 'x';
-    X ? lane(cx + a, cx + b, cz + c - w, cz + c + w) : lane(cx + c - w, cx + c + w, cz + a, cz + b);
+    X ? lane(cx + a, cx + b, cz + c - w, cz + c + w, kind) : lane(cx + c - w, cx + c + w, cz + a, cz + b, kind);
     K.at(0, 0, 0, 0, false);
     /* l dọc theo đường, h cao, d ngang đường; p vị trí dọc đường, y độ cao, o lệch ngang */
     return (l, h, d, col, p, y, o) => (X ? S.box(l, h, d, col, p, y, c + o) : S.box(d, h, l, col, c + o, y, p));
@@ -31,7 +31,7 @@ export function roadKit(K) {
   K.road = (axis, a, b, c = 0, side = [1, 1]) => {
     const len = b - a,
       mid = (a + b) / 2,
-      put = strip(axis, a, b, c, 1);
+      put = strip(axis, a, b, c, 1, 'nhua');
     put(len, axis === 'x' ? 0.012 : 0.013, 2, '#838b88', mid, 0.094, 0);
     for (let p = a + 0.4; p < b - 0.4; p += 0.9) put(0.42, 0.003, 0.045, '#e9e4d2', p + 0.2, 0.108, 0);
     for (let k = 0; k < len / 3; k++)
@@ -55,7 +55,7 @@ export function roadKit(K) {
   K.dirt = (axis, a, b, c = 0, w = 1.7, col = '#d2bd8f', brick) => {
     const len = b - a,
       mid = (a + b) / 2,
-      put = strip(axis, a, b, c, w / 2);
+      put = strip(axis, a, b, c, w / 2, brick ? 'gach' : 'dat');
     put(len, 0.02, w, col, mid, 0.09, 0);
     if (brick) for (let p = a + 0.2; p < b; p += 0.4) put(0.16, 0.003, w - 0.1, brick, p, 0.11, 0);
     else for (const s of [-0.42, 0.42]) put(len, 0.002, 0.22, '#c3ab79', mid, 0.11, s);
@@ -69,7 +69,7 @@ export function roadKit(K) {
   };
   /* Lối đi cong: mảng màu thì vẽ bằng K.patch, đây chỉ là khai báo cho người tìm đường */
   K.trail = (P, w) => {
-    for (const [u, v] of P) lane(cx + u - w, cx + u + w, cz + v - w, cz + v + w);
+    for (const [u, v] of P) lane(cx + u - w, cx + u + w, cz + v - w, cz + v + w, 'dat');
   };
   /* Đường ray chạy dọc ở u, từ v = a tới v = b */
   K.rail = (a, b, u) => {
@@ -79,7 +79,7 @@ export function roadKit(K) {
     S.box(2.3, 0.06, len, '#b9b1a0', u, 0.07, mid);
     for (let v = a + 0.25; v < b; v += 0.5) S.box(1.6, 0.05, 0.2, '#6b5645', u, 0.12, v);
     for (const s of [-0.5, 0.5]) S.box(0.07, 0.07, len, '#8a8f90', u + s, 0.17, mid);
-    floor(cx + u - 0.85, cx + u + 0.85, cz + a, cz + b, 0.17);
+    floor(cx + u - 0.85, cx + u + 0.85, cz + a, cz + b, 0.17, 'soi');
   };
 
   return function finish() {
